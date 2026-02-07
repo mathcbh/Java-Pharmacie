@@ -1,9 +1,7 @@
 package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Fournisseur;
-import com.pharmacie.util.DatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -14,13 +12,7 @@ import java.util.List;
 /**
  * DAO pour la gestion des fournisseurs.
  */
-public class FournisseurDao implements IDao<Fournisseur> {
-
-    private Connection connexion;
-
-    public FournisseurDao() {
-        this.connexion = DatabaseConnection.getInstance().getConnexion();
-    }
+public class FournisseurDao extends AbstractDao<Fournisseur> {
 
     @Override
     public boolean create(Fournisseur fournisseur) throws SQLException {
@@ -160,6 +152,7 @@ public class FournisseurDao implements IDao<Fournisseur> {
      * @return un message decrivant les liens ou null si aucun lien
      * @throws SQLException en cas d'erreur d'acces aux donnees
      */
+    @Override
     public String hasRelatedRecords(Integer id) throws SQLException {
         String sql = "SELECT COUNT(*) as cnt FROM commande WHERE fournisseur_id = ?";
         PreparedStatement stmt = null;

@@ -2,9 +2,7 @@ package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
-import com.pharmacie.util.DatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -17,14 +15,9 @@ import java.util.List;
 /**
  * DAO pour la gestion du stock.
  */
-public class StockDao implements IDao<Stock> {
+public class StockDao extends AbstractDao<Stock> {
 
-    private Connection connexion;
     private static final String FORMAT_DATE_PATTERN = "yyyy-MM-dd";
-
-    public StockDao() {
-        this.connexion = DatabaseConnection.getInstance().getConnexion();
-    }
 
     /**
      * Mappe une ligne du ResultSet vers un objet Stock avec son Medicament associé.
@@ -437,6 +430,11 @@ public class StockDao implements IDao<Stock> {
      * @return true si le stock total est sous le seuil minimum
      * @throws SQLException en cas d'erreur d'acces aux donnees
      */
+    @Override
+    public String hasRelatedRecords(Integer id) throws SQLException {
+        return null;
+    }
+
     public boolean isEnAlerte(Integer medicamentId) throws SQLException {
         String sql = "SELECT COALESCE(SUM(s.quantite), 0) as total, COALESCE(MAX(s.seuil_minimum), 0) as seuil " +
                      "FROM stock s WHERE s.medicament_id = ?";

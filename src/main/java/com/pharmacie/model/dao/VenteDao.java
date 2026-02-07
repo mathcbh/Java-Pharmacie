@@ -1,9 +1,7 @@
 package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Vente;
-import com.pharmacie.util.DatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -15,13 +13,7 @@ import java.util.List;
 /**
  * DAO pour la gestion des ventes.
  */
-public class VenteDao implements IDao<Vente> {
-
-    private Connection connexion;
-
-    public VenteDao() {
-        this.connexion = DatabaseConnection.getInstance().getConnexion();
-    }
+public class VenteDao extends AbstractDao<Vente> {
 
     @Override
     public boolean create(Vente vente) throws SQLException {
@@ -154,5 +146,10 @@ public class VenteDao implements IDao<Vente> {
                 stmt.close();
             }
         }
+    }
+
+    @Override
+    public String hasRelatedRecords(Integer id) throws SQLException {
+        return null;
     }
 }

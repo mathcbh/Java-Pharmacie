@@ -2,9 +2,7 @@ package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.Fournisseur;
-import com.pharmacie.util.DatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -16,13 +14,11 @@ import java.util.List;
 /**
  * DAO pour la gestion des commandes.
  */
-public class CommandeDao implements IDao<Commande> {
+public class CommandeDao extends AbstractDao<Commande> {
 
-    private Connection connexion;
     private SimpleDateFormat formatDateHeure;
 
     public CommandeDao() {
-        this.connexion = DatabaseConnection.getInstance().getConnexion();
         this.formatDateHeure = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     }
 
@@ -206,5 +202,10 @@ public class CommandeDao implements IDao<Commande> {
                 stmt.close();
             }
         }
+    }
+
+    @Override
+    public String hasRelatedRecords(Integer id) throws SQLException {
+        return null;
     }
 }

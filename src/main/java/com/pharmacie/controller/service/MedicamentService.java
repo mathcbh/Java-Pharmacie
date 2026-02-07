@@ -3,6 +3,7 @@ package com.pharmacie.controller.service;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.exception.EnregistrementsLiesException;
 import com.pharmacie.model.Medicament;
+import com.pharmacie.model.dao.IDao;
 import com.pharmacie.model.dao.MedicamentDao;
 import com.pharmacie.util.SecurityUtils;
 
@@ -14,7 +15,7 @@ import java.util.List;
  */
 public class MedicamentService {
 
-    private MedicamentDao medicamentDao;
+    private IDao<Medicament> medicamentDao;
 
     public MedicamentService() {
         this.medicamentDao = new MedicamentDao();

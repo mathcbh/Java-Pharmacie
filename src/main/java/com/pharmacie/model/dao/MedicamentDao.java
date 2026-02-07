@@ -1,9 +1,7 @@
 package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Medicament;
-import com.pharmacie.util.DatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -14,13 +12,7 @@ import java.util.List;
 /**
  * DAO pour la gestion des médicaments.
  */
-public class MedicamentDao implements IDao<Medicament> {
-
-    private Connection connexion;
-
-    public MedicamentDao() {
-        this.connexion = DatabaseConnection.getInstance().getConnexion();
-    }
+public class MedicamentDao extends AbstractDao<Medicament> {
 
     @Override
     public boolean create(Medicament medicament) throws SQLException {
@@ -166,6 +158,7 @@ public class MedicamentDao implements IDao<Medicament> {
      * @return un message decrivant les liens ou null si aucun lien
      * @throws SQLException en cas d'erreur d'acces aux donnees
      */
+    @Override
     public String hasRelatedRecords(Integer id) throws SQLException {
         StringBuilder liens = new StringBuilder();
 

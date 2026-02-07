@@ -4,9 +4,7 @@ import com.pharmacie.model.Commande;
 import com.pharmacie.model.Fournisseur;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
-import com.pharmacie.util.DatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -19,14 +17,9 @@ import java.util.List;
 /**
  * DAO pour la gestion des lignes de commande.
  */
-public class LigneCommandeDao implements IDao<LigneCommande> {
+public class LigneCommandeDao extends AbstractDao<LigneCommande> {
 
-    private Connection connexion;
     private static final String FORMAT_DATE_HEURE_PATTERN = "yyyy-MM-dd HH:mm:ss";
-
-    public LigneCommandeDao() {
-        this.connexion = DatabaseConnection.getInstance().getConnexion();
-    }
 
     /**
      * Mappe une ligne du ResultSet vers un objet LigneCommande.
@@ -268,5 +261,10 @@ public class LigneCommandeDao implements IDao<LigneCommande> {
                 stmt.close();
             }
         }
+    }
+
+    @Override
+    public String hasRelatedRecords(Integer id) throws SQLException {
+        return null;
     }
 }

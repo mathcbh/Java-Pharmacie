@@ -3,9 +3,7 @@ package com.pharmacie.model.dao;
 import com.pharmacie.model.LigneVente;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Vente;
-import com.pharmacie.util.DatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -18,13 +16,11 @@ import java.util.List;
 /**
  * DAO pour la gestion des lignes de vente.
  */
-public class LigneVenteDao implements IDao<LigneVente> {
+public class LigneVenteDao extends AbstractDao<LigneVente> {
 
-    private Connection connexion;
     private SimpleDateFormat formatDateHeure;
 
     public LigneVenteDao() {
-        this.connexion = DatabaseConnection.getInstance().getConnexion();
         this.formatDateHeure = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     }
 
@@ -250,5 +246,10 @@ public class LigneVenteDao implements IDao<LigneVente> {
                 stmt.close();
             }
         }
+    }
+
+    @Override
+    public String hasRelatedRecords(Integer id) throws SQLException {
+        return null;
     }
 }

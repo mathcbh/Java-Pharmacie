@@ -4,6 +4,7 @@ import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.exception.EnregistrementsLiesException;
 import com.pharmacie.model.Fournisseur;
 import com.pharmacie.model.dao.FournisseurDao;
+import com.pharmacie.model.dao.IDao;
 import com.pharmacie.util.SecurityUtils;
 
 import java.sql.SQLException;
@@ -14,7 +15,7 @@ import java.util.List;
  */
 public class FournisseurService {
 
-    private FournisseurDao fournisseurDao;
+    private IDao<Fournisseur> fournisseurDao;
 
     public FournisseurService() {
         this.fournisseurDao = new FournisseurDao();

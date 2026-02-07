@@ -1,9 +1,7 @@
 package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Utilisateur;
-import com.pharmacie.util.DatabaseConnection;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -14,13 +12,7 @@ import java.util.List;
 /**
  * DAO pour la gestion des utilisateurs.
  */
-public class UtilisateurDao implements IDao<Utilisateur> {
-
-    private Connection connexion;
-
-    public UtilisateurDao() {
-        this.connexion = DatabaseConnection.getInstance().getConnexion();
-    }
+public class UtilisateurDao extends AbstractDao<Utilisateur> {
 
     @Override
     public boolean create(Utilisateur utilisateur) throws SQLException {
@@ -185,5 +177,10 @@ public class UtilisateurDao implements IDao<Utilisateur> {
                 stmt.close();
             }
         }
+    }
+
+    @Override
+    public String hasRelatedRecords(Integer id) throws SQLException {
+        return null;
     }
 }
