@@ -1,0 +1,53 @@
+# Database
+*.db
+
+# Markdown
+*.md
+
+# PDF
+*.pdf
+
+# macOS
+.DS_Store
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+eclipse/
+
+# Claude
+.claude/
+
+# Public assets
+public/
+
+# Images
+img/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.ico
+
+# UML
+uml/
+
+# Logs
+*.log
+
+# Build
+*.class
+*.jar
+*.war
+*.ear

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.pharmacie.controller.DashboardController"
+            styleClass="main-container">
+
+    <!-- Sidebar -->
+    <left>
+        <VBox fx:id="drawer" id="drawer">
+            <!-- Header -->
+            <VBox styleClass="drawer-header" spacing="12">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="logoIcon" text="+" styleClass="app-mark"/>
+                    <VBox fx:id="logoTextContainer" spacing="1">
+                        <Label text="SGPA" styleClass="drawer-title"/>
+                        <Label text="Pharmacie" styleClass="drawer-subtitle"/>
+                    </VBox>
+                </HBox>
+                <TextField fx:id="searchField" promptText="Rechercher..." styleClass="search-field"/>
+            </VBox>
+
+            <!-- Menu -->
+            <ScrollPane fitToWidth="true" styleClass="drawer-menu-scroll" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <VBox fx:id="menuContainer" styleClass="drawer-menu" spacing="2">
+
+                    <Label fx:id="sectionPrincipal" text="PRINCIPAL" styleClass="drawer-section-title"/>
+                    <Button fx:id="btnDashboard" text="Dashboard" styleClass="drawer-item"
+                            onAction="#afficherDashboard" maxWidth="Infinity" alignment="CENTER_LEFT">
+                        <tooltip><Tooltip text="Dashboard"/></tooltip>
+                    </Button>
+                    <Button fx:id="btnMedicaments" text="Medicaments" styleClass="drawer-item"
+                            onAction="#afficherMedicaments" maxWidth="Infinity" alignment="CENTER_LEFT">
+                        <tooltip><Tooltip text="Medicaments"/></tooltip>
+                    </Button>
+                    <Button fx:id="btnVentes" text="Ventes" styleClass="drawer-item"
+                            onAction="#afficherVentes" maxWidth="Infinity" alignment="CENTER_LEFT">
+                        <tooltip><Tooltip text="Ventes"/></tooltip>
+                    </Button>
+
+                    <Label fx:id="sectionGestion" text="GESTION" styleClass="drawer-section-title"/>
+                    <Button fx:id="btnStock" text="Stock" styleClass="drawer-item"
+                            onAction="#afficherStock" maxWidth="Infinity" alignment="CENTER_LEFT">
+                        <tooltip><Tooltip text="Stock"/></tooltip>
+                    </Button>
+                    <Button fx:id="btnCommandes" text="Commandes" styleClass="drawer-item"
+                            onAction="#afficherCommandes" maxWidth="Infinity" alignment="CENTER_LEFT">
+                        <tooltip><Tooltip text="Commandes"/></tooltip>
+                    </Button>
+
+                    <Label fx:id="sectionAdmin" text="ADMINISTRATION" styleClass="drawer-section-title"/>
+                    <Button fx:id="btnUtilisateurs" text="Utilisateurs" styleClass="drawer-item"
+                            onAction="#afficherUtilisateurs" maxWidth="Infinity" alignment="CENTER_LEFT">
+                        <tooltip><Tooltip text="Utilisateurs"/></tooltip>
+                    </Button>
+                </VBox>
+            </ScrollPane>
+
+            <!-- Footer avec toggle et logout -->
+            <VBox styleClass="drawer-footer" spacing="4">
+                <Button fx:id="toggleSidebarBtn" text="Reduire" styleClass="toggle-sidebar-btn"
+                        onAction="#toggleSidebar" maxWidth="Infinity" alignment="CENTER_LEFT"/>
+                <Button fx:id="logoutBtn" text="Deconnexion" styleClass="logout-button"
+                        onAction="#handleDeconnexion" maxWidth="Infinity" alignment="CENTER_LEFT"/>
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- Content -->
+    <center>
+        <VBox>
+            <!-- Navbar -->
+            <HBox fx:id="navbar" id="navbar" alignment="CENTER_LEFT" spacing="12">
+                <padding><Insets top="0" right="20" bottom="0" left="20"/></padding>
+
+                <Label fx:id="breadcrumbLabel" text="Dashboard" styleClass="navbar-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <!-- Messages (hidden) -->
+                <Label fx:id="messageCount" text="0" visible="false" managed="false"/>
+
+                <!-- Notifications -->
+                <StackPane styleClass="navbar-badge">
+                    <StackPane fx:id="notificationIconContainer" styleClass="navbar-badge-icon"/>
+                    <Label fx:id="notificationCount" text="0" styleClass="badge"
+                           StackPane.alignment="TOP_RIGHT" translateX="8" translateY="-4"/>
+                </StackPane>
+
+                <!-- User -->
+                <HBox fx:id="userSection" styleClass="navbar-user" alignment="CENTER" spacing="8">
+                    <StackPane styleClass="user-avatar">
+                        <Label fx:id="userAvatarLabel" text="U"/>
+                    </StackPane>
+                    <VBox alignment="CENTER_LEFT" spacing="0">
+                        <Label fx:id="userNameLabel" text="Utilisateur" styleClass="user-name"/>
+                        <Label fx:id="userRoleLabel" text="Role" styleClass="user-role"/>
+                    </VBox>
+                </HBox>
+            </HBox>
+
+            <!-- Content Area -->
+            <ScrollPane fx:id="contentScroll" fitToWidth="true" fitToHeight="true"
+                        styleClass="content-scroll" VBox.vgrow="ALWAYS">
+                <StackPane alignment="TOP_CENTER">
+                    <VBox fx:id="contentArea" styleClass="content-area" spacing="20" maxWidth="1160"/>
+                </StackPane>
+            </ScrollPane>
+        </VBox>
+    </center>
+
+</BorderPane>

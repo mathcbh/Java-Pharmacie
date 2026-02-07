@@ -1,0 +1,186 @@
+package com.pharmacie.model.dao;
+
+import com.pharmacie.model.Commande;
+import com.pharmacie.model.Fournisseur;
+import org.junit.Test;
+
+import java.sql.SQLException;
+import java.util.Date;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * Tests unitaires pour CommandeDao.
+ */
+public class CommandeDaoTest extends BaseDaoTest {
+
+    private CommandeDao commandeDao;
+    private FournisseurDao fournisseurDao;
+
+    @Override
+    public void setUp() throws Exception {
+        super.setUp();
+        commandeDao = new CommandeDao();
+        fournisseurDao = new FournisseurDao();
+    }
+
+    // ==================== Tests CREATE ====================
+
+    @Test
+    public void testCreate_Success() throws SQLException {
+        Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "contact", "adresse");
+        Commande commande = creerCommande(fournisseur, "EN_COURS");
+
+        boolean resultat = commandeDao.create(commande);
+
+        assertTrue("Le create doit retourner true", resultat);
+        assertNotNull("L'ID doit être généré", commande.getId());
+    }
+
+    @Test
+    public void testCreate_AvecDateReception() throws SQLException {
+        Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "contact", "adresse");
+        Commande commande = creerCommande(fournisseur, "RECUE");
+        commande.setDateReception(new Date());
+
+        boolean resultat = commandeDao.create(commande);
+
+        assertTrue(resultat);
+        Commande trouve = commandeDao.findById(commande.getId());
+        assertNotNull("La date de réception doit être enregistrée", trouve.getDateReception());
+    }
+
+    // ==================== Tests READ ====================
+
+    @Test
+    public void testFindById_Existe() throws SQLException {
+        Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "01 23 45 67 89", "Paris");
+        Commande original = creerCommande(fournisseur, "EN_COURS");
+        commandeDao.create(original);
+
+        Commande trouve = commandeDao.findById(original.getId());
+
+        assertNotNull("La commande doit être trouvée", trouve);
+        assertEquals("EN_COURS", trouve.getStatut());
+        assertNotNull(trouve.getFournisseur());
+        assertEquals("PharmaCorp", trouve.getFournisseur().getNom());
+    }
+
+    @Test
+    public void testFindById_NExistePas() throws SQLException {
+        Commande trouve = commandeDao.findById(999);
+
+        assertNull("Doit retourner null si non trouvé", trouve);
+    }
+
+    @Test
+    public void testFindAll_ListeVide() throws SQLException {
+        List<Commande> toutes = commandeDao.findAll();
+
+        assertNotNull(toutes);
+        assertTrue("La liste doit être vide", toutes.isEmpty());
+    }
+
+    @Test
+    public void testFindAll_AvecDonnees() throws SQLException {
+        Fournisseur f1 = creerFournisseurEnBase("Fournisseur1", "contact1", "adresse1");
+        Fournisseur f2 = creerFournisseurEnBase("Fournisseur2", "contact2", "adresse2");
+        commandeDao.create(creerCommande(f1, "EN_COURS"));
+        commandeDao.create(creerCommande(f2, "RECUE"));
+
+        List<Commande> toutes = commandeDao.findAll();
+
+        assertEquals(2, toutes.size());
+    }
+
+    // ==================== Tests UPDATE ====================
+
+    @Test
+    public void testUpdate_ChangerStatut() throws SQLException {
+        Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "contact", "adresse");
+        Commande commande = creerCommande(fournisseur, "EN_COURS");
+        commandeDao.create(commande);
+
+        commande.setStatut("RECUE");
+        commande.setDateReception(new Date());
+        boolean resultat = commandeDao.update(commande);
+
+        assertTrue("Le update doit retourner true", resultat);
+
+        Commande mis_a_jour = commandeDao.findById(commande.getId());
+        assertEquals("RECUE", mis_a_jour.getStatut());
+        assertNotNull(mis_a_jour.getDateReception());
+    }
+
+    @Test
+    public void testUpdate_Annuler() throws SQLException {
+        Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "contact", "adresse");
+        Commande commande = creerCommande(fournisseur, "EN_COURS");
+        commandeDao.create(commande);
+
+        commande.setStatut("ANNULEE");
+        boolean resultat = commandeDao.update(commande);
+
+        assertTrue(resultat);
+
+        Commande mis_a_jour = commandeDao.findById(commande.getId());
+        assertEquals("ANNULEE", mis_a_jour.getStatut());
+    }
+
+    @Test
+    public void testUpdate_IdInexistant() throws SQLException {
+        Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "contact", "adresse");
+        Commande commande = creerCommande(fournisseur, "EN_COURS");
+        commande.setId(999);
+
+        boolean resultat = commandeDao.update(commande);
+
+        assertFalse("Le update doit retourner false si ID n'existe pas", resultat);
+    }
+
+    // ==================== Tests DELETE ====================
+
+    @Test
+    public void testDelete_Success() throws SQLException {
+        Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "contact", "adresse");
+        Commande commande = creerCommande(fournisseur, "EN_COURS");
+        commandeDao.create(commande);
+        Integer id = commande.getId();
+
+        boolean resultat = commandeDao.delete(id);
+
+        assertTrue("Le delete doit retourner true", resultat);
+        assertNull("La commande ne doit plus exister", commandeDao.findById(id));
+    }
+
+    @Test
+    public void testDelete_IdInexistant() throws SQLException {
+        boolean resultat = commandeDao.delete(999);
+
+        assertFalse("Le delete doit retourner false si ID n'existe pas", resultat);
+    }
+
+    // ==================== Méthodes utilitaires ====================
+
+    private Fournisseur creerFournisseurEnBase(String nom, String contact, String adresse) throws SQLException {
+        Fournisseur f = new Fournisseur();
+        f.setNom(nom);
+        f.setContact(contact);
+        f.setAdresse(adresse);
+        fournisseurDao.create(f);
+        return f;
+    }
+
+    private Commande creerCommande(Fournisseur fournisseur, String statut) {
+        Commande c = new Commande();
+        c.setFournisseur(fournisseur);
+        c.setDateCommande(new Date());
+        c.setStatut(statut);
+        return c;
+    }
+}
