@@ -1,6 +1,7 @@
 package com.pharmacie.model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -58,7 +59,7 @@ public class Vente extends AbstractEntity {
     }
 
     public List<LigneVente> getLignes() {
-        return new ArrayList<LigneVente>(lignes);
+        return Collections.unmodifiableList(lignes);
     }
 
     public void setLignes(List<LigneVente> lignes) {

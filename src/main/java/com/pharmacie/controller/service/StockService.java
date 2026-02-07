@@ -7,7 +7,10 @@ import com.pharmacie.util.SecurityUtils;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -88,15 +91,14 @@ public class StockService {
      * @throws SQLException erreur technique lors de la récupération
      */
     public List<Stock> listerStocksBas() throws SQLException {
-        List<Stock> tousLesStocks = stockDao.findAll();
-        List<Stock> stocksBas = new ArrayList<Stock>();
-
-        for (Stock stock : tousLesStocks) {
-            if (stock.getQuantite() < stock.getSeuilMinimum()) {
-                stocksBas.add(stock);
+        List<Stock> stocksBas = new ArrayList<Stock>(stockDao.findAll());
+        Iterator<Stock> it = stocksBas.iterator();
+        while (it.hasNext()) {
+            Stock stock = it.next();
+            if (stock.getQuantite() >= stock.getSeuilMinimum()) {
+                it.remove();
             }
         }
-
         return stocksBas;
     }
 
@@ -120,6 +122,13 @@ public class StockService {
                 stocksPeremptionProche.add(stock);
             }
         }
+
+        Collections.sort(stocksPeremptionProche, new Comparator<Stock>() {
+            @Override
+            public int compare(Stock s1, Stock s2) {
+                return s1.getDatePeremption().compareTo(s2.getDatePeremption());
+            }
+        });
 
         return stocksPeremptionProche;
     }

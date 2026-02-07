@@ -2,8 +2,8 @@ package com.pharmacie.controller.service.dto;
 
 import com.pharmacie.model.Vente;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * DTO contenant le résultat d'une vente avec les alertes éventuelles.
@@ -11,11 +11,11 @@ import java.util.List;
 public class VenteResultat {
 
     private Vente vente;
-    private List<String> alertesStockBas;
+    private Set<String> alertesStockBas;
 
     public VenteResultat(Vente vente) {
         this.vente = vente;
-        this.alertesStockBas = new ArrayList<String>();
+        this.alertesStockBas = new HashSet<String>();
     }
 
     public Vente getVente() {
@@ -26,7 +26,7 @@ public class VenteResultat {
         this.vente = vente;
     }
 
-    public List<String> getAlertesStockBas() {
+    public Set<String> getAlertesStockBas() {
         return alertesStockBas;
     }
 

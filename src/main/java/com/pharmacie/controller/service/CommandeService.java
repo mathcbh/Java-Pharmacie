@@ -18,7 +18,9 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Service de gestion des commandes fournisseurs.
@@ -146,18 +148,16 @@ public class CommandeService {
                 SimpleDateFormat formatDate = new SimpleDateFormat(FORMAT_DATE_PATTERN);
                 String newDateStr = formatDate.format(datePeremption);
 
-                // Chercher un stock existant avec la même date de péremption
+                // Chercher un stock existant avec la même date de péremption (lookup par HashMap O(1))
                 List<Stock> existingStocks = stockDao.findAllByMedicamentId(medicament.getId());
-                boolean found = false;
-
+                Map<String, Stock> stockParDate = new HashMap<String, Stock>();
                 for (Stock existing : existingStocks) {
-                    String existingDateStr = formatDate.format(existing.getDatePeremption());
-                    if (existingDateStr.equals(newDateStr)) {
-                        // Incrémenter le stock existant
-                        stockDao.incrementerQuantite(existing.getId(), ligneDto.getQuantite());
-                        found = true;
-                        break;
-                    }
+                    stockParDate.put(formatDate.format(existing.getDatePeremption()), existing);
+                }
+                Stock existant = stockParDate.get(newDateStr);
+                boolean found = (existant != null);
+                if (found) {
+                    stockDao.incrementerQuantite(existant.getId(), ligneDto.getQuantite());
                 }
 
                 if (!found) {

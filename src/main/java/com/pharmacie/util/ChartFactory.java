@@ -4,6 +4,8 @@ import javafx.scene.chart.*;
 import javafx.scene.control.Tooltip;
 import javafx.scene.shape.Circle;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -138,7 +140,7 @@ public class ChartFactory {
                 "Ventes Mensuelles",
                 "Mois",
                 "Montant (€)",
-                Map.copyOf(monthlySales)
+                Collections.unmodifiableMap(new LinkedHashMap<String, Number>(monthlySales))
         );
     }
 
@@ -151,7 +153,7 @@ public class ChartFactory {
     public static PieChart createCategoryDistributionChart(Map<String, Integer> categoryDistribution) {
         return createDistributionChart(
                 "Répartition par Catégorie",
-                Map.copyOf(categoryDistribution)
+                Collections.unmodifiableMap(new LinkedHashMap<String, Number>(categoryDistribution))
         );
     }
 
@@ -166,7 +168,7 @@ public class ChartFactory {
                 "Top Médicaments Vendus",
                 "Médicament",
                 "Quantité",
-                Map.copyOf(topMedications)
+                Collections.unmodifiableMap(new LinkedHashMap<String, Number>(topMedications))
         );
     }
 }
