@@ -6,10 +6,11 @@ import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
-import com.pharmacie.model.Role;
 import com.pharmacie.util.AlertUtils;
+import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
-import com.pharmacie.util.SessionManager;
+import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -42,8 +43,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadFactory;
 import java.util.function.Predicate;
 
 /**
@@ -72,13 +71,7 @@ public class CommandesController {
     private CommandeService commandeService;
     private MedicamentService medicamentService;
 
-    private final ExecutorService executor = Executors.newFixedThreadPool(1, new ThreadFactory() {
-        public Thread newThread(Runnable r) {
-            Thread t = new Thread(r);
-            t.setDaemon(true);
-            return t;
-        }
-    });
+    private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 
     @FXML
     public void initialize() {
@@ -111,7 +104,7 @@ public class CommandesController {
     }
 
     private void setupPermissions() {
-        if (!Role.PHARMACIEN.name().equals(SessionManager.getInstance().getUtilisateur().getRole())) {
+        if (!SecurityUtils.isPharmacien()) {
             newBtn.setVisible(false);
             newBtn.setManaged(false);
             receiveBtn.setVisible(false);
@@ -147,7 +140,7 @@ public class CommandesController {
         dateCommandeCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Commande, String>, ObservableValue<String>>() {
             @Override
             public ObservableValue<String> call(TableColumn.CellDataFeatures<Commande, String> cellData) {
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+                SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
                 return new SimpleStringProperty(sdf.format(cellData.getValue().getDateCommande()));
             }
         });
@@ -159,7 +152,7 @@ public class CommandesController {
                 if (dateReception == null) {
                     return new SimpleStringProperty("-");
                 }
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+                SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
                 return new SimpleStringProperty(sdf.format(dateReception));
             }
         });

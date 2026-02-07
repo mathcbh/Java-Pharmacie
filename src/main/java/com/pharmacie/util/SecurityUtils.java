@@ -2,6 +2,7 @@ package com.pharmacie.util;
 
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Role;
+import com.pharmacie.model.SecurityContext;
 import com.pharmacie.model.Utilisateur;
 
 /**
@@ -25,5 +26,26 @@ public class SecurityUtils {
         if (!Role.PHARMACIEN.name().equals(utilisateur.getRole())) {
             throw new DroitsInsuffisantsException("Seul un Pharmacien peut gérer " + contexte);
         }
+    }
+
+    /**
+     * Vérifie que l'utilisateur courant est un Pharmacien.
+     * Surcharge type-safe utilisant l'enum SecurityContext.
+     *
+     * @param contexte le contexte de sécurité
+     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
+     */
+    public static void verifierDroitsPharmacien(SecurityContext contexte) throws DroitsInsuffisantsException {
+        verifierDroitsPharmacien(contexte.getLabel());
+    }
+
+    /**
+     * Vérifie si l'utilisateur courant est un Pharmacien.
+     *
+     * @return true si l'utilisateur connecté a le rôle PHARMACIEN
+     */
+    public static boolean isPharmacien() {
+        Utilisateur utilisateur = SessionManager.getInstance().getUtilisateur();
+        return utilisateur != null && Role.PHARMACIEN.name().equals(utilisateur.getRole());
     }
 }

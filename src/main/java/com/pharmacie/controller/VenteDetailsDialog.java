@@ -4,6 +4,7 @@ import com.pharmacie.controller.service.VenteService;
 import com.pharmacie.model.LigneVente;
 import com.pharmacie.model.Vente;
 import com.pharmacie.util.AlertUtils;
+import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ObservableValue;
@@ -67,7 +68,7 @@ class VenteDetailsDialog extends Dialog<Void> {
     }
 
     private VBox buildMetaRow() {
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
 
         Label left = new Label("Date: " + sdf.format(vente.getDateHeure()));
         left.getStyleClass().add("text-secondary");

@@ -10,6 +10,8 @@ import com.pharmacie.exception.StockInsuffisantException;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Vente;
 import com.pharmacie.util.AlertUtils;
+import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.property.SimpleStringProperty;
@@ -43,8 +45,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadFactory;
 import java.util.function.Predicate;
 
 /**
@@ -82,13 +82,7 @@ public class VentesController {
     private VenteService venteService;
     private MedicamentService medicamentService;
 
-    private final ExecutorService executor = Executors.newFixedThreadPool(2, new ThreadFactory() {
-        public Thread newThread(Runnable r) {
-            Thread t = new Thread(r);
-            t.setDaemon(true);
-            return t;
-        }
-    });
+    private final ExecutorService executor = ExecutorFactory.creerExecutor(2);
 
     @FXML
     public void initialize() {
@@ -234,7 +228,7 @@ public class VentesController {
         histDateCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Vente, String>, ObservableValue<String>>() {
             @Override
             public ObservableValue<String> call(TableColumn.CellDataFeatures<Vente, String> cellData) {
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+                SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
                 return new SimpleStringProperty(sdf.format(cellData.getValue().getDateHeure()));
             }
         });
@@ -297,7 +291,7 @@ public class VentesController {
                 String lowerSearch = search.toLowerCase();
 
                 // Recherche par date
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+                SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
                 if (sdf.format(vente.getDateHeure()).toLowerCase().contains(lowerSearch)) {
                     return true;
                 }

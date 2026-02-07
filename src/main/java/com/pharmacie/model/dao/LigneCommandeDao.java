@@ -4,6 +4,7 @@ import com.pharmacie.model.Commande;
 import com.pharmacie.model.Fournisseur;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
+import com.pharmacie.util.DateFormatConstants;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -19,7 +20,7 @@ import java.util.List;
  */
 public class LigneCommandeDao extends AbstractDao<LigneCommande> {
 
-    private static final String FORMAT_DATE_HEURE_PATTERN = "yyyy-MM-dd HH:mm:ss";
+    private static final String FORMAT_DATE_HEURE_PATTERN = DateFormatConstants.DB_DATE_HEURE;
 
     /**
      * Mappe une ligne du ResultSet vers un objet LigneCommande.

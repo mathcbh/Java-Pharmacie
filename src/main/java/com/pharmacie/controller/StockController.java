@@ -5,10 +5,11 @@ import com.pharmacie.controller.service.StockService;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
-import com.pharmacie.model.Role;
 import com.pharmacie.util.AlertUtils;
+import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
-import com.pharmacie.util.SessionManager;
+import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -48,8 +49,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 
@@ -79,13 +78,7 @@ public class StockController {
     private StockService stockService;
     private MedicamentService medicamentService;
 
-    private final ExecutorService executor = Executors.newFixedThreadPool(1, new ThreadFactory() {
-        public Thread newThread(Runnable r) {
-            Thread t = new Thread(r);
-            t.setDaemon(true);
-            return t;
-        }
-    });
+    private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 
     @FXML
     public void initialize() {
@@ -102,22 +95,11 @@ public class StockController {
     }
 
     private void setupIcons() {
-        if (addBtn != null) {
-            addBtn.setGraphic(Icons.add());
-        }
-        if (editBtn != null) {
-            editBtn.setGraphic(Icons.edit());
-        }
-        if (deleteBtn != null) {
-            deleteBtn.setGraphic(Icons.delete());
-        }
-        if (refreshBtn != null) {
-            refreshBtn.setGraphic(Icons.refresh());
-        }
+        Icons.setupCrudIcons(addBtn, editBtn, deleteBtn, refreshBtn);
     }
 
     private void setupPermissions() {
-        if (!Role.PHARMACIEN.name().equals(SessionManager.getInstance().getUtilisateur().getRole())) {
+        if (!SecurityUtils.isPharmacien()) {
             addBtn.setVisible(false);
             addBtn.setManaged(false);
             editBtn.setVisible(false);
@@ -201,7 +183,7 @@ public class StockController {
         peremptionCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Stock, String>, ObservableValue<String>>() {
             @Override
             public ObservableValue<String> call(TableColumn.CellDataFeatures<Stock, String> cellData) {
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE);
                 return new SimpleStringProperty(sdf.format(cellData.getValue().getDatePeremption()));
             }
         });

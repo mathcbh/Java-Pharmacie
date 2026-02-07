@@ -6,6 +6,7 @@ import com.pharmacie.model.Pharmacien;
 import com.pharmacie.model.Preparateur;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.util.AlertUtils;
+import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
 import com.pharmacie.util.PasswordUtils;
 import com.pharmacie.util.TableViewHelper;
@@ -42,8 +43,6 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadFactory;
 import java.util.function.Predicate;
 
 /**
@@ -69,13 +68,7 @@ public class UtilisateursController {
     private FilteredList<Utilisateur> filteredList;
     private UtilisateurService utilisateurService;
 
-    private final ExecutorService executor = Executors.newFixedThreadPool(1, new ThreadFactory() {
-        public Thread newThread(Runnable r) {
-            Thread t = new Thread(r);
-            t.setDaemon(true);
-            return t;
-        }
-    });
+    private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 
     @FXML
     public void initialize() {
@@ -90,18 +83,7 @@ public class UtilisateursController {
     }
 
     private void setupIcons() {
-        if (addBtn != null) {
-            addBtn.setGraphic(Icons.add());
-        }
-        if (editBtn != null) {
-            editBtn.setGraphic(Icons.edit());
-        }
-        if (deleteBtn != null) {
-            deleteBtn.setGraphic(Icons.delete());
-        }
-        if (refreshBtn != null) {
-            refreshBtn.setGraphic(Icons.refresh());
-        }
+        Icons.setupCrudIcons(addBtn, editBtn, deleteBtn, refreshBtn);
     }
 
     private void setupRoleFilter() {

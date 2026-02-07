@@ -3,9 +3,8 @@ package com.pharmacie.controller.service;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.exception.EnregistrementsLiesException;
 import com.pharmacie.model.Fournisseur;
+import com.pharmacie.model.SecurityContext;
 import com.pharmacie.model.dao.FournisseurDao;
-import com.pharmacie.model.dao.IDao;
-import com.pharmacie.util.SecurityUtils;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -13,83 +12,57 @@ import java.util.List;
 /**
  * Service de gestion des fournisseurs.
  */
-public class FournisseurService {
-
-    private IDao<Fournisseur> fournisseurDao;
+public class FournisseurService extends AbstractCrudService<Fournisseur> {
 
     public FournisseurService() {
-        this.fournisseurDao = new FournisseurDao();
+        this.dao = new FournisseurDao();
+    }
+
+    @Override
+    protected SecurityContext getContexteSecurite() {
+        return SecurityContext.FOURNISSEURS;
     }
 
     /**
      * Recupere tous les fournisseurs.
-     *
-     * @return la liste de tous les fournisseurs
-     * @throws SQLException erreur technique lors de la recuperation
+     * Délègue à {@link AbstractCrudService#lister()}.
      */
     public List<Fournisseur> listerFournisseurs() throws SQLException {
-        return fournisseurDao.findAll();
+        return lister();
     }
 
     /**
      * Recupere un fournisseur par son identifiant.
-     *
-     * @param id l'identifiant du fournisseur
-     * @return le fournisseur trouve, ou null si aucun resultat
-     * @throws SQLException erreur technique lors de la recherche
+     * Délègue à {@link AbstractCrudService#trouverParId(Integer)}.
      */
     public Fournisseur trouverFournisseurParId(Integer id) throws SQLException {
-        return fournisseurDao.findById(id);
+        return trouverParId(id);
     }
 
     /**
      * Crée un nouveau fournisseur (Pharmacien only).
-     *
-     * @param fournisseur le fournisseur à créer
-     * @return true si la création a réussi
-     * @throws SQLException erreur technique lors de la création
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
+     * Délègue à {@link AbstractCrudService#creer(com.pharmacie.model.AbstractEntity)}.
      */
     public boolean creerFournisseur(Fournisseur fournisseur)
             throws SQLException, DroitsInsuffisantsException {
-        SecurityUtils.verifierDroitsPharmacien("les fournisseurs");
-        return fournisseurDao.create(fournisseur);
+        return creer(fournisseur);
     }
 
     /**
      * Met à jour un fournisseur (Pharmacien only).
-     *
-     * @param fournisseur le fournisseur à mettre à jour
-     * @return true si la mise à jour a réussi
-     * @throws SQLException erreur technique lors de la mise à jour
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
+     * Délègue à {@link AbstractCrudService#modifier(com.pharmacie.model.AbstractEntity)}.
      */
     public boolean modifierFournisseur(Fournisseur fournisseur)
             throws SQLException, DroitsInsuffisantsException {
-        SecurityUtils.verifierDroitsPharmacien("les fournisseurs");
-        return fournisseurDao.update(fournisseur);
+        return modifier(fournisseur);
     }
 
     /**
      * Supprime un fournisseur (Pharmacien only).
-     * Vérifie qu'il n'y a pas de commandes liées.
-     *
-     * @param id l'identifiant du fournisseur à supprimer
-     * @return true si la suppression a réussi
-     * @throws SQLException erreur technique lors de la suppression
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
-     * @throws EnregistrementsLiesException si le fournisseur a des commandes liées
+     * Délègue à {@link AbstractCrudService#supprimer(Integer)}.
      */
     public boolean supprimerFournisseur(Integer id)
             throws SQLException, DroitsInsuffisantsException, EnregistrementsLiesException {
-        SecurityUtils.verifierDroitsPharmacien("les fournisseurs");
-
-        String relatedRecords = fournisseurDao.hasRelatedRecords(id);
-        if (relatedRecords != null) {
-            throw new EnregistrementsLiesException(
-                "Ce fournisseur ne peut pas être supprimé car il a:\n" + relatedRecords);
-        }
-
-        return fournisseurDao.delete(id);
+        return supprimer(id);
     }
 }

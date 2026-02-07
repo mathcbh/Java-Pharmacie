@@ -4,10 +4,10 @@ import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.exception.EnregistrementsLiesException;
 import com.pharmacie.model.Medicament;
-import com.pharmacie.model.Role;
 import com.pharmacie.util.AlertUtils;
+import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
-import com.pharmacie.util.SessionManager;
+import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -38,8 +38,6 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadFactory;
 import java.util.function.Predicate;
 
 /**
@@ -65,13 +63,7 @@ public class MedicamentsController {
     private FilteredList<Medicament> filteredList;
     private MedicamentService medicamentService;
 
-    private final ExecutorService executor = Executors.newFixedThreadPool(1, new ThreadFactory() {
-        public Thread newThread(Runnable r) {
-            Thread t = new Thread(r);
-            t.setDaemon(true);
-            return t;
-        }
-    });
+    private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 
     @FXML
     public void initialize() {
@@ -86,22 +78,11 @@ public class MedicamentsController {
     }
 
     private void setupIcons() {
-        if (addBtn != null) {
-            addBtn.setGraphic(Icons.add());
-        }
-        if (editBtn != null) {
-            editBtn.setGraphic(Icons.edit());
-        }
-        if (deleteBtn != null) {
-            deleteBtn.setGraphic(Icons.delete());
-        }
-        if (refreshBtn != null) {
-            refreshBtn.setGraphic(Icons.refresh());
-        }
+        Icons.setupCrudIcons(addBtn, editBtn, deleteBtn, refreshBtn);
     }
 
     private void setupPermissions() {
-        if (!Role.PHARMACIEN.name().equals(SessionManager.getInstance().getUtilisateur().getRole())) {
+        if (!SecurityUtils.isPharmacien()) {
             addBtn.setVisible(false);
             addBtn.setManaged(false);
             editBtn.setVisible(false);

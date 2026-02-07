@@ -2,6 +2,7 @@ package com.pharmacie.util;
 
 import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.shape.SVGPath;
 
 /**
@@ -148,6 +149,31 @@ public class Icons {
      */
     public static Node pharmacyCrossAccent() {
         return withColor(pharmacyCross(), "#5856D6");
+    }
+
+    // ==================== SETUP METHODS ====================
+
+    /**
+     * Configure les icônes CRUD standard (ajouter, modifier, supprimer, rafraîchir).
+     *
+     * @param add bouton ajouter
+     * @param edit bouton modifier
+     * @param delete bouton supprimer
+     * @param refresh bouton rafraîchir
+     */
+    public static void setupCrudIcons(Button add, Button edit, Button delete, Button refresh) {
+        if (add != null) {
+            add.setGraphic(Icons.add());
+        }
+        if (edit != null) {
+            edit.setGraphic(Icons.edit());
+        }
+        if (delete != null) {
+            delete.setGraphic(Icons.delete());
+        }
+        if (refresh != null) {
+            refresh.setGraphic(Icons.refresh());
+        }
     }
 
     // ==================== HELPER METHODS ====================

@@ -1,6 +1,7 @@
 package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Vente;
+import com.pharmacie.util.DateFormatConstants;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -23,7 +24,7 @@ public class VenteDao extends AbstractDao<Vente> {
         ResultSet rsId = null;
 
         try {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
             stmt = connexion.prepareStatement(sql);
 
             stmt.setString(1, formatDateHeure.format(vente.getDateHeure()));
@@ -113,7 +114,7 @@ public class VenteDao extends AbstractDao<Vente> {
         PreparedStatement stmt = null;
 
         try {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
             stmt = connexion.prepareStatement(sql);
 
             stmt.setString(1, formatDateHeure.format(vente.getDateHeure()));

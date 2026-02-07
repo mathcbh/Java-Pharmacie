@@ -4,6 +4,8 @@ import com.pharmacie.model.LigneVente;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Vente;
 
+import com.pharmacie.util.DateFormatConstants;
+
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -18,12 +20,6 @@ import java.util.List;
  */
 public class LigneVenteDao extends AbstractDao<LigneVente> {
 
-    private SimpleDateFormat formatDateHeure;
-
-    public LigneVenteDao() {
-        this.formatDateHeure = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-    }
-
     /**
      * Crée un objet LigneVente à partir d'un ResultSet.
      *
@@ -33,6 +29,7 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
      */
     private LigneVente mapResultSet(ResultSet rs) throws SQLException {
         try {
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
             Vente vente = new Vente(
                 rs.getInt("vente_id_val"),
                 formatDateHeure.parse(rs.getString("date_heure")),

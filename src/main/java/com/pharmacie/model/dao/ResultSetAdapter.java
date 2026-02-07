@@ -6,6 +6,7 @@ import com.pharmacie.model.Pharmacien;
 import com.pharmacie.model.Preparateur;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.model.Vente;
+import com.pharmacie.util.DateFormatConstants;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -74,7 +75,7 @@ public class ResultSetAdapter {
      * Convertit un ResultSet en Vente.
      */
     public static Vente toVente(ResultSet rs) throws SQLException {
-        SimpleDateFormat formatDateHeure = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
         try {
             Date dateHeure = formatDateHeure.parse(rs.getString("date_heure"));
             return new Vente(

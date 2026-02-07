@@ -5,6 +5,8 @@ import com.pharmacie.controller.service.AuthentificationService;
 import com.pharmacie.controller.service.DashboardService;
 import com.pharmacie.model.Stock;
 import com.pharmacie.model.Utilisateur;
+import com.pharmacie.util.ExecutorFactory;
+import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.SessionManager;
 import com.pharmacie.view.components.DashboardTile;
 import com.pharmacie.view.components.ProgressItem;
@@ -40,8 +42,6 @@ import javafx.util.Duration;
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadFactory;
 
 /**
  * Contrôleur pour le dashboard principal - Style DashboardFx.
@@ -102,13 +102,7 @@ public class DashboardController {
 
     private Button currentSelectedMenu;
 
-    private final ExecutorService executor = Executors.newFixedThreadPool(3, new ThreadFactory() {
-        public Thread newThread(Runnable r) {
-            Thread t = new Thread(r);
-            t.setDaemon(true);
-            return t;
-        }
-    });
+    private final ExecutorService executor = ExecutorFactory.creerExecutor(3);
 
     public DashboardController() {
         this.sessionManager = SessionManager.getInstance();
@@ -186,7 +180,7 @@ public class DashboardController {
             userAvatarLabel.setText(initials.toUpperCase());
 
             // Hide admin menus for non-pharmaciens
-            if (!"PHARMACIEN".equals(utilisateur.getRole())) {
+            if (!SecurityUtils.isPharmacien()) {
                 btnUtilisateurs.setVisible(false);
                 btnUtilisateurs.setManaged(false);
                 if (btnFournisseurs != null) {

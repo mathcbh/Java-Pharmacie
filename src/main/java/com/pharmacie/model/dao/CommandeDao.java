@@ -3,6 +3,8 @@ package com.pharmacie.model.dao;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.Fournisseur;
 
+import com.pharmacie.util.DateFormatConstants;
+
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -16,12 +18,6 @@ import java.util.List;
  */
 public class CommandeDao extends AbstractDao<Commande> {
 
-    private SimpleDateFormat formatDateHeure;
-
-    public CommandeDao() {
-        this.formatDateHeure = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-    }
-
     /**
      * Mappe une ligne du ResultSet vers un objet Commande.
      * @param rs le ResultSet positionné sur la ligne à mapper
@@ -30,6 +26,8 @@ public class CommandeDao extends AbstractDao<Commande> {
      */
     private Commande mapResultSet(ResultSet rs) throws SQLException {
         try {
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
+
             Fournisseur fournisseur = new Fournisseur(
                 rs.getInt("fourn_id"),
                 rs.getString("nom"),
@@ -65,6 +63,7 @@ public class CommandeDao extends AbstractDao<Commande> {
         try {
             stmt = connexion.prepareStatement(sql);
 
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
             stmt.setInt(1, commande.getFournisseur().getId());
             stmt.setString(2, formatDateHeure.format(commande.getDateCommande()));
             if (commande.getDateReception() != null) {
@@ -167,6 +166,7 @@ public class CommandeDao extends AbstractDao<Commande> {
         try {
             stmt = connexion.prepareStatement(sql);
 
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
             stmt.setInt(1, commande.getFournisseur().getId());
             stmt.setString(2, formatDateHeure.format(commande.getDateCommande()));
             if (commande.getDateReception() != null) {

@@ -1,6 +1,7 @@
 package com.pharmacie.controller.service;
 
 import com.pharmacie.exception.DroitsInsuffisantsException;
+import com.pharmacie.model.SecurityContext;
 import com.pharmacie.model.Stock;
 import com.pharmacie.model.dao.StockDao;
 import com.pharmacie.util.SecurityUtils;
@@ -33,7 +34,7 @@ public class StockService {
      * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
      */
     public boolean creerStock(Stock stock) throws SQLException, DroitsInsuffisantsException {
-        SecurityUtils.verifierDroitsPharmacien("le stock");
+        SecurityUtils.verifierDroitsPharmacien(SecurityContext.STOCK);
         return stockDao.create(stock);
     }
 
@@ -46,7 +47,7 @@ public class StockService {
      * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
      */
     public boolean modifierStock(Stock stock) throws SQLException, DroitsInsuffisantsException {
-        SecurityUtils.verifierDroitsPharmacien("le stock");
+        SecurityUtils.verifierDroitsPharmacien(SecurityContext.STOCK);
         return stockDao.update(stock);
     }
 
@@ -59,7 +60,7 @@ public class StockService {
      * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
      */
     public boolean supprimerStock(Integer id) throws SQLException, DroitsInsuffisantsException {
-        SecurityUtils.verifierDroitsPharmacien("le stock");
+        SecurityUtils.verifierDroitsPharmacien(SecurityContext.STOCK);
         return stockDao.delete(id);
     }
 

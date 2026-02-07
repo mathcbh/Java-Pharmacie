@@ -1,6 +1,8 @@
 package com.pharmacie.controller.service;
 
 import com.pharmacie.exception.DroitsInsuffisantsException;
+import com.pharmacie.exception.EnregistrementsLiesException;
+import com.pharmacie.model.SecurityContext;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.model.dao.UtilisateurDao;
 import com.pharmacie.util.SecurityUtils;
@@ -13,65 +15,66 @@ import java.util.List;
 /**
  * Service de gestion des utilisateurs.
  */
-public class UtilisateurService {
-
-    private UtilisateurDao utilisateurDao;
+public class UtilisateurService extends AbstractCrudService<Utilisateur> {
 
     public UtilisateurService() {
-        this.utilisateurDao = new UtilisateurDao();
+        this.dao = new UtilisateurDao();
+    }
+
+    @Override
+    protected SecurityContext getContexteSecurite() {
+        return SecurityContext.UTILISATEURS;
+    }
+
+    /**
+     * Supprime un utilisateur (Pharmacien only).
+     * Vérifie que l'utilisateur ne supprime pas son propre compte.
+     */
+    @Override
+    public boolean supprimer(Integer id)
+            throws SQLException, DroitsInsuffisantsException, EnregistrementsLiesException {
+        SecurityUtils.verifierDroitsPharmacien(getContexteSecurite());
+
+        Utilisateur utilisateurCourant = SessionManager.getInstance().getUtilisateur();
+        if (utilisateurCourant != null && utilisateurCourant.getId().equals(id)) {
+            throw new IllegalArgumentException("Vous ne pouvez pas supprimer votre propre compte");
+        }
+
+        return dao.delete(id);
     }
 
     /**
      * Recupere tous les utilisateurs.
-     *
-     * @return la liste de tous les utilisateurs
-     * @throws SQLException erreur technique lors de la recuperation
+     * Délègue à {@link AbstractCrudService#lister()}.
      */
     public List<Utilisateur> listerUtilisateurs() throws SQLException {
-        return utilisateurDao.findAll();
+        return lister();
     }
 
     /**
      * Recupere un utilisateur par son identifiant.
-     *
-     * @param id l'identifiant de l'utilisateur
-     * @return l'utilisateur trouve, ou null si aucun resultat
-     * @throws SQLException erreur technique lors de la recherche
+     * Délègue à {@link AbstractCrudService#trouverParId(Integer)}.
      */
     public Utilisateur trouverUtilisateurParId(Integer id) throws SQLException {
-        return utilisateurDao.findById(id);
+        return trouverParId(id);
     }
 
     /**
      * Cree un nouvel utilisateur (Pharmacien only).
-     * L'utilisateur doit avoir son passwordHash deja defini.
-     *
-     * @param utilisateur l'utilisateur a creer (avec passwordHash)
-     * @return true si la creation a reussi
-     * @throws SQLException erreur technique lors de la creation
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
+     * Délègue à {@link AbstractCrudService#creer(com.pharmacie.model.AbstractEntity)}.
      */
     public boolean creerUtilisateur(Utilisateur utilisateur)
             throws SQLException, DroitsInsuffisantsException {
-
-        SecurityUtils.verifierDroitsPharmacien("les utilisateurs");
-        return utilisateurDao.create(utilisateur);
+        return creer(utilisateur);
     }
 
     /**
      * Met a jour un utilisateur (Pharmacien only).
-     * Le mot de passe n'est pas modifie par cette methode.
-     *
-     * @param utilisateur l'utilisateur a mettre a jour
-     * @return true si la mise a jour a reussi
-     * @throws SQLException erreur technique lors de la mise a jour
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
+     * Délègue à {@link AbstractCrudService#modifier(com.pharmacie.model.AbstractEntity)}.
      */
     public boolean modifierUtilisateur(Utilisateur utilisateur)
             throws SQLException, DroitsInsuffisantsException {
-
-        SecurityUtils.verifierDroitsPharmacien("les utilisateurs");
-        return utilisateurDao.update(utilisateur);
+        return modifier(utilisateur);
     }
 
     /**
@@ -86,39 +89,30 @@ public class UtilisateurService {
     public boolean reinitialiserMotDePasse(Integer utilisateurId, String nouveauMotDePasse)
             throws SQLException, DroitsInsuffisantsException {
 
-        SecurityUtils.verifierDroitsPharmacien("les utilisateurs");
+        SecurityUtils.verifierDroitsPharmacien(getContexteSecurite());
 
-        Utilisateur utilisateur = utilisateurDao.findById(utilisateurId);
+        Utilisateur utilisateur = dao.findById(utilisateurId);
         if (utilisateur == null) {
             throw new IllegalArgumentException("Utilisateur introuvable: " + utilisateurId);
         }
 
-        // Hash the new password
         String passwordHash = BCrypt.hashpw(nouveauMotDePasse, BCrypt.gensalt());
         utilisateur.setPasswordHash(passwordHash);
 
-        return utilisateurDao.update(utilisateur);
+        return dao.update(utilisateur);
     }
 
     /**
      * Supprime un utilisateur (Pharmacien only).
-     *
-     * @param id l'identifiant de l'utilisateur a supprimer
-     * @return true si la suppression a reussi
-     * @throws SQLException erreur technique lors de la suppression
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
+     * Délègue à {@link #supprimer(Integer)}.
      */
     public boolean supprimerUtilisateur(Integer id)
             throws SQLException, DroitsInsuffisantsException {
-
-        SecurityUtils.verifierDroitsPharmacien("les utilisateurs");
-
-        // Prevent deleting the currently logged-in user
-        Utilisateur utilisateurCourant = SessionManager.getInstance().getUtilisateur();
-        if (utilisateurCourant != null && utilisateurCourant.getId().equals(id)) {
-            throw new IllegalArgumentException("Vous ne pouvez pas supprimer votre propre compte");
+        try {
+            return supprimer(id);
+        } catch (EnregistrementsLiesException e) {
+            // Ne se produit pas car UtilisateurDao.hasRelatedRecords() retourne null
+            throw new SQLException(e);
         }
-
-        return utilisateurDao.delete(id);
     }
 }

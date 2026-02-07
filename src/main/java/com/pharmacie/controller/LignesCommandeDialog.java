@@ -9,6 +9,7 @@ import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
 import com.pharmacie.util.AlertUtils;
+import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.util.Icons;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.property.SimpleStringProperty;
@@ -73,7 +74,7 @@ class LignesCommandeDialog extends Dialog<Void> {
         content.setPadding(new Insets(10));
 
         // Order info
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
         VBox infoBox = new VBox(5);
         infoBox.getStyleClass().add("tile");
         infoBox.getChildren().addAll(
