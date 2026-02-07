@@ -26,12 +26,16 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
+import javafx.application.Platform;
 import javafx.scene.layout.GridPane;
 import javafx.util.Callback;
 
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
 import java.util.function.Predicate;
 
 /**
@@ -53,6 +57,14 @@ public class FournisseursController {
     private ObservableList<Fournisseur> fournisseursList;
     private FilteredList<Fournisseur> filteredList;
     private FournisseurService fournisseurService;
+
+    private final ExecutorService executor = Executors.newFixedThreadPool(1, new ThreadFactory() {
+        public Thread newThread(Runnable r) {
+            Thread t = new Thread(r);
+            t.setDaemon(true);
+            return t;
+        }
+    });
 
     @FXML
     public void initialize() {
@@ -116,22 +128,32 @@ public class FournisseursController {
     }
 
     private void loadData() {
-        try {
-            List<Fournisseur> fournisseurs = fournisseurService.listerFournisseurs();
-            fournisseursList.clear();
-            fournisseursList.addAll(fournisseurs);
-
-            filteredList = new FilteredList<Fournisseur>(fournisseursList, new Predicate<Fournisseur>() {
-                @Override
-                public boolean test(Fournisseur p) {
-                    return true;
+        executor.execute(new Runnable() {
+            public void run() {
+                try {
+                    final List<Fournisseur> fournisseurs = fournisseurService.listerFournisseurs();
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            fournisseursList.clear();
+                            fournisseursList.addAll(fournisseurs);
+                            filteredList = new FilteredList<Fournisseur>(fournisseursList, new Predicate<Fournisseur>() {
+                                @Override
+                                public boolean test(Fournisseur p) {
+                                    return true;
+                                }
+                            });
+                            tableView.setItems(filteredList);
+                        }
+                    });
+                } catch (final SQLException e) {
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            AlertUtils.showError("Erreur de chargement", "Impossible de charger les fournisseurs: " + e.getMessage());
+                        }
+                    });
                 }
-            });
-            tableView.setItems(filteredList);
-
-        } catch (SQLException e) {
-            AlertUtils.showError("Erreur de chargement", "Impossible de charger les fournisseurs: " + e.getMessage());
-        }
+            }
+        });
     }
 
     private void filterTable(final String search) {
@@ -160,16 +182,36 @@ public class FournisseursController {
         Optional<Fournisseur> result = dialog.showAndWait();
 
         if (result.isPresent()) {
-            try {
-                if (fournisseurService.creerFournisseur(result.get())) {
-                    loadData();
-                    AlertUtils.showSuccess("Fournisseur ajouté avec succès!");
+            final Fournisseur fournisseur = result.get();
+            addBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        fournisseurService.creerFournisseur(fournisseur);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                addBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Fournisseur ajouté avec succès!");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                addBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                addBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible d'ajouter le fournisseur: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible d'ajouter le fournisseur: " + e.getMessage());
-            }
+            });
         }
     }
 
@@ -185,16 +227,36 @@ public class FournisseursController {
         Optional<Fournisseur> result = dialog.showAndWait();
 
         if (result.isPresent()) {
-            try {
-                if (fournisseurService.modifierFournisseur(result.get())) {
-                    loadData();
-                    AlertUtils.showSuccess("Fournisseur modifié avec succès!");
+            final Fournisseur fournisseur = result.get();
+            editBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        fournisseurService.modifierFournisseur(fournisseur);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                editBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Fournisseur modifié avec succès!");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                editBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                editBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible de modifier le fournisseur: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible de modifier le fournisseur: " + e.getMessage());
-            }
+            });
         }
     }
 
@@ -210,18 +272,43 @@ public class FournisseursController {
                 "Voulez-vous vraiment supprimer \"" + selected.getNom() + "\"?"
         );
         if (confirm) {
-            try {
-                if (fournisseurService.supprimerFournisseur(selected.getId())) {
-                    loadData();
-                    AlertUtils.showSuccess("Fournisseur supprimé!");
+            final int fournisseurId = selected.getId();
+            deleteBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        fournisseurService.supprimerFournisseur(fournisseurId);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Fournisseur supprimé!");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final EnregistrementsLiesException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                AlertUtils.showWarning("Suppression impossible", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible de supprimer le fournisseur: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (EnregistrementsLiesException e) {
-                AlertUtils.showWarning("Suppression impossible", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible de supprimer le fournisseur: " + e.getMessage());
-            }
+            });
         }
     }
 

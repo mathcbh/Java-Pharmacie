@@ -39,6 +39,9 @@ import javafx.util.Duration;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
 
 /**
  * Contrôleur pour le dashboard principal - Style DashboardFx.
@@ -102,6 +105,14 @@ public class DashboardController {
     private CategoryAxis topMedicamentsXAxis;
 
     private Button currentSelectedMenu;
+
+    private final ExecutorService executor = Executors.newFixedThreadPool(3, new ThreadFactory() {
+        public Thread newThread(Runnable r) {
+            Thread t = new Thread(r);
+            t.setDaemon(true);
+            return t;
+        }
+    });
 
     public DashboardController() {
         this.sessionManager = SessionManager.getInstance();
@@ -431,7 +442,7 @@ public class DashboardController {
     }
 
     private void chargerDashboardDonnees() {
-        Thread thread = new Thread(new Runnable() {
+        executor.execute(new Runnable() {
             @Override
             public void run() {
                 try {
@@ -453,8 +464,6 @@ public class DashboardController {
                 }
             }
         });
-        thread.setDaemon(true);
-        thread.start();
     }
 
     private void applyDashboardData(
@@ -544,23 +553,10 @@ public class DashboardController {
     // ========== ALERTS LOADING ==========
 
     private void chargerAlertes() {
-        Thread thread = new Thread(alerteService);
-        thread.setDaemon(true);
-        thread.start();
-
-        Thread verificationThread = new Thread(new Runnable() {
+        executor.execute(alerteService);
+        executor.execute(new Runnable() {
             public void run() {
-                synchronized (alerteService) {
-                    while (!alerteService.sontAlertesCalculees()) {
-                        try {
-                            alerteService.wait();
-                        } catch (InterruptedException e) {
-                            Thread.currentThread().interrupt();
-                            return;
-                        }
-                    }
-                }
-
+                alerteService.attendreCalcul();
                 Platform.runLater(new Runnable() {
                     public void run() {
                         afficherAlertes();
@@ -568,8 +564,6 @@ public class DashboardController {
                 });
             }
         });
-        verificationThread.setDaemon(true);
-        verificationThread.start();
     }
 
     private void afficherAlertes() {

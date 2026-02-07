@@ -36,6 +36,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.application.Platform;
 import javafx.scene.layout.GridPane;
 import javafx.util.Callback;
 
@@ -46,6 +47,9 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 
@@ -74,6 +78,14 @@ public class StockController {
     private FilteredList<Stock> filteredList;
     private StockService stockService;
     private MedicamentService medicamentService;
+
+    private final ExecutorService executor = Executors.newFixedThreadPool(1, new ThreadFactory() {
+        public Thread newThread(Runnable r) {
+            Thread t = new Thread(r);
+            t.setDaemon(true);
+            return t;
+        }
+    });
 
     @FXML
     public void initialize() {
@@ -249,23 +261,33 @@ public class StockController {
     }
 
     private void loadData() {
-        try {
-            List<Stock> stocks = stockService.listerStock();
-            stockList.clear();
-            stockList.addAll(stocks);
-
-            filteredList = new FilteredList<Stock>(stockList, new Predicate<Stock>() {
-                @Override
-                public boolean test(Stock p) {
-                    return true;
+        executor.execute(new Runnable() {
+            public void run() {
+                try {
+                    final List<Stock> stocks = stockService.listerStock();
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            stockList.clear();
+                            stockList.addAll(stocks);
+                            filteredList = new FilteredList<Stock>(stockList, new Predicate<Stock>() {
+                                @Override
+                                public boolean test(Stock p) {
+                                    return true;
+                                }
+                            });
+                            tableView.setItems(filteredList);
+                            applyFilters();
+                        }
+                    });
+                } catch (final SQLException e) {
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            AlertUtils.showError("Erreur de chargement", "Impossible de charger le stock: " + e.getMessage());
+                        }
+                    });
                 }
-            });
-            tableView.setItems(filteredList);
-            applyFilters();
-
-        } catch (SQLException e) {
-            AlertUtils.showError("Erreur de chargement", "Impossible de charger le stock: " + e.getMessage());
-        }
+            }
+        });
     }
 
     private void applyFilters() {
@@ -310,16 +332,36 @@ public class StockController {
         Optional<Stock> result = dialog.showAndWait();
 
         if (result.isPresent()) {
-            try {
-                if (stockService.creerStock(result.get())) {
-                    loadData();
-                    AlertUtils.showSuccess("Lot de stock ajouté avec succès!");
+            final Stock stock = result.get();
+            addBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        stockService.creerStock(stock);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                addBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Lot de stock ajouté avec succès!");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                addBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                addBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible d'ajouter le stock: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible d'ajouter le stock: " + e.getMessage());
-            }
+            });
         }
     }
 
@@ -335,16 +377,36 @@ public class StockController {
         Optional<Stock> result = dialog.showAndWait();
 
         if (result.isPresent()) {
-            try {
-                if (stockService.modifierStock(result.get())) {
-                    loadData();
-                    AlertUtils.showSuccess("Stock modifié avec succès!");
+            final Stock stock = result.get();
+            editBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        stockService.modifierStock(stock);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                editBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Stock modifié avec succès!");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                editBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                editBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible de modifier le stock: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible de modifier le stock: " + e.getMessage());
-            }
+            });
         }
     }
 
@@ -360,16 +422,36 @@ public class StockController {
                 "Voulez-vous vraiment supprimer ce lot de \"" + selected.getMedicament().getNomCommercial() + "\"?"
         );
         if (confirm) {
-            try {
-                if (stockService.supprimerStock(selected.getId())) {
-                    loadData();
-                    AlertUtils.showSuccess("Lot de stock supprimé!");
+            final int stockId = selected.getId();
+            deleteBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        stockService.supprimerStock(stockId);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Lot de stock supprimé!");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible de supprimer le stock: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible de supprimer le stock: " + e.getMessage());
-            }
+            });
         }
     }
 

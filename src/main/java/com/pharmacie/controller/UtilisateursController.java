@@ -34,12 +34,16 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
+import javafx.application.Platform;
 import javafx.scene.layout.GridPane;
 import javafx.util.Callback;
 
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
 import java.util.function.Predicate;
 
 /**
@@ -64,6 +68,14 @@ public class UtilisateursController {
     private ObservableList<Utilisateur> utilisateursList;
     private FilteredList<Utilisateur> filteredList;
     private UtilisateurService utilisateurService;
+
+    private final ExecutorService executor = Executors.newFixedThreadPool(1, new ThreadFactory() {
+        public Thread newThread(Runnable r) {
+            Thread t = new Thread(r);
+            t.setDaemon(true);
+            return t;
+        }
+    });
 
     @FXML
     public void initialize() {
@@ -163,23 +175,33 @@ public class UtilisateursController {
     }
 
     private void loadData() {
-        try {
-            List<Utilisateur> utilisateurs = utilisateurService.listerUtilisateurs();
-            utilisateursList.clear();
-            utilisateursList.addAll(utilisateurs);
-
-            filteredList = new FilteredList<Utilisateur>(utilisateursList, new Predicate<Utilisateur>() {
-                @Override
-                public boolean test(Utilisateur p) {
-                    return true;
+        executor.execute(new Runnable() {
+            public void run() {
+                try {
+                    final List<Utilisateur> utilisateurs = utilisateurService.listerUtilisateurs();
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            utilisateursList.clear();
+                            utilisateursList.addAll(utilisateurs);
+                            filteredList = new FilteredList<Utilisateur>(utilisateursList, new Predicate<Utilisateur>() {
+                                @Override
+                                public boolean test(Utilisateur p) {
+                                    return true;
+                                }
+                            });
+                            tableView.setItems(filteredList);
+                            applyFilters();
+                        }
+                    });
+                } catch (final SQLException e) {
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            AlertUtils.showError("Erreur de chargement", "Impossible de charger les utilisateurs: " + e.getMessage());
+                        }
+                    });
                 }
-            });
-            tableView.setItems(filteredList);
-            applyFilters();
-
-        } catch (SQLException e) {
-            AlertUtils.showError("Erreur de chargement", "Impossible de charger les utilisateurs: " + e.getMessage());
-        }
+            }
+        });
     }
 
     private void applyFilters() {
@@ -223,16 +245,36 @@ public class UtilisateursController {
         Optional<Utilisateur> result = dialog.showAndWait();
 
         if (result.isPresent()) {
-            try {
-                if (utilisateurService.creerUtilisateur(result.get())) {
-                    loadData();
-                    AlertUtils.showSuccess("Utilisateur créé avec succès!");
+            final Utilisateur utilisateur = result.get();
+            addBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        utilisateurService.creerUtilisateur(utilisateur);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                addBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Utilisateur créé avec succès!");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                addBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                addBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible de créer l'utilisateur: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible de créer l'utilisateur: " + e.getMessage());
-            }
+            });
         }
     }
 
@@ -248,16 +290,36 @@ public class UtilisateursController {
         Optional<Utilisateur> result = dialog.showAndWait();
 
         if (result.isPresent()) {
-            try {
-                if (utilisateurService.modifierUtilisateur(result.get())) {
-                    loadData();
-                    AlertUtils.showSuccess("Utilisateur modifié avec succès!");
+            final Utilisateur utilisateur = result.get();
+            editBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        utilisateurService.modifierUtilisateur(utilisateur);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                editBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Utilisateur modifié avec succès!");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                editBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                editBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible de modifier l'utilisateur: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible de modifier l'utilisateur: " + e.getMessage());
-            }
+            });
         }
     }
 
@@ -276,21 +338,41 @@ public class UtilisateursController {
 
         Optional<String> result = dialog.showAndWait();
         if (result.isPresent()) {
-            String newPassword = result.get();
+            final String newPassword = result.get();
             if (newPassword.trim().isEmpty()) {
                 AlertUtils.showWarning("Mot de passe invalide", "Le mot de passe ne peut pas être vide.");
                 return;
             }
 
-            try {
-                if (utilisateurService.reinitialiserMotDePasse(selected.getId(), newPassword)) {
-                    AlertUtils.showSuccess("Mot de passe réinitialisé avec succès!");
+            final int utilisateurId = selected.getId();
+            resetPwdBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        utilisateurService.reinitialiserMotDePasse(utilisateurId, newPassword);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                resetPwdBtn.setDisable(false);
+                                AlertUtils.showSuccess("Mot de passe réinitialisé avec succès!");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                resetPwdBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                resetPwdBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible de réinitialiser le mot de passe: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible de réinitialiser le mot de passe: " + e.getMessage());
-            }
+            });
         }
     }
 
@@ -306,18 +388,43 @@ public class UtilisateursController {
                 "Voulez-vous vraiment supprimer \"" + selected.getLogin() + "\"?"
         );
         if (confirm) {
-            try {
-                if (utilisateurService.supprimerUtilisateur(selected.getId())) {
-                    loadData();
-                    AlertUtils.showSuccess("Utilisateur supprimé!");
+            final int utilisateurId = selected.getId();
+            deleteBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        utilisateurService.supprimerUtilisateur(utilisateurId);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Utilisateur supprimé!");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final IllegalArgumentException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                AlertUtils.showWarning("Suppression impossible", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible de supprimer l'utilisateur: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (IllegalArgumentException e) {
-                AlertUtils.showWarning("Suppression impossible", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible de supprimer l'utilisateur: " + e.getMessage());
-            }
+            });
         }
     }
 

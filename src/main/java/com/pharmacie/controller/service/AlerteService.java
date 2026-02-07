@@ -10,9 +10,11 @@ import java.util.List;
 /**
  * Service de gestion des alertes stock.
  * Peut être exécuté dans un Thread au démarrage de l'application.
+ * Utilise un moniteur dédié pour la synchronisation (wait/notifyAll).
  */
 public class AlerteService implements Runnable {
 
+    private final Object monitor = new Object();
     private StockService stockService;
     private List<Stock> alertesStockBas;
     private List<Stock> alertesPeremption;
@@ -40,14 +42,34 @@ public class AlerteService implements Runnable {
 
     /**
      * Calcule les alertes (stock bas et péremption proche).
+     * Utilise le moniteur dédié pour notifier les threads en attente.
      *
      * @throws SQLException erreur technique lors du calcul
      */
-    public synchronized void calculerAlertes() throws SQLException {
-        alertesStockBas = stockService.listerStocksBas();
-        alertesPeremption = stockService.listerStocksPeremptionProche();
-        alertesCalculees = true;
-        notifyAll();
+    public void calculerAlertes() throws SQLException {
+        synchronized (monitor) {
+            alertesStockBas = stockService.listerStocksBas();
+            alertesPeremption = stockService.listerStocksPeremptionProche();
+            alertesCalculees = true;
+            monitor.notifyAll();
+        }
+    }
+
+    /**
+     * Attend que les alertes soient calculées.
+     * Utilise une boucle while pour gérer les réveils intempestifs (spurious wakeups).
+     */
+    public void attendreCalcul() {
+        synchronized (monitor) {
+            while (!alertesCalculees) {
+                try {
+                    monitor.wait();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
+        }
     }
 
     /**
@@ -55,8 +77,10 @@ public class AlerteService implements Runnable {
      *
      * @return la liste des stocks en dessous du seuil minimum
      */
-    public synchronized List<Stock> getAlertesStockBas() {
-        return new ArrayList<Stock>(alertesStockBas);
+    public List<Stock> getAlertesStockBas() {
+        synchronized (monitor) {
+            return new ArrayList<Stock>(alertesStockBas);
+        }
     }
 
     /**
@@ -64,15 +88,19 @@ public class AlerteService implements Runnable {
      *
      * @return la liste des stocks expirant dans moins de 3 mois
      */
-    public synchronized List<Stock> getAlertesPeremption() {
-        return new ArrayList<Stock>(alertesPeremption);
+    public List<Stock> getAlertesPeremption() {
+        synchronized (monitor) {
+            return new ArrayList<Stock>(alertesPeremption);
+        }
     }
 
     /**
      * Réinitialise l'état du service pour permettre un nouveau calcul.
      */
-    public synchronized void reset() {
-        alertesCalculees = false;
+    public void reset() {
+        synchronized (monitor) {
+            alertesCalculees = false;
+        }
     }
 
     /**
@@ -80,8 +108,10 @@ public class AlerteService implements Runnable {
      *
      * @return true si les alertes ont été calculées
      */
-    public synchronized boolean sontAlertesCalculees() {
-        return alertesCalculees;
+    public boolean sontAlertesCalculees() {
+        synchronized (monitor) {
+            return alertesCalculees;
+        }
     }
 
     /**
@@ -89,8 +119,10 @@ public class AlerteService implements Runnable {
      *
      * @return le nombre total d'alertes (stock bas + péremption)
      */
-    public synchronized int getNombreAlertes() {
-        return alertesStockBas.size() + alertesPeremption.size();
+    public int getNombreAlertes() {
+        synchronized (monitor) {
+            return alertesStockBas.size() + alertesPeremption.size();
+        }
     }
 
     /**

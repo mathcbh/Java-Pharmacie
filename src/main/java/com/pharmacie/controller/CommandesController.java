@@ -31,13 +31,19 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
+import javafx.application.Platform;
 import javafx.util.Callback;
+
+import com.pharmacie.controller.service.dto.LigneCommandeDto;
 
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
 import java.util.function.Predicate;
 
 /**
@@ -65,6 +71,14 @@ public class CommandesController {
     private FournisseurService fournisseurService;
     private CommandeService commandeService;
     private MedicamentService medicamentService;
+
+    private final ExecutorService executor = Executors.newFixedThreadPool(1, new ThreadFactory() {
+        public Thread newThread(Runnable r) {
+            Thread t = new Thread(r);
+            t.setDaemon(true);
+            return t;
+        }
+    });
 
     @FXML
     public void initialize() {
@@ -211,23 +225,33 @@ public class CommandesController {
     }
 
     private void loadData() {
-        try {
-            List<Commande> commandes = commandeService.listerCommandes();
-            commandesList.clear();
-            commandesList.addAll(commandes);
-
-            filteredList = new FilteredList<Commande>(commandesList, new Predicate<Commande>() {
-                @Override
-                public boolean test(Commande p) {
-                    return true;
+        executor.execute(new Runnable() {
+            public void run() {
+                try {
+                    final List<Commande> commandes = commandeService.listerCommandes();
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            commandesList.clear();
+                            commandesList.addAll(commandes);
+                            filteredList = new FilteredList<Commande>(commandesList, new Predicate<Commande>() {
+                                @Override
+                                public boolean test(Commande p) {
+                                    return true;
+                                }
+                            });
+                            tableView.setItems(filteredList);
+                            applyFilters();
+                        }
+                    });
+                } catch (final SQLException e) {
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            AlertUtils.showError("Erreur de chargement", "Impossible de charger les commandes: " + e.getMessage());
+                        }
+                    });
                 }
-            });
-            tableView.setItems(filteredList);
-            applyFilters();
-
-        } catch (SQLException e) {
-            AlertUtils.showError("Erreur de chargement", "Impossible de charger les commandes: " + e.getMessage());
-        }
+            }
+        });
     }
 
     private void applyFilters() {
@@ -271,16 +295,36 @@ public class CommandesController {
         Optional<Commande> result = dialog.showAndWait();
 
         if (result.isPresent()) {
-            try {
-                if (commandeService.creerCommande(result.get())) {
-                    loadData();
-                    AlertUtils.showSuccess("Commande créée avec succès! (N° " + result.get().getId() + ")");
+            final Commande commande = result.get();
+            newBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        commandeService.creerCommande(commande);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                newBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Commande créée avec succès! (N° " + commande.getId() + ")");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                newBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                newBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible de créer la commande: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible de créer la commande: " + e.getMessage());
-            }
+            });
         }
     }
 
@@ -296,7 +340,7 @@ public class CommandesController {
 
     @FXML
     private void handleReceptionner() {
-        Commande selected = tableView.getSelectionModel().getSelectedItem();
+        final Commande selected = tableView.getSelectionModel().getSelectedItem();
         if (selected == null) {
             AlertUtils.showWarning("Sélection requise", "Veuillez sélectionner une commande à réceptionner.");
             return;
@@ -307,32 +351,88 @@ public class CommandesController {
             return;
         }
 
-        // Check if order has lines
-        List<LigneCommande> lignes;
-        try {
-            lignes = commandeService.listerLignesCommande(selected.getId());
-            if (lignes.isEmpty()) {
-                AlertUtils.showWarning("Commande vide", "Cette commande n'a pas de lignes. Ajoutez des lignes avant de réceptionner.");
-                return;
+        receiveBtn.setDisable(true);
+
+        // Phase 1 : charger les lignes en background
+        executor.execute(new Runnable() {
+            public void run() {
+                try {
+                    final List<LigneCommande> lignes = commandeService.listerLignesCommande(selected.getId());
+                    if (lignes.isEmpty()) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                receiveBtn.setDisable(false);
+                                AlertUtils.showWarning("Commande vide", "Cette commande n'a pas de lignes. Ajoutez des lignes avant de réceptionner.");
+                            }
+                        });
+                        return;
+                    }
+
+                    // Phase 2 : afficher le dialog sur le thread FX
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            ReceptionDialog dialog = new ReceptionDialog(selected, lignes);
+                            Optional<List<LigneCommandeDto>> result = dialog.showAndWait();
+
+                            if (result.isPresent() && result.get() != null) {
+                                final List<LigneCommandeDto> lignesDto = result.get();
+
+                                // Phase 3 : réceptionner en background
+                                executor.execute(new Runnable() {
+                                    public void run() {
+                                        try {
+                                            commandeService.receptionnerCommande(selected.getId(), lignesDto);
+                                            Platform.runLater(new Runnable() {
+                                                public void run() {
+                                                    receiveBtn.setDisable(false);
+                                                    loadData();
+                                                    AlertUtils.showSuccess("Commande réceptionnée et stock mis à jour!");
+                                                }
+                                            });
+                                        } catch (final DroitsInsuffisantsException e) {
+                                            Platform.runLater(new Runnable() {
+                                                public void run() {
+                                                    receiveBtn.setDisable(false);
+                                                    AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                                                }
+                                            });
+                                        } catch (final SQLException e) {
+                                            Platform.runLater(new Runnable() {
+                                                public void run() {
+                                                    receiveBtn.setDisable(false);
+                                                    AlertUtils.showError("Erreur", "Erreur lors de la réception: " + e.getMessage());
+                                                }
+                                            });
+                                        } catch (final IllegalArgumentException e) {
+                                            Platform.runLater(new Runnable() {
+                                                public void run() {
+                                                    receiveBtn.setDisable(false);
+                                                    AlertUtils.showWarning("Erreur de validation", e.getMessage());
+                                                }
+                                            });
+                                        }
+                                    }
+                                });
+                            } else {
+                                receiveBtn.setDisable(false);
+                            }
+                        }
+                    });
+                } catch (final SQLException e) {
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            receiveBtn.setDisable(false);
+                            AlertUtils.showError("Erreur", "Impossible de charger les lignes: " + e.getMessage());
+                        }
+                    });
+                }
             }
-        } catch (SQLException e) {
-            AlertUtils.showError("Erreur", "Impossible de charger les lignes: " + e.getMessage());
-            return;
-        }
-
-        // Show reception dialog
-        ReceptionDialog dialog = new ReceptionDialog(commandeService, selected, lignes);
-        Optional<Boolean> result = dialog.showAndWait();
-
-        if (result.isPresent() && result.get()) {
-            loadData();
-            AlertUtils.showSuccess("Commande réceptionnée et stock mis à jour!");
-        }
+        });
     }
 
     @FXML
     private void handleAnnuler() {
-        Commande selected = tableView.getSelectionModel().getSelectedItem();
+        final Commande selected = tableView.getSelectionModel().getSelectedItem();
         if (selected == null) {
             AlertUtils.showWarning("Sélection requise", "Veuillez sélectionner une commande à annuler.");
             return;
@@ -347,17 +447,36 @@ public class CommandesController {
                 "Cette action est irréversible."
         );
         if (confirm) {
-            try {
-                selected.setStatut("ANNULEE");
-                if (commandeService.modifierCommande(selected)) {
-                    loadData();
-                    AlertUtils.showSuccess("Commande annulée.");
+            selected.setStatut("ANNULEE");
+            cancelBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        commandeService.modifierCommande(selected);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                cancelBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Commande annulée.");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                cancelBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                cancelBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible d'annuler la commande: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible d'annuler la commande: " + e.getMessage());
-            }
+            });
         }
     }
 

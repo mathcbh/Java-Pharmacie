@@ -35,12 +35,16 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
+import javafx.application.Platform;
 import javafx.util.Callback;
 
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
 import java.util.function.Predicate;
 
 /**
@@ -78,6 +82,14 @@ public class VentesController {
     private VenteService venteService;
     private MedicamentService medicamentService;
 
+    private final ExecutorService executor = Executors.newFixedThreadPool(2, new ThreadFactory() {
+        public Thread newThread(Runnable r) {
+            Thread t = new Thread(r);
+            t.setDaemon(true);
+            return t;
+        }
+    });
+
     @FXML
     public void initialize() {
         this.venteService = new VenteService();
@@ -109,39 +121,52 @@ public class VentesController {
     }
 
     private void setupMedicamentCombo() {
-        try {
-            List<Medicament> medicaments = medicamentService.listerMedicaments();
-            medicamentCombo.setItems(FXCollections.observableArrayList(medicaments));
-            medicamentCombo.setCellFactory(new Callback<javafx.scene.control.ListView<Medicament>, ListCell<Medicament>>() {
-                @Override
-                public ListCell<Medicament> call(javafx.scene.control.ListView<Medicament> param) {
-                    return new ListCell<Medicament>() {
-                        @Override
-                        protected void updateItem(Medicament item, boolean empty) {
-                            super.updateItem(item, empty);
-                            if (empty || item == null) {
-                                setText(null);
-                            } else {
-                                setText(item.getNomCommercial() + " - " + item.getDosage());
-                            }
+        medicamentCombo.setCellFactory(new Callback<javafx.scene.control.ListView<Medicament>, ListCell<Medicament>>() {
+            @Override
+            public ListCell<Medicament> call(javafx.scene.control.ListView<Medicament> param) {
+                return new ListCell<Medicament>() {
+                    @Override
+                    protected void updateItem(Medicament item, boolean empty) {
+                        super.updateItem(item, empty);
+                        if (empty || item == null) {
+                            setText(null);
+                        } else {
+                            setText(item.getNomCommercial() + " - " + item.getDosage());
                         }
-                    };
-                }
-            });
-            medicamentCombo.setButtonCell(new ListCell<Medicament>() {
-                @Override
-                protected void updateItem(Medicament item, boolean empty) {
-                    super.updateItem(item, empty);
-                    if (empty || item == null) {
-                        setText(null);
-                    } else {
-                        setText(item.getNomCommercial() + " - " + item.getDosage());
                     }
+                };
+            }
+        });
+        medicamentCombo.setButtonCell(new ListCell<Medicament>() {
+            @Override
+            protected void updateItem(Medicament item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item.getNomCommercial() + " - " + item.getDosage());
                 }
-            });
-        } catch (SQLException e) {
-            AlertUtils.showError("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
-        }
+            }
+        });
+
+        executor.execute(new Runnable() {
+            public void run() {
+                try {
+                    final List<Medicament> medicaments = medicamentService.listerMedicaments();
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            medicamentCombo.setItems(FXCollections.observableArrayList(medicaments));
+                        }
+                    });
+                } catch (final SQLException e) {
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            AlertUtils.showError("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
+                        }
+                    });
+                }
+            }
+        });
     }
 
     private void setupCartTable() {
@@ -319,21 +344,32 @@ public class VentesController {
     }
 
     private void loadData() {
-        try {
-            List<Vente> ventes = venteService.listerVentes();
-            ventesList.clear();
-            ventesList.addAll(ventes);
-
-            filteredVentesList = new FilteredList<Vente>(ventesList, new Predicate<Vente>() {
-                @Override
-                public boolean test(Vente v) {
-                    return true;
+        executor.execute(new Runnable() {
+            public void run() {
+                try {
+                    final List<Vente> ventes = venteService.listerVentes();
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            ventesList.clear();
+                            ventesList.addAll(ventes);
+                            filteredVentesList = new FilteredList<Vente>(ventesList, new Predicate<Vente>() {
+                                @Override
+                                public boolean test(Vente v) {
+                                    return true;
+                                }
+                            });
+                            historyTable.setItems(filteredVentesList);
+                        }
+                    });
+                } catch (final SQLException e) {
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            AlertUtils.showError("Erreur", "Impossible de charger l'historique: " + e.getMessage());
+                        }
+                    });
                 }
-            });
-            historyTable.setItems(filteredVentesList);
-        } catch (SQLException e) {
-            AlertUtils.showError("Erreur", "Impossible de charger l'historique: " + e.getMessage());
-        }
+            }
+        });
     }
 
     @FXML
@@ -383,8 +419,8 @@ public class VentesController {
             return;
         }
 
-        // Convert cart items to DTOs for the service
-        List<LigneVenteDto> lignesDto = new ArrayList<LigneVenteDto>();
+        // Convert cart items to DTOs for the service (sur le thread FX)
+        final List<LigneVenteDto> lignesDto = new ArrayList<LigneVenteDto>();
         for (LigneVenteTemp item : cartItems) {
             lignesDto.add(new LigneVenteDto(
                 item.getMedicament(),
@@ -392,38 +428,76 @@ public class VentesController {
                 item.getPrixUnitaire()
             ));
         }
+        final boolean surOrdonnance = ordonnanceCheck.isSelected();
 
-        try {
-            // Delegate to service
-            VenteResultat resultat = venteService.creerVente(lignesDto, ordonnanceCheck.isSelected());
+        validateBtn.setDisable(true);
 
-            AlertUtils.showSuccess("Vente enregistrée avec succès! (N° " + resultat.getVente().getId() + ")");
+        // Thread A : exécute la vente en background
+        final VenteResultat[] resultatHolder = new VenteResultat[1];
+        final Exception[] exceptionHolder = new Exception[1];
 
-            // Show alert if any stock is below threshold
-            if (resultat.hasAlertes()) {
-                StringBuilder alertesStock = new StringBuilder();
-                for (String nomMedicament : resultat.getAlertesStockBas()) {
-                    alertesStock.append("- ").append(nomMedicament).append("\n");
+        final Thread venteThread = new Thread(new Runnable() {
+            public void run() {
+                try {
+                    resultatHolder[0] = venteService.creerVente(lignesDto, surOrdonnance);
+                } catch (Exception e) {
+                    exceptionHolder[0] = e;
                 }
-                AlertUtils.showWarning("Alerte Stock Bas",
-                    "Les médicaments suivants sont sous le seuil minimum:\n" + alertesStock.toString());
             }
+        });
+        venteThread.setDaemon(true);
+        venteThread.start();
 
-            // Clear cart
-            cartItems.clear();
-            ordonnanceCheck.setSelected(false);
-            updateTotal();
-            loadData();
+        // Thread B : attend la fin de venteThread via join(), puis met à jour l'UI
+        executor.execute(new Runnable() {
+            public void run() {
+                try {
+                    venteThread.join();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
 
-        } catch (OrdonnanceRequiseException e) {
-            AlertUtils.showWarning("Ordonnance requise", e.getMessage());
-        } catch (StockInsuffisantException e) {
-            AlertUtils.showWarning("Stock insuffisant", e.getMessage());
-        } catch (MedicamentPerimeException e) {
-            AlertUtils.showWarning("Stock indisponible", e.getMessage());
-        } catch (SQLException e) {
-            AlertUtils.showError("Erreur", "Impossible d'enregistrer la vente: " + e.getMessage());
-        }
+                Platform.runLater(new Runnable() {
+                    public void run() {
+                        validateBtn.setDisable(false);
+
+                        if (exceptionHolder[0] != null) {
+                            Exception ex = exceptionHolder[0];
+                            if (ex instanceof OrdonnanceRequiseException) {
+                                AlertUtils.showWarning("Ordonnance requise", ex.getMessage());
+                            } else if (ex instanceof StockInsuffisantException) {
+                                AlertUtils.showWarning("Stock insuffisant", ex.getMessage());
+                            } else if (ex instanceof MedicamentPerimeException) {
+                                AlertUtils.showWarning("Stock indisponible", ex.getMessage());
+                            } else if (ex instanceof SQLException) {
+                                AlertUtils.showError("Erreur", "Impossible d'enregistrer la vente: " + ex.getMessage());
+                            } else {
+                                AlertUtils.showError("Erreur", ex.getMessage());
+                            }
+                            return;
+                        }
+
+                        VenteResultat resultat = resultatHolder[0];
+                        AlertUtils.showSuccess("Vente enregistrée avec succès! (N° " + resultat.getVente().getId() + ")");
+
+                        if (resultat.hasAlertes()) {
+                            StringBuilder alertesStock = new StringBuilder();
+                            for (String nomMedicament : resultat.getAlertesStockBas()) {
+                                alertesStock.append("- ").append(nomMedicament).append("\n");
+                            }
+                            AlertUtils.showWarning("Alerte Stock Bas",
+                                "Les médicaments suivants sont sous le seuil minimum:\n" + alertesStock.toString());
+                        }
+
+                        cartItems.clear();
+                        ordonnanceCheck.setSelected(false);
+                        updateTotal();
+                        loadData();
+                    }
+                });
+            }
+        });
     }
 
     @FXML

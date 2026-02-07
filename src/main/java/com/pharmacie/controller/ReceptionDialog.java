@@ -1,11 +1,8 @@
 package com.pharmacie.controller;
 
-import com.pharmacie.controller.service.CommandeService;
 import com.pharmacie.controller.service.dto.LigneCommandeDto;
-import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
-import com.pharmacie.util.AlertUtils;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Insets;
@@ -21,24 +18,21 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Callback;
 
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 
-class ReceptionDialog extends Dialog<Boolean> {
+class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
 
     private static final String APP_CSS = "/css/dashboard.css";
 
-    private CommandeService commandeService;
     private Commande commande;
     private List<LigneCommande> lignes;
     private List<DatePicker> datePickers;
     private List<Spinner<Integer>> seuilSpinners;
 
-    public ReceptionDialog(CommandeService commandeService, Commande commande, List<LigneCommande> lignes) {
-        this.commandeService = commandeService;
+    public ReceptionDialog(Commande commande, List<LigneCommande> lignes) {
         this.commande = commande;
         this.lignes = lignes;
         this.datePickers = new java.util.ArrayList<DatePicker>();
@@ -126,13 +120,13 @@ class ReceptionDialog extends Dialog<Boolean> {
         getDialogPane().setContent(content);
         getDialogPane().setPrefWidth(550);
 
-        setResultConverter(new Callback<ButtonType, Boolean>() {
+        setResultConverter(new Callback<ButtonType, List<LigneCommandeDto>>() {
             @Override
-            public Boolean call(ButtonType dialogButton) {
+            public List<LigneCommandeDto> call(ButtonType dialogButton) {
                 if (dialogButton == receiveButtonType) {
-                    return processReception();
+                    return buildReceptionData();
                 }
-                return false;
+                return null;
             }
         });
     }
@@ -148,43 +142,27 @@ class ReceptionDialog extends Dialog<Boolean> {
         receiveButton.setDisable(!allValid);
     }
 
-    private boolean processReception() {
-        try {
-            // Build LigneCommandeDto list with expiration dates and thresholds
-            java.util.List<LigneCommandeDto> lignesDto = new java.util.ArrayList<LigneCommandeDto>();
+    private List<LigneCommandeDto> buildReceptionData() {
+        java.util.List<LigneCommandeDto> lignesDto = new java.util.ArrayList<LigneCommandeDto>();
 
-            for (int i = 0; i < lignes.size(); i++) {
-                LigneCommande lc = lignes.get(i);
-                LocalDate localDate = datePickers.get(i).getValue();
-                int seuil = seuilSpinners.get(i).getValue();
+        for (int i = 0; i < lignes.size(); i++) {
+            LigneCommande lc = lignes.get(i);
+            LocalDate localDate = datePickers.get(i).getValue();
+            int seuil = seuilSpinners.get(i).getValue();
 
-                // Convert LocalDate to Date
-                Date datePeremption = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+            // Convert LocalDate to Date
+            Date datePeremption = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
 
-                LigneCommandeDto dto = new LigneCommandeDto(
-                    lc.getMedicament().getId(),
-                    lc.getQuantite(),
-                    lc.getPrixAchat(),
-                    datePeremption,
-                    seuil
-                );
-                lignesDto.add(dto);
-            }
-
-            // Delegate to service
-            commandeService.receptionnerCommande(commande.getId(), lignesDto);
-
-            return true;
-        } catch (DroitsInsuffisantsException e) {
-            AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            return false;
-        } catch (SQLException e) {
-            AlertUtils.showError("Erreur", "Erreur lors de la réception: " + e.getMessage());
-            return false;
-        } catch (IllegalArgumentException e) {
-            AlertUtils.showWarning("Erreur de validation", e.getMessage());
-            return false;
+            LigneCommandeDto dto = new LigneCommandeDto(
+                lc.getMedicament().getId(),
+                lc.getQuantite(),
+                lc.getPrixAchat(),
+                datePeremption,
+                seuil
+            );
+            lignesDto.add(dto);
         }
+
+        return lignesDto;
     }
 }
-

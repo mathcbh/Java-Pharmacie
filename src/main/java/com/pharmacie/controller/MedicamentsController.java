@@ -29,6 +29,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
+import javafx.application.Platform;
 import javafx.scene.layout.GridPane;
 import javafx.event.EventHandler;
 import javafx.util.Callback;
@@ -36,6 +37,9 @@ import javafx.util.Callback;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
 import java.util.function.Predicate;
 
 /**
@@ -60,6 +64,14 @@ public class MedicamentsController {
     private ObservableList<Medicament> medicamentsList;
     private FilteredList<Medicament> filteredList;
     private MedicamentService medicamentService;
+
+    private final ExecutorService executor = Executors.newFixedThreadPool(1, new ThreadFactory() {
+        public Thread newThread(Runnable r) {
+            Thread t = new Thread(r);
+            t.setDaemon(true);
+            return t;
+        }
+    });
 
     @FXML
     public void initialize() {
@@ -150,22 +162,32 @@ public class MedicamentsController {
     }
 
     private void loadData() {
-        try {
-            List<Medicament> medicaments = medicamentService.listerMedicaments();
-            medicamentsList.clear();
-            medicamentsList.addAll(medicaments);
-
-            filteredList = new FilteredList<Medicament>(medicamentsList, new Predicate<Medicament>() {
-                @Override
-                public boolean test(Medicament p) {
-                    return true;
+        executor.execute(new Runnable() {
+            public void run() {
+                try {
+                    final List<Medicament> medicaments = medicamentService.listerMedicaments();
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            medicamentsList.clear();
+                            medicamentsList.addAll(medicaments);
+                            filteredList = new FilteredList<Medicament>(medicamentsList, new Predicate<Medicament>() {
+                                @Override
+                                public boolean test(Medicament p) {
+                                    return true;
+                                }
+                            });
+                            tableView.setItems(filteredList);
+                        }
+                    });
+                } catch (final SQLException e) {
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            AlertUtils.showError("Erreur de chargement", "Impossible de charger les médicaments: " + e.getMessage());
+                        }
+                    });
                 }
-            });
-            tableView.setItems(filteredList);
-
-        } catch (SQLException e) {
-            AlertUtils.showError("Erreur de chargement", "Impossible de charger les médicaments: " + e.getMessage());
-        }
+            }
+        });
     }
 
     private void filterTable(final String search) {
@@ -195,16 +217,36 @@ public class MedicamentsController {
         Optional<Medicament> result = dialog.showAndWait();
 
         if (result.isPresent()) {
-            try {
-                if (medicamentService.creerMedicament(result.get())) {
-                    loadData();
-                    AlertUtils.showSuccess("Médicament ajouté avec succès!");
+            final Medicament medicament = result.get();
+            addBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        medicamentService.creerMedicament(medicament);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                addBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Médicament ajouté avec succès!");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                addBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                addBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible d'ajouter le médicament: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible d'ajouter le médicament: " + e.getMessage());
-            }
+            });
         }
     }
 
@@ -220,16 +262,36 @@ public class MedicamentsController {
         Optional<Medicament> result = dialog.showAndWait();
 
         if (result.isPresent()) {
-            try {
-                if (medicamentService.modifierMedicament(result.get())) {
-                    loadData();
-                    AlertUtils.showSuccess("Médicament modifié avec succès!");
+            final Medicament medicament = result.get();
+            editBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        medicamentService.modifierMedicament(medicament);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                editBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Médicament modifié avec succès!");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                editBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                editBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible de modifier le médicament: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible de modifier le médicament: " + e.getMessage());
-            }
+            });
         }
     }
 
@@ -245,18 +307,43 @@ public class MedicamentsController {
                 "Voulez-vous vraiment supprimer \"" + selected.getNomCommercial() + "\"?"
         );
         if (confirm) {
-            try {
-                if (medicamentService.supprimerMedicament(selected.getId())) {
-                    loadData();
-                    AlertUtils.showSuccess("Médicament supprimé avec succès!");
+            final int medicamentId = selected.getId();
+            deleteBtn.setDisable(true);
+            executor.execute(new Runnable() {
+                public void run() {
+                    try {
+                        medicamentService.supprimerMedicament(medicamentId);
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                loadData();
+                                AlertUtils.showSuccess("Médicament supprimé avec succès!");
+                            }
+                        });
+                    } catch (final DroitsInsuffisantsException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                            }
+                        });
+                    } catch (final EnregistrementsLiesException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                AlertUtils.showWarning("Suppression impossible", e.getMessage());
+                            }
+                        });
+                    } catch (final SQLException e) {
+                        Platform.runLater(new Runnable() {
+                            public void run() {
+                                deleteBtn.setDisable(false);
+                                AlertUtils.showError("Erreur", "Impossible de supprimer le médicament: " + e.getMessage());
+                            }
+                        });
+                    }
                 }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (EnregistrementsLiesException e) {
-                AlertUtils.showWarning("Suppression impossible", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible de supprimer le médicament: " + e.getMessage());
-            }
+            });
         }
     }
 
