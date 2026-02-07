@@ -63,14 +63,10 @@ public class DashboardController {
     @FXML private Button btnCommandes;
     @FXML private Button btnFournisseurs;
     @FXML private Button btnUtilisateurs;
-    @FXML private Button toggleSidebarBtn;
     @FXML private Button logoutBtn;
     @FXML private Label sectionPrincipal;
     @FXML private Label sectionGestion;
     @FXML private Label sectionAdmin;
-
-    // Sidebar state
-    private boolean sidebarCollapsed = false;
 
     // NavBar elements
     @FXML private HBox navbar;
@@ -162,11 +158,6 @@ public class DashboardController {
         }
         if (btnUtilisateurs != null) {
             btnUtilisateurs.setGraphic(Icons.withSize(Icons.withColor(Icons.users(), grayColor), 16));
-        }
-
-        // Toggle sidebar icon
-        if (toggleSidebarBtn != null) {
-            toggleSidebarBtn.setGraphic(Icons.withSize(Icons.withColor(Icons.chevronLeft(), grayColor), 14));
         }
 
         // Logout icon
@@ -686,119 +677,6 @@ public class DashboardController {
 
         content.getChildren().addAll(icon, titleLabel, descLabel, infoLabel);
         contentArea.getChildren().add(content);
-    }
-
-    // ========== SIDEBAR TOGGLE ==========
-
-    @FXML
-    private void toggleSidebar() {
-        sidebarCollapsed = !sidebarCollapsed;
-
-        if (sidebarCollapsed) {
-            // Collapse sidebar
-            drawer.setPrefWidth(64);
-            drawer.setMinWidth(64);
-
-            // Hide text elements
-            if (logoTextContainer != null) {
-                logoTextContainer.setVisible(false);
-                logoTextContainer.setManaged(false);
-            }
-            if (searchField != null) {
-                searchField.setVisible(false);
-                searchField.setManaged(false);
-            }
-
-            // Hide section labels
-            if (sectionPrincipal != null) {
-                sectionPrincipal.setVisible(false);
-                sectionPrincipal.setManaged(false);
-            }
-            if (sectionGestion != null) {
-                sectionGestion.setVisible(false);
-                sectionGestion.setManaged(false);
-            }
-            if (sectionAdmin != null) {
-                sectionAdmin.setVisible(false);
-                sectionAdmin.setManaged(false);
-            }
-
-            // Hide button text
-            hideButtonText(btnDashboard);
-            hideButtonText(btnMedicaments);
-            hideButtonText(btnVentes);
-            hideButtonText(btnStock);
-            hideButtonText(btnCommandes);
-            hideButtonText(btnFournisseurs);
-            hideButtonText(btnUtilisateurs);
-
-            // Update toggle button
-            if (toggleSidebarBtn != null) {
-                toggleSidebarBtn.setText("");
-                toggleSidebarBtn.setGraphic(Icons.withSize(Icons.withColor(Icons.chevronRight(), "#6E6E73"), 14));
-            }
-            if (logoutBtn != null) {
-                logoutBtn.setText("");
-            }
-        } else {
-            // Expand sidebar
-            drawer.setPrefWidth(240);
-            drawer.setMinWidth(240);
-
-            // Show text elements
-            if (logoTextContainer != null) {
-                logoTextContainer.setVisible(true);
-                logoTextContainer.setManaged(true);
-            }
-            if (searchField != null) {
-                searchField.setVisible(true);
-                searchField.setManaged(true);
-            }
-
-            // Show section labels
-            if (sectionPrincipal != null) {
-                sectionPrincipal.setVisible(true);
-                sectionPrincipal.setManaged(true);
-            }
-            if (sectionGestion != null) {
-                sectionGestion.setVisible(true);
-                sectionGestion.setManaged(true);
-            }
-            if (sectionAdmin != null) {
-                sectionAdmin.setVisible(true);
-                sectionAdmin.setManaged(true);
-            }
-
-            // Show button text
-            showButtonText(btnDashboard, "Dashboard");
-            showButtonText(btnMedicaments, "Medicaments");
-            showButtonText(btnVentes, "Ventes");
-            showButtonText(btnStock, "Stock");
-            showButtonText(btnCommandes, "Commandes");
-            showButtonText(btnFournisseurs, "Fournisseurs");
-            showButtonText(btnUtilisateurs, "Utilisateurs");
-
-            // Update toggle button
-            if (toggleSidebarBtn != null) {
-                toggleSidebarBtn.setText("Reduire");
-                toggleSidebarBtn.setGraphic(Icons.withSize(Icons.withColor(Icons.chevronLeft(), "#6E6E73"), 14));
-            }
-            if (logoutBtn != null) {
-                logoutBtn.setText("Deconnexion");
-            }
-        }
-    }
-
-    private void hideButtonText(Button btn) {
-        if (btn != null) {
-            btn.setText("");
-        }
-    }
-
-    private void showButtonText(Button btn, String text) {
-        if (btn != null) {
-            btn.setText(text);
-        }
     }
 
     // ========== LOGOUT ==========

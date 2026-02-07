@@ -73,8 +73,6 @@
 
             <!-- Footer avec toggle et logout -->
             <VBox styleClass="drawer-footer" spacing="4">
-                <Button fx:id="toggleSidebarBtn" text="Reduire" styleClass="toggle-sidebar-btn"
-                        onAction="#toggleSidebar" maxWidth="Infinity" alignment="CENTER_LEFT"/>
                 <Button fx:id="logoutBtn" text="Deconnexion" styleClass="logout-button"
                         onAction="#handleDeconnexion" maxWidth="Infinity" alignment="CENTER_LEFT"/>
             </VBox>

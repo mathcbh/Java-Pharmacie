@@ -117,16 +117,8 @@ public class Icons {
         return createIcon("M18 17H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2zM3 22l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20z", 24);
     }
 
-    public static Node chevronRight() {
-        return createIcon("M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z", 24);
-    }
-
     public static Node chevronDown() {
         return createIcon("M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z", 24);
-    }
-
-    public static Node chevronLeft() {
-        return createIcon("M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z", 24);
     }
 
     public static Node menu() {

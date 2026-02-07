@@ -30,6 +30,7 @@ public class App extends Application {
         primaryStage.setTitle("SGPA - Connexion");
         primaryStage.setMinWidth(400);
         primaryStage.setMinHeight(500);
+        primaryStage.setMaximized(true);
         primaryStage.show();
     }
 

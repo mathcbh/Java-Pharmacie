@@ -8,7 +8,8 @@
    ============================================ */
 .root {
     /* Polices */
-    -fx-font-family: "Avenir Next", "Avenir", "Segoe UI", "Helvetica Neue", sans-serif;
+    -fx-font-family: "Helvetica Neue", "Segoe UI", sans-serif;
+    -fx-font-weight: bold;
     -fx-font-size: 13px;
 
     /* Surfaces - Tons chauds subtils */
@@ -58,6 +59,7 @@
 .label {
     -fx-font-smoothing-type: lcd;
     -fx-text-fill: -color-text-primary;
+    -fx-padding: 1 0 1 0;
 }
 
 .root {
@@ -90,10 +92,6 @@
     -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.03), 8, 0, 2, 0);
 }
 
-#drawer.collapsed {
-    -fx-min-width: 72;
-    -fx-pref-width: 72;
-}
 
 .drawer-header {
     -fx-padding: 24 20;
@@ -178,19 +176,6 @@
     -fx-border-width: 1 0 0 0;
 }
 
-.toggle-sidebar-btn {
-    -fx-background-color: transparent;
-    -fx-text-fill: -color-text-muted;
-    -fx-padding: 10 14;
-    -fx-background-radius: 10;
-    -fx-cursor: hand;
-    -fx-font-size: 13px;
-}
-
-.toggle-sidebar-btn:hover {
-    -fx-background-color: -color-bg-secondary;
-    -fx-text-fill: -color-text-secondary;
-}
 
 .nav-button {
     -fx-background-color: transparent;
