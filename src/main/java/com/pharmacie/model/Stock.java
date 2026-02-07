@@ -69,9 +69,6 @@ public class Stock extends AbstractEntity {
     }
 
     /**
-     * Vérifie si le stock est en dessous du seuil minimum
-     */
-    /**
      * Vérifie si le stock est en alerte (quantité atteint ou est sous le seuil minimum).
      */
     public boolean estEnAlerte() {

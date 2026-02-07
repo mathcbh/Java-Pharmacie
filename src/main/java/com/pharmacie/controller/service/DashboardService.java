@@ -33,45 +33,26 @@ public class DashboardService {
     }
 
     public int compterMedicaments() throws SQLException {
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
-        try {
-            stmt = getConnexion().prepareStatement("SELECT COUNT(*) FROM medicament");
-            rs = stmt.executeQuery();
+        try (PreparedStatement stmt = getConnexion().prepareStatement("SELECT COUNT(*) FROM medicament");
+             ResultSet rs = stmt.executeQuery()) {
             if (rs.next()) {
                 return rs.getInt(1);
             }
             return 0;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
     public double chiffreAffairesDuJour() throws SQLException {
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
-        try {
-            String sql = "SELECT COALESCE(SUM(montant_total), 0) " +
-                    "FROM vente " +
-                    "WHERE date(date_heure, 'localtime') = date('now', 'localtime')";
-            stmt = getConnexion().prepareStatement(sql);
-            rs = stmt.executeQuery();
+        String sql = "SELECT COALESCE(SUM(montant_total), 0) " +
+                "FROM vente " +
+                "WHERE date(date_heure, 'localtime') = date('now', 'localtime')";
+
+        try (PreparedStatement stmt = getConnexion().prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
             if (rs.next()) {
                 return rs.getDouble(1);
             }
             return 0.0;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
@@ -80,47 +61,38 @@ public class DashboardService {
             throw new IllegalArgumentException("nbJours doit être > 0");
         }
 
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
-        try {
-            String sql = "SELECT date(date_heure, 'localtime') AS jour, COALESCE(SUM(montant_total), 0) AS total " +
-                    "FROM vente " +
-                    "WHERE date(date_heure, 'localtime') >= date('now', 'localtime', ?) " +
-                    "GROUP BY jour " +
-                    "ORDER BY jour ASC";
+        String sql = "SELECT date(date_heure, 'localtime') AS jour, COALESCE(SUM(montant_total), 0) AS total " +
+                "FROM vente " +
+                "WHERE date(date_heure, 'localtime') >= date('now', 'localtime', ?) " +
+                "GROUP BY jour " +
+                "ORDER BY jour ASC";
 
-            int offset = nbJours - 1;
-            String offsetParam = "-" + offset + " days";
+        int offset = nbJours - 1;
+        String offsetParam = "-" + offset + " days";
 
-            stmt = getConnexion().prepareStatement(sql);
+        Map<String, Double> byDay = new HashMap<String, Double>();
+
+        try (PreparedStatement stmt = getConnexion().prepareStatement(sql)) {
             stmt.setString(1, offsetParam);
-            rs = stmt.executeQuery();
-
-            Map<String, Double> byDay = new HashMap<String, Double>();
-            while (rs.next()) {
-                String day = rs.getString("jour"); // yyyy-MM-dd
-                double total = rs.getDouble("total");
-                byDay.put(day, total);
-            }
-
-            List<DayValue> out = new ArrayList<DayValue>();
-            LocalDate today = LocalDate.now();
-
-            for (int i = nbJours - 1; i >= 0; i--) {
-                LocalDate d = today.minusDays(i);
-                String key = d.toString(); // yyyy-MM-dd
-                Double val = byDay.get(key);
-                out.add(new DayValue(formatJourCourt(d), val == null ? 0.0 : val.doubleValue()));
-            }
-            return out;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    String day = rs.getString("jour"); // yyyy-MM-dd
+                    double total = rs.getDouble("total");
+                    byDay.put(day, total);
+                }
             }
         }
+
+        List<DayValue> out = new ArrayList<DayValue>();
+        LocalDate today = LocalDate.now();
+
+        for (int i = nbJours - 1; i >= 0; i--) {
+            LocalDate d = today.minusDays(i);
+            String key = d.toString(); // yyyy-MM-dd
+            Double val = byDay.get(key);
+            out.add(new DayValue(formatJourCourt(d), val == null ? 0.0 : val.doubleValue()));
+        }
+        return out;
     }
 
     private String formatJourCourt(LocalDate d) {
@@ -132,58 +104,39 @@ public class DashboardService {
             throw new IllegalArgumentException("limit doit être > 0");
         }
 
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
-        try {
-            String sql = "SELECT m.nom_commercial AS nom, COALESCE(SUM(lv.quantite), 0) AS qte " +
-                    "FROM ligne_vente lv " +
-                    "INNER JOIN medicament m ON m.id = lv.medicament_id " +
-                    "GROUP BY m.id, m.nom_commercial " +
-                    "ORDER BY qte DESC " +
-                    "LIMIT ?";
-            stmt = getConnexion().prepareStatement(sql);
-            stmt.setInt(1, limit);
-            rs = stmt.executeQuery();
+        String sql = "SELECT m.nom_commercial AS nom, COALESCE(SUM(lv.quantite), 0) AS qte " +
+                "FROM ligne_vente lv " +
+                "INNER JOIN medicament m ON m.id = lv.medicament_id " +
+                "GROUP BY m.id, m.nom_commercial " +
+                "ORDER BY qte DESC " +
+                "LIMIT ?";
 
-            List<NameValue> out = new ArrayList<NameValue>();
-            while (rs.next()) {
-                out.add(new NameValue(rs.getString("nom"), rs.getDouble("qte")));
-            }
-            return out;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+        try (PreparedStatement stmt = getConnexion().prepareStatement(sql)) {
+            stmt.setInt(1, limit);
+            try (ResultSet rs = stmt.executeQuery()) {
+                List<NameValue> out = new ArrayList<NameValue>();
+                while (rs.next()) {
+                    out.add(new NameValue(rs.getString("nom"), rs.getDouble("qte")));
+                }
+                return out;
             }
         }
     }
 
     public List<NameValue> stockParFormeGalenique() throws SQLException {
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
-        try {
-            String sql = "SELECT m.forme_galenique AS forme, COALESCE(SUM(s.quantite), 0) AS qte " +
-                    "FROM stock s " +
-                    "INNER JOIN medicament m ON m.id = s.medicament_id " +
-                    "GROUP BY m.forme_galenique " +
-                    "ORDER BY qte DESC";
-            stmt = getConnexion().prepareStatement(sql);
-            rs = stmt.executeQuery();
+        String sql = "SELECT m.forme_galenique AS forme, COALESCE(SUM(s.quantite), 0) AS qte " +
+                "FROM stock s " +
+                "INNER JOIN medicament m ON m.id = s.medicament_id " +
+                "GROUP BY m.forme_galenique " +
+                "ORDER BY qte DESC";
 
+        try (PreparedStatement stmt = getConnexion().prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
             List<NameValue> out = new ArrayList<NameValue>();
             while (rs.next()) {
                 out.add(new NameValue(rs.getString("forme"), rs.getDouble("qte")));
             }
             return out;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
@@ -192,30 +145,21 @@ public class DashboardService {
             throw new IllegalArgumentException("limit doit être > 0");
         }
 
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
-        try {
-            String sql = "SELECT (m.nom_commercial || ' ' || m.dosage) AS nom, COALESCE(SUM(s.quantite), 0) AS qte " +
-                    "FROM stock s " +
-                    "INNER JOIN medicament m ON m.id = s.medicament_id " +
-                    "GROUP BY m.id, m.nom_commercial, m.dosage " +
-                    "ORDER BY qte DESC " +
-                    "LIMIT ?";
-            stmt = getConnexion().prepareStatement(sql);
-            stmt.setInt(1, limit);
-            rs = stmt.executeQuery();
+        String sql = "SELECT (m.nom_commercial || ' ' || m.dosage) AS nom, COALESCE(SUM(s.quantite), 0) AS qte " +
+                "FROM stock s " +
+                "INNER JOIN medicament m ON m.id = s.medicament_id " +
+                "GROUP BY m.id, m.nom_commercial, m.dosage " +
+                "ORDER BY qte DESC " +
+                "LIMIT ?";
 
-            List<NameValue> out = new ArrayList<NameValue>();
-            while (rs.next()) {
-                out.add(new NameValue(rs.getString("nom"), rs.getDouble("qte")));
-            }
-            return out;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+        try (PreparedStatement stmt = getConnexion().prepareStatement(sql)) {
+            stmt.setInt(1, limit);
+            try (ResultSet rs = stmt.executeQuery()) {
+                List<NameValue> out = new ArrayList<NameValue>();
+                while (rs.next()) {
+                    out.add(new NameValue(rs.getString("nom"), rs.getDouble("qte")));
+                }
+                return out;
             }
         }
     }
