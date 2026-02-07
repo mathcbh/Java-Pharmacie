@@ -7,10 +7,10 @@ public class Preparateur extends Utilisateur {
 
     public Preparateur() {
         super();
-        setRole("PREPARATEUR");
+        setRole(Role.PREPARATEUR.name());
     }
 
     public Preparateur(Integer id, String login, String passwordHash, String nom, String prenom) {
-        super(id, login, passwordHash, nom, prenom, "PREPARATEUR");
+        super(id, login, passwordHash, nom, prenom, Role.PREPARATEUR.name());
     }
 }

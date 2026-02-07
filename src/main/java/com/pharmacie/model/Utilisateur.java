@@ -17,11 +17,11 @@ public abstract class Utilisateur extends AbstractEntity {
 
     public Utilisateur(Integer id, String login, String passwordHash, String nom, String prenom, String role) {
         super(id);
-        this.login = login;
-        this.passwordHash = passwordHash;
-        this.nom = nom;
-        this.prenom = prenom;
-        this.role = role;
+        setLogin(login);
+        setPasswordHash(passwordHash);
+        setNom(nom);
+        setPrenom(prenom);
+        setRole(role);
     }
 
     public String getLogin() {

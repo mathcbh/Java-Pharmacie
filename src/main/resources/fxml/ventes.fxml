@@ -39,11 +39,11 @@
 
                 <HBox alignment="BOTTOM_LEFT" spacing="16">
                     <VBox spacing="8" HBox.hgrow="ALWAYS">
-                        <Label text="Medicament" styleClass="field-label"/>
-                        <ComboBox fx:id="medicamentCombo" maxWidth="Infinity" promptText="Selectionner un medicament..."/>
+                        <Label text="Médicament" styleClass="field-label"/>
+                        <ComboBox fx:id="medicamentCombo" maxWidth="Infinity" promptText="Sélectionner un médicament..."/>
                     </VBox>
                     <VBox spacing="8">
-                        <Label text="Quantite" styleClass="field-label"/>
+                        <Label text="Quantité" styleClass="field-label"/>
                         <Spinner fx:id="quantiteSpinner" prefWidth="120"/>
                     </VBox>
                     <Button fx:id="addToCartBtn" text="+ Ajouter au panier" styleClass="accent"
@@ -55,7 +55,7 @@
                         <Label text="Le panier est vide" styleClass="text-muted"/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="cartNomCol" text="Medicament" prefWidth="280" minWidth="200"/>
+                        <TableColumn fx:id="cartNomCol" text="Médicament" prefWidth="280" minWidth="200"/>
                         <TableColumn fx:id="cartQteCol" text="Qte" prefWidth="70" minWidth="60"/>
                         <TableColumn fx:id="cartPrixUnitCol" text="Prix Unit." prefWidth="110" minWidth="90"/>
                         <TableColumn fx:id="cartSousTotalCol" text="Sous-total" prefWidth="120" minWidth="100"/>
@@ -82,14 +82,14 @@
                 <HBox alignment="CENTER_LEFT" spacing="12">
                     <Label text="Historique des Ventes" styleClass="card-title"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <TextField fx:id="searchField" promptText="Rechercher par date, montant, medicament..."
+                    <TextField fx:id="searchField" promptText="Rechercher par date, montant, médicament..."
                                prefWidth="320" styleClass="search-field"/>
                     <Button fx:id="refreshBtn" text="Actualiser" onAction="#handleActualiser"/>
                 </HBox>
 
                 <TableView fx:id="historyTable" VBox.vgrow="ALWAYS">
                     <placeholder>
-                        <Label text="Aucune vente enregistree" styleClass="text-muted"/>
+                        <Label text="Aucune vente enregistrée" styleClass="text-muted"/>
                     </placeholder>
                     <columns>
                         <TableColumn fx:id="histIdCol" text="N" prefWidth="70" minWidth="60"/>

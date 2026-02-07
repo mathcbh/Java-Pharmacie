@@ -19,8 +19,8 @@
     <top>
         <VBox spacing="16" styleClass="page-top">
             <VBox styleClass="page-header" spacing="6">
-                <Label text="Gestion des Medicaments" styleClass="page-title"/>
-                <Label text="Catalogue complet des medicaments disponibles en pharmacie" styleClass="page-subtitle"/>
+                <Label text="Gestion des Médicaments" styleClass="page-title"/>
+                <Label text="Catalogue complet des médicaments disponibles en pharmacie" styleClass="page-subtitle"/>
             </VBox>
 
             <HBox alignment="CENTER_LEFT" spacing="12" styleClass="toolbar">
@@ -42,8 +42,8 @@
             <TableView fx:id="tableView" VBox.vgrow="ALWAYS">
                 <placeholder>
                     <VBox alignment="CENTER" spacing="12" styleClass="empty-state">
-                        <Label text="Aucun medicament trouve" styleClass="text-muted"/>
-                        <Label text="Ajoutez des medicaments ou modifiez votre recherche" styleClass="hint-label"/>
+                        <Label text="Aucun médicament trouvé" styleClass="text-muted"/>
+                        <Label text="Ajoutez des médicaments ou modifiez votre recherche" styleClass="hint-label"/>
                     </VBox>
                 </placeholder>
                 <columns>

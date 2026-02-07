@@ -3,6 +3,7 @@ package com.pharmacie.util;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 /**
  * Singleton pour gérer la connexion à la base de données SQLite.
@@ -20,6 +21,10 @@ public class DatabaseConnection {
                 urlBd = "jdbc:sqlite:pharmacie.db";
             }
             connexion = DriverManager.getConnection(urlBd);
+            // Activer les contraintes de clés étrangères (désactivées par défaut dans SQLite)
+            try (Statement stmt = connexion.createStatement()) {
+                stmt.execute("PRAGMA foreign_keys = ON");
+            }
         } catch (SQLException e) {
             throw new RuntimeException("Erreur lors de la connexion à la base de données", e);
         }

@@ -19,14 +19,14 @@ public class Commande extends AbstractEntity {
     public Commande() {
         super();
         this.lignes = new ArrayList<LigneCommande>();
-        this.statut = "EN_COURS";
+        this.statut = StatutCommande.EN_COURS.name();
     }
 
     public Commande(Integer id, Fournisseur fournisseur, Date dateCommande, Date dateReception, String statut) {
         super(id);
         setFournisseur(fournisseur);
         setDateCommande(dateCommande);
-        this.dateReception = dateReception;
+        setDateReception(dateReception);
         setStatut(statut);
         this.lignes = new ArrayList<LigneCommande>();
     }
@@ -43,22 +43,22 @@ public class Commande extends AbstractEntity {
     }
 
     public Date getDateCommande() {
-        return dateCommande;
+        return new Date(dateCommande.getTime());
     }
 
     public void setDateCommande(Date dateCommande) {
         if (dateCommande == null) {
             throw new IllegalArgumentException("La date de commande ne peut pas être null");
         }
-        this.dateCommande = dateCommande;
+        this.dateCommande = new Date(dateCommande.getTime());
     }
 
     public Date getDateReception() {
-        return dateReception;
+        return dateReception != null ? new Date(dateReception.getTime()) : null;
     }
 
     public void setDateReception(Date dateReception) {
-        this.dateReception = dateReception;
+        this.dateReception = dateReception != null ? new Date(dateReception.getTime()) : null;
     }
 
     public String getStatut() {

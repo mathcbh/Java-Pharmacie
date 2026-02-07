@@ -2,6 +2,7 @@ package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Pharmacien;
 import com.pharmacie.model.Preparateur;
+import com.pharmacie.model.Role;
 import com.pharmacie.model.Utilisateur;
 import org.junit.Test;
 
@@ -49,20 +50,13 @@ public class UtilisateurDaoTest extends BaseDaoTest {
         assertNotNull("L'ID doit être généré", preparateur.getId());
     }
 
-    @Test
+    @Test(expected = SQLException.class)
     public void testCreate_LoginUnique() throws SQLException {
         Pharmacien p1 = creerPharmacien("admin", "hash1", "Dupont", "Jean");
         dao.create(p1);
 
         Pharmacien p2 = creerPharmacien("admin", "hash2", "Autre", "Nom");
-
-        try {
-            dao.create(p2);
-            assertTrue("Doit lever une exception pour login dupliqué", false);
-        } catch (SQLException e) {
-            // Exception attendue
-            assertTrue(true);
-        }
+        dao.create(p2); // Doit lever SQLException pour login dupliqué
     }
 
     // ==================== Tests READ ====================
@@ -78,7 +72,7 @@ public class UtilisateurDaoTest extends BaseDaoTest {
         assertTrue("Doit être un Pharmacien", trouve instanceof Pharmacien);
         assertEquals("admin", trouve.getLogin());
         assertEquals("Dupont", trouve.getNom());
-        assertEquals("PHARMACIEN", trouve.getRole());
+        assertEquals(Role.PHARMACIEN.name(), trouve.getRole());
     }
 
     @Test
@@ -90,7 +84,7 @@ public class UtilisateurDaoTest extends BaseDaoTest {
 
         assertNotNull("L'utilisateur doit être trouvé", trouve);
         assertTrue("Doit être un Preparateur", trouve instanceof Preparateur);
-        assertEquals("PREPARATEUR", trouve.getRole());
+        assertEquals(Role.PREPARATEUR.name(), trouve.getRole());
     }
 
     @Test

@@ -33,10 +33,10 @@ public class Medicament extends AbstractEntity {
                       String formeGalenique, String dosage, double prixPublic,
                       boolean necessiteOrdonnance) {
         super(id);
-        this.nomCommercial = nomCommercial;
-        this.principeActif = principeActif;
-        this.formeGalenique = formeGalenique;
-        this.dosage = dosage;
+        setNomCommercial(nomCommercial);
+        setPrincipeActif(principeActif);
+        setFormeGalenique(formeGalenique);
+        setDosage(dosage);
         setPrixPublic(prixPublic);
         this.necessiteOrdonnance = necessiteOrdonnance;
     }

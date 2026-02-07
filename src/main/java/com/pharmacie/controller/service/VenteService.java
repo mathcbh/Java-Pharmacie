@@ -16,7 +16,9 @@ import com.pharmacie.model.Vente;
 import com.pharmacie.model.dao.LigneVenteDao;
 import com.pharmacie.model.dao.StockDao;
 import com.pharmacie.model.dao.VenteDao;
+import com.pharmacie.exception.AuthentificationException;
 import com.pharmacie.util.DatabaseConnection;
+import com.pharmacie.util.SessionManager;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -114,7 +116,13 @@ public class VenteService {
      * @throws OrdonnanceRequiseException si une ordonnance est requise
      */
     public VenteResultat creerVente(List<LigneVenteDto> lignes, boolean surOrdonnance)
-            throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException {
+            throws SQLException, StockInsuffisantException, MedicamentPerimeException,
+                   OrdonnanceRequiseException, AuthentificationException {
+
+        // Vérifier que l'utilisateur est connecté
+        if (!SessionManager.getInstance().estConnecte()) {
+            throw new AuthentificationException("Vous devez être connecté pour effectuer une vente");
+        }
 
         // Validation préalable
         validerPanier(lignes, surOrdonnance);
@@ -158,7 +166,11 @@ public class VenteService {
                 ligneVenteDao.create(ligneVente);
 
                 // Décrémenter le stock en FIFO
-                stockDao.decrementerQuantiteFIFO(medicament.getId(), ligneDto.getQuantite());
+                boolean decrementOk = stockDao.decrementerQuantiteFIFO(medicament.getId(), ligneDto.getQuantite());
+                if (!decrementOk) {
+                    throw new StockInsuffisantException(
+                        "Échec du décrément FIFO pour \"" + medicament.getNomCommercial() + "\"");
+                }
 
                 // Vérifier si le stock est maintenant sous le seuil d'alerte
                 if (stockDao.isEnAlerte(medicament.getId())) {
@@ -172,6 +184,13 @@ public class VenteService {
             return resultat;
 
         } catch (SQLException e) {
+            try {
+                connexion.rollback();
+            } catch (SQLException ex) {
+                // Ignorer l'erreur de rollback
+            }
+            throw e;
+        } catch (RuntimeException e) {
             try {
                 connexion.rollback();
             } catch (SQLException ex) {

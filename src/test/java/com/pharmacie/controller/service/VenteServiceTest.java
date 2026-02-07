@@ -2,6 +2,7 @@ package com.pharmacie.controller.service;
 
 import com.pharmacie.controller.service.dto.LigneVenteDto;
 import com.pharmacie.controller.service.dto.VenteResultat;
+import com.pharmacie.exception.AuthentificationException;
 import com.pharmacie.exception.MedicamentPerimeException;
 import com.pharmacie.exception.OrdonnanceRequiseException;
 import com.pharmacie.exception.StockInsuffisantException;
@@ -36,6 +37,7 @@ public class VenteServiceTest extends BaseServiceTest {
     @Override
     public void setUp() throws Exception {
         super.setUp();
+        connecterPharmacien();
         service = new VenteService();
         medicamentDao = new MedicamentDao();
         stockDao = new StockDao();
@@ -52,7 +54,6 @@ public class VenteServiceTest extends BaseServiceTest {
 
         service.validerPanier(lignes, false);
         // Pas d'exception = succès
-        assertTrue(true);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -93,7 +94,6 @@ public class VenteServiceTest extends BaseServiceTest {
         lignes.add(new LigneVenteDto(medicament, 5, 8.50));
 
         service.validerPanier(lignes, true); // surOrdonnance = true
-        assertTrue(true);
     }
 
     @Test(expected = MedicamentPerimeException.class)
@@ -115,8 +115,20 @@ public class VenteServiceTest extends BaseServiceTest {
 
     // ==================== Tests création vente ====================
 
+    @Test(expected = AuthentificationException.class)
+    public void testCreerVente_NonConnecte() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException, AuthentificationException {
+        Medicament medicament = creerMedicamentAvecStock("Doliprane", "Paracétamol", 3.50, false, 100);
+
+        deconnecter();
+
+        List<LigneVenteDto> lignes = new ArrayList<LigneVenteDto>();
+        lignes.add(new LigneVenteDto(medicament, 5, 3.50));
+
+        service.creerVente(lignes, false);
+    }
+
     @Test
-    public void testCreerVente_Success() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException {
+    public void testCreerVente_Success() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException, AuthentificationException {
         Medicament medicament = creerMedicamentAvecStock("Doliprane", "Paracétamol", 3.50, false, 100);
 
         List<LigneVenteDto> lignes = new ArrayList<LigneVenteDto>();
@@ -131,7 +143,7 @@ public class VenteServiceTest extends BaseServiceTest {
     }
 
     @Test
-    public void testCreerVente_AvecOrdonnance() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException {
+    public void testCreerVente_AvecOrdonnance() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException, AuthentificationException {
         Medicament medicament = creerMedicamentAvecStock("Amoxicilline", "Amoxicilline", 8.50, true, 100);
 
         List<LigneVenteDto> lignes = new ArrayList<LigneVenteDto>();
@@ -144,7 +156,7 @@ public class VenteServiceTest extends BaseServiceTest {
     }
 
     @Test
-    public void testCreerVente_DecrementerStock() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException {
+    public void testCreerVente_DecrementerStock() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException, AuthentificationException {
         Medicament medicament = creerMedicamentAvecStock("Doliprane", "Paracétamol", 3.50, false, 100);
 
         List<LigneVenteDto> lignes = new ArrayList<LigneVenteDto>();
@@ -158,7 +170,7 @@ public class VenteServiceTest extends BaseServiceTest {
     }
 
     @Test
-    public void testCreerVente_AlerteStockBas() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException {
+    public void testCreerVente_AlerteStockBas() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException, AuthentificationException {
         // Créer un stock qui passera sous le seuil après la vente
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50, false);
         Stock stock = new Stock();
@@ -178,7 +190,7 @@ public class VenteServiceTest extends BaseServiceTest {
     }
 
     @Test
-    public void testCreerVente_PlusieursLignes() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException {
+    public void testCreerVente_PlusieursLignes() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException, AuthentificationException {
         Medicament m1 = creerMedicamentAvecStock("Doliprane", "Paracétamol", 3.50, false, 100);
         Medicament m2 = creerMedicamentAvecStock("Ibuprofène", "Ibuprofène", 4.20, false, 50);
 
@@ -194,7 +206,7 @@ public class VenteServiceTest extends BaseServiceTest {
     // ==================== Tests lister ventes ====================
 
     @Test
-    public void testListerVentes() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException {
+    public void testListerVentes() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException, AuthentificationException {
         Medicament medicament = creerMedicamentAvecStock("Doliprane", "Paracétamol", 3.50, false, 100);
 
         List<LigneVenteDto> lignes = new ArrayList<LigneVenteDto>();
@@ -208,7 +220,7 @@ public class VenteServiceTest extends BaseServiceTest {
     }
 
     @Test
-    public void testListerLignesVente() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException {
+    public void testListerLignesVente() throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException, AuthentificationException {
         Medicament m1 = creerMedicamentAvecStock("Doliprane", "Paracétamol", 3.50, false, 100);
         Medicament m2 = creerMedicamentAvecStock("Ibuprofène", "Ibuprofène", 4.20, false, 50);
 

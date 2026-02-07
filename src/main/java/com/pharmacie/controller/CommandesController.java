@@ -6,6 +6,7 @@ import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
+import com.pharmacie.model.StatutCommande;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.util.ExecutorFactory;
@@ -170,11 +171,11 @@ public class CommandesController {
                             setStyle("");
                         } else {
                             setText(item);
-                            if ("EN_COURS".equals(item)) {
+                            if (StatutCommande.EN_COURS.name().equals(item)) {
                                 setStyle("-fx-text-fill: #3498db; -fx-font-weight: bold;");
-                            } else if ("RECUE".equals(item)) {
+                            } else if (StatutCommande.RECUE.name().equals(item)) {
                                 setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold;");
-                            } else if ("ANNULEE".equals(item)) {
+                            } else if (StatutCommande.ANNULEE.name().equals(item)) {
                                 setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
                             }
                         }
@@ -269,11 +270,11 @@ public class CommandesController {
                 boolean matchesFilter = true;
                 if (filter != null && !"Toutes".equals(filter)) {
                     if ("En cours".equals(filter)) {
-                        matchesFilter = "EN_COURS".equals(commande.getStatut());
+                        matchesFilter = StatutCommande.EN_COURS.name().equals(commande.getStatut());
                     } else if ("Reçues".equals(filter)) {
-                        matchesFilter = "RECUE".equals(commande.getStatut());
+                        matchesFilter = StatutCommande.RECUE.name().equals(commande.getStatut());
                     } else if ("Annulées".equals(filter)) {
-                        matchesFilter = "ANNULEE".equals(commande.getStatut());
+                        matchesFilter = StatutCommande.ANNULEE.name().equals(commande.getStatut());
                     }
                 }
 
@@ -339,7 +340,7 @@ public class CommandesController {
             return;
         }
 
-        if (!"EN_COURS".equals(selected.getStatut())) {
+        if (!StatutCommande.EN_COURS.name().equals(selected.getStatut())) {
             AlertUtils.showWarning("Action impossible", "Seules les commandes en cours peuvent être réceptionnées.");
             return;
         }
@@ -431,7 +432,7 @@ public class CommandesController {
             return;
         }
 
-        if (!"EN_COURS".equals(selected.getStatut())) {
+        if (!StatutCommande.EN_COURS.name().equals(selected.getStatut())) {
             AlertUtils.showWarning("Action impossible", "Seules les commandes en cours peuvent être annulées.");
             return;
         }
@@ -440,7 +441,7 @@ public class CommandesController {
                 "Cette action est irréversible."
         );
         if (confirm) {
-            selected.setStatut("ANNULEE");
+            selected.setStatut(StatutCommande.ANNULEE.name());
             cancelBtn.setDisable(true);
             executor.execute(new Runnable() {
                 public void run() {

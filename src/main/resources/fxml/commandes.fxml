@@ -20,7 +20,7 @@
         <VBox spacing="16" styleClass="page-top">
             <VBox styleClass="page-header" spacing="6">
                 <Label text="Gestion des Commandes" styleClass="page-title"/>
-                <Label text="Gerez les commandes aupres des fournisseurs et suivez leur statut" styleClass="page-subtitle"/>
+                <Label text="Gérez les commandes auprès des fournisseurs et suivez leur statut" styleClass="page-subtitle"/>
             </VBox>
 
             <HBox alignment="CENTER_LEFT" spacing="12" styleClass="toolbar">
@@ -32,7 +32,7 @@
                     <Button fx:id="refreshBtn" text="Actualiser" onAction="#handleActualiser"/>
                     <Button fx:id="lignesBtn" text="Voir Lignes" onAction="#handleLignes"/>
                     <Button fx:id="cancelBtn" text="Annuler" styleClass="danger" onAction="#handleAnnuler"/>
-                    <Button fx:id="receiveBtn" text="Receptionner" styleClass="success" onAction="#handleReceptionner"/>
+                    <Button fx:id="receiveBtn" text="Réceptionner" styleClass="success" onAction="#handleReceptionner"/>
                     <Button fx:id="newBtn" text="+ Nouvelle Commande" styleClass="accent" onAction="#handleNouvelle"/>
                 </HBox>
             </HBox>
@@ -44,15 +44,15 @@
             <TableView fx:id="tableView" VBox.vgrow="ALWAYS">
                 <placeholder>
                     <VBox alignment="CENTER" spacing="12" styleClass="empty-state">
-                        <Label text="Aucune commande trouvee" styleClass="text-muted"/>
-                        <Label text="Creez une nouvelle commande pour approvisionner votre stock" styleClass="hint-label"/>
+                        <Label text="Aucune commande trouvée" styleClass="text-muted"/>
+                        <Label text="Créez une nouvelle commande pour approvisionner votre stock" styleClass="hint-label"/>
                     </VBox>
                 </placeholder>
                 <columns>
                     <TableColumn fx:id="idCol" text="N" prefWidth="70" minWidth="60"/>
                     <TableColumn fx:id="fournisseurCol" text="Fournisseur" prefWidth="240" minWidth="180"/>
                     <TableColumn fx:id="dateCommandeCol" text="Date Commande" prefWidth="140" minWidth="120"/>
-                    <TableColumn fx:id="dateReceptionCol" text="Date Reception" prefWidth="140" minWidth="120"/>
+                    <TableColumn fx:id="dateReceptionCol" text="Date Réception" prefWidth="140" minWidth="120"/>
                     <TableColumn fx:id="statutCol" text="Statut" prefWidth="120" minWidth="100"/>
                     <TableColumn fx:id="contactCol" text="Contact" prefWidth="180" minWidth="140"/>
                 </columns>

@@ -19,17 +19,24 @@ import java.util.Map;
  */
 public class DashboardService {
 
-    private Connection connexion;
-
     public DashboardService() {
-        this.connexion = DatabaseConnection.getInstance().getConnexion();
+    }
+
+    /**
+     * Récupère une connexion fraîche à chaque appel.
+     * Évite de conserver une référence obsolète si la connexion est fermée/recréée.
+     *
+     * @return la connexion courante à la base de données
+     */
+    private Connection getConnexion() {
+        return DatabaseConnection.getInstance().getConnexion();
     }
 
     public int compterMedicaments() throws SQLException {
         PreparedStatement stmt = null;
         ResultSet rs = null;
         try {
-            stmt = connexion.prepareStatement("SELECT COUNT(*) FROM medicament");
+            stmt = getConnexion().prepareStatement("SELECT COUNT(*) FROM medicament");
             rs = stmt.executeQuery();
             if (rs.next()) {
                 return rs.getInt(1);
@@ -52,7 +59,7 @@ public class DashboardService {
             String sql = "SELECT COALESCE(SUM(montant_total), 0) " +
                     "FROM vente " +
                     "WHERE date(date_heure, 'localtime') = date('now', 'localtime')";
-            stmt = connexion.prepareStatement(sql);
+            stmt = getConnexion().prepareStatement(sql);
             rs = stmt.executeQuery();
             if (rs.next()) {
                 return rs.getDouble(1);
@@ -85,7 +92,7 @@ public class DashboardService {
             int offset = nbJours - 1;
             String offsetParam = "-" + offset + " days";
 
-            stmt = connexion.prepareStatement(sql);
+            stmt = getConnexion().prepareStatement(sql);
             stmt.setString(1, offsetParam);
             rs = stmt.executeQuery();
 
@@ -134,7 +141,7 @@ public class DashboardService {
                     "GROUP BY m.id, m.nom_commercial " +
                     "ORDER BY qte DESC " +
                     "LIMIT ?";
-            stmt = connexion.prepareStatement(sql);
+            stmt = getConnexion().prepareStatement(sql);
             stmt.setInt(1, limit);
             rs = stmt.executeQuery();
 
@@ -162,7 +169,7 @@ public class DashboardService {
                     "INNER JOIN medicament m ON m.id = s.medicament_id " +
                     "GROUP BY m.forme_galenique " +
                     "ORDER BY qte DESC";
-            stmt = connexion.prepareStatement(sql);
+            stmt = getConnexion().prepareStatement(sql);
             rs = stmt.executeQuery();
 
             List<NameValue> out = new ArrayList<NameValue>();
@@ -194,7 +201,7 @@ public class DashboardService {
                     "GROUP BY m.id, m.nom_commercial, m.dosage " +
                     "ORDER BY qte DESC " +
                     "LIMIT ?";
-            stmt = connexion.prepareStatement(sql);
+            stmt = getConnexion().prepareStatement(sql);
             stmt.setInt(1, limit);
             rs = stmt.executeQuery();
 

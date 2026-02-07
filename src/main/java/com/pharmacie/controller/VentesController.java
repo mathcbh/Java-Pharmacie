@@ -43,7 +43,9 @@ import javafx.util.Callback;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Predicate;
 
@@ -81,6 +83,8 @@ public class VentesController {
     private ObservableList<LigneVenteTemp> cartItems;
     private VenteService venteService;
     private MedicamentService medicamentService;
+    /** Cache des lignes de vente par ID de vente, pré-chargé pour éviter des requêtes DB dans le filtre. */
+    private Map<Integer, List<com.pharmacie.model.LigneVente>> lignesVenteCache;
 
     private final ExecutorService executor = ExecutorFactory.creerExecutor(2);
 
@@ -312,16 +316,16 @@ public class VentesController {
                     return true;
                 }
 
-                // Recherche par nom de médicament dans les lignes de vente
-                try {
-                    List<com.pharmacie.model.LigneVente> lignesVente = venteService.listerLignesVente(vente.getId());
-                    for (com.pharmacie.model.LigneVente lv : lignesVente) {
-                        if (lv.getMedicament().getNomCommercial().toLowerCase().contains(lowerSearch)) {
-                            return true;
+                // Recherche par nom de médicament dans les lignes de vente (via cache)
+                if (lignesVenteCache != null) {
+                    List<com.pharmacie.model.LigneVente> lignesVente = lignesVenteCache.get(vente.getId());
+                    if (lignesVente != null) {
+                        for (com.pharmacie.model.LigneVente lv : lignesVente) {
+                            if (lv.getMedicament().getNomCommercial().toLowerCase().contains(lowerSearch)) {
+                                return true;
+                            }
                         }
                     }
-                } catch (SQLException e) {
-                    // Ignorer les erreurs de recherche
                 }
 
                 return false;
@@ -342,8 +346,22 @@ public class VentesController {
             public void run() {
                 try {
                     final List<Vente> ventes = venteService.listerVentes();
+
+                    // Pré-charger toutes les lignes de vente en background
+                    // pour éviter des requêtes DB dans le filtre de recherche
+                    final Map<Integer, List<com.pharmacie.model.LigneVente>> cache =
+                            new HashMap<Integer, List<com.pharmacie.model.LigneVente>>();
+                    for (Vente v : ventes) {
+                        try {
+                            cache.put(v.getId(), venteService.listerLignesVente(v.getId()));
+                        } catch (SQLException e) {
+                            cache.put(v.getId(), new ArrayList<com.pharmacie.model.LigneVente>());
+                        }
+                    }
+
                     Platform.runLater(new Runnable() {
                         public void run() {
+                            lignesVenteCache = cache;
                             ventesList.clear();
                             ventesList.addAll(ventes);
                             filteredVentesList = new FilteredList<Vente>(ventesList, new Predicate<Vente>() {

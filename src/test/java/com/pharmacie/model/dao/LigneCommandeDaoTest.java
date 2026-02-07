@@ -191,7 +191,7 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
         Commande c = new Commande();
         c.setFournisseur(f);
         c.setDateCommande(new Date());
-        c.setStatut("EN_COURS");
+        c.setStatut(com.pharmacie.model.StatutCommande.EN_COURS.name());
         commandeDao.create(c);
         return c;
     }

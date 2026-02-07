@@ -19,14 +19,14 @@
         <Label text="+" styleClass="login-brand-icon"/>
         <VBox alignment="CENTER" spacing="8">
             <Label text="SGPA" styleClass="login-brand-title"/>
-            <Label text="Systeme de Gestion" styleClass="login-brand-subtitle"/>
-            <Label text="Pharmacie Avance" styleClass="login-brand-subtitle"/>
+            <Label text="Système de Gestion" styleClass="login-brand-subtitle"/>
+            <Label text="Pharmacie Avancé" styleClass="login-brand-subtitle"/>
         </VBox>
         <Region prefHeight="30"/>
         <VBox alignment="CENTER" spacing="6" styleClass="login-brand-features">
-            <Label text="Gestion complete du stock" styleClass="login-feature-item"/>
-            <Label text="Suivi des ventes en temps reel" styleClass="login-feature-item"/>
-            <Label text="Alertes de peremption" styleClass="login-feature-item"/>
+            <Label text="Gestion complète du stock" styleClass="login-feature-item"/>
+            <Label text="Suivi des ventes en temps réel" styleClass="login-feature-item"/>
+            <Label text="Alertes de péremption" styleClass="login-feature-item"/>
         </VBox>
     </VBox>
 
@@ -37,7 +37,7 @@
             <Label text="Connexion" styleClass="login-form-title">
                 <VBox.margin><Insets bottom="8"/></VBox.margin>
             </Label>
-            <Label text="Connectez-vous a votre espace de gestion" styleClass="login-form-subtitle">
+            <Label text="Connectez-vous à votre espace de gestion" styleClass="login-form-subtitle">
                 <VBox.margin><Insets bottom="32"/></VBox.margin>
             </Label>
 
@@ -64,7 +64,7 @@
             </VBox>
 
             <StackPane alignment="CENTER">
-                <Label text="Demo: admin / admin123" styleClass="login-hint">
+                <Label text="Démo : admin / admin123" styleClass="login-hint">
                     <StackPane.margin><Insets top="28"/></StackPane.margin>
                 </Label>
             </StackPane>

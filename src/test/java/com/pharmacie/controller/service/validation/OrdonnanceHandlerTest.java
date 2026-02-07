@@ -34,7 +34,6 @@ public class OrdonnanceHandlerTest {
 
         handler.valider(stock, 50, false);
         // Pas d'exception = succès
-        assertTrue(true);
     }
 
     @Test
@@ -42,7 +41,6 @@ public class OrdonnanceHandlerTest {
         Stock stock = creerStock("Amoxicilline", 100, dateDansMois(6), true);
 
         handler.valider(stock, 50, true); // ordonnance fournie
-        assertTrue(true);
     }
 
     @Test(expected = OrdonnanceRequiseException.class)
@@ -76,7 +74,6 @@ public class OrdonnanceHandlerTest {
 
         handler.valider(stock, 50, true);
         // Pas d'erreur, l'ordonnance en plus ne pose pas de problème
-        assertTrue(true);
     }
 
     // ==================== Tests chaînage ====================
@@ -106,7 +103,6 @@ public class OrdonnanceHandlerTest {
         Stock stock = creerStock("Doliprane", 100, dateDansMois(6), false);
 
         handler.valider(stock, 50, false);
-        assertTrue(true);
     }
 
     @Test(expected = OrdonnanceRequiseException.class)
@@ -138,7 +134,6 @@ public class OrdonnanceHandlerTest {
         stockHandler.setSuivant(peremptionHandler).setSuivant(ordonnanceHandler);
 
         stockHandler.valider(stock, 50, true);
-        assertTrue(true);
     }
 
     @Test(expected = StockInsuffisantException.class)

@@ -7,6 +7,7 @@ import com.pharmacie.model.Fournisseur;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
+import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -67,11 +68,23 @@ public class FournisseursController {
         setupIcons();
         setupTable();
         setupSearch();
+        setupPermissions();
         loadData();
     }
 
     private void setupIcons() {
         Icons.setupCrudIcons(addBtn, editBtn, deleteBtn, refreshBtn);
+    }
+
+    private void setupPermissions() {
+        if (!SecurityUtils.isPharmacien()) {
+            addBtn.setVisible(false);
+            addBtn.setManaged(false);
+            editBtn.setVisible(false);
+            editBtn.setManaged(false);
+            deleteBtn.setVisible(false);
+            deleteBtn.setManaged(false);
+        }
     }
 
     private void setupTable() {

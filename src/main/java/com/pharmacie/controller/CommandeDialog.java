@@ -3,6 +3,7 @@ package com.pharmacie.controller;
 import com.pharmacie.controller.service.FournisseurService;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.Fournisseur;
+import com.pharmacie.model.StatutCommande;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -102,7 +103,7 @@ class CommandeDialog extends Dialog<Commande> {
                     Commande commande = new Commande();
                     commande.setFournisseur(fournisseurCombo.getValue());
                     commande.setDateCommande(new Date());
-                    commande.setStatut("EN_COURS");
+                    commande.setStatut(StatutCommande.EN_COURS.name());
                     return commande;
                 }
                 return null;

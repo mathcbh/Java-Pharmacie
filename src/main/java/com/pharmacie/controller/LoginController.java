@@ -3,6 +3,8 @@ package com.pharmacie.controller;
 import com.pharmacie.controller.service.AuthentificationService;
 import com.pharmacie.exception.AuthentificationException;
 import com.pharmacie.model.Utilisateur;
+import com.pharmacie.util.ExecutorFactory;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -14,6 +16,7 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.concurrent.ExecutorService;
 
 /**
  * Contrôleur pour l'écran de connexion.
@@ -35,6 +38,7 @@ public class LoginController {
     private Button loginButton;
 
     private AuthentificationService authentificationService;
+    private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 
     public LoginController() {
         this.authentificationService = new AuthentificationService();
@@ -50,11 +54,13 @@ public class LoginController {
 
     /**
      * Gère la tentative de connexion.
+     * L'authentification (BCrypt + DB) est exécutée sur un thread background
+     * pour ne pas bloquer le thread JavaFX.
      */
     @FXML
     private void handleLogin() {
-        String login = loginField.getText();
-        String password = passwordField.getText();
+        final String login = loginField.getText();
+        final String password = passwordField.getText();
 
         if (login == null || login.trim().isEmpty()) {
             afficherErreur("Veuillez entrer votre login");
@@ -66,15 +72,28 @@ public class LoginController {
             return;
         }
 
-        try {
-            Utilisateur utilisateur = authentificationService.connexion(login, password);
+        loginButton.setDisable(true);
+        errorLabel.setVisible(false);
 
-            errorLabel.setVisible(false);
-            ouvrirDashboard();
-
-        } catch (AuthentificationException e) {
-            afficherErreur(e.getMessage());
-        }
+        executor.execute(new Runnable() {
+            public void run() {
+                try {
+                    final Utilisateur utilisateur = authentificationService.connexion(login, password);
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            ouvrirDashboard();
+                        }
+                    });
+                } catch (final AuthentificationException e) {
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            afficherErreur(e.getMessage());
+                            loginButton.setDisable(false);
+                        }
+                    });
+                }
+            }
+        });
     }
 
     /**

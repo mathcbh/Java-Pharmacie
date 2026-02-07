@@ -9,7 +9,7 @@ import com.pharmacie.model.Utilisateur;
 public class SessionManager {
 
     private static SessionManager instance;
-    private Utilisateur utilisateurCourant;
+    private volatile Utilisateur utilisateurCourant;
 
     private SessionManager() {
         this.utilisateurCourant = null;

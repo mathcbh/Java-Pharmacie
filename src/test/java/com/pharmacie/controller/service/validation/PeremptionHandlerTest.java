@@ -34,7 +34,6 @@ public class PeremptionHandlerTest {
 
         handler.valider(stock, 50, false);
         // Pas d'exception = succès
-        assertTrue(true);
     }
 
     @Test
@@ -42,7 +41,6 @@ public class PeremptionHandlerTest {
         Stock stock = creerStock("Doliprane", 100, dateDansMois(12), false);
 
         handler.valider(stock, 50, false);
-        assertTrue(true);
     }
 
     @Test
@@ -51,7 +49,6 @@ public class PeremptionHandlerTest {
 
         handler.valider(stock, 50, false);
         // Encore valide car pas encore périmé
-        assertTrue(true);
     }
 
     @Test(expected = MedicamentPerimeException.class)
@@ -112,7 +109,6 @@ public class PeremptionHandlerTest {
         Stock stock = creerStock("Doliprane", 100, dateDansMois(6), false);
 
         handler.valider(stock, 50, false);
-        assertTrue(true);
     }
 
     @Test(expected = MedicamentPerimeException.class)

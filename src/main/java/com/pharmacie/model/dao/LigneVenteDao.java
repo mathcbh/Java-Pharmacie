@@ -63,13 +63,8 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
     @Override
     public boolean create(LigneVente ligneVente) throws SQLException {
         String sql = "INSERT INTO ligne_vente (vente_id, medicament_id, quantite, prix_unitaire, sous_total) VALUES (?, ?, ?, ?, ?)";
-        PreparedStatement stmt = null;
-        Statement stmtId = null;
-        ResultSet rsId = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
-
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, ligneVente.getVente().getId());
             stmt.setInt(2, ligneVente.getMedicament().getId());
             stmt.setInt(3, ligneVente.getQuantite());
@@ -83,23 +78,14 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
             }
 
             // Recuperer l'ID genere avec last_insert_rowid() pour SQLite
-            stmtId = connexion.createStatement();
-            rsId = stmtId.executeQuery("SELECT last_insert_rowid()");
-            if (rsId.next()) {
-                ligneVente.setId(rsId.getInt(1));
+            try (Statement stmtId = connexion.createStatement();
+                 ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
+                if (rsId.next()) {
+                    ligneVente.setId(rsId.getInt(1));
+                }
             }
 
             return true;
-        } finally {
-            if (rsId != null) {
-                rsId.close();
-            }
-            if (stmtId != null) {
-                stmtId.close();
-            }
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
@@ -112,24 +98,14 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
                      "INNER JOIN vente v ON lv.vente_id = v.id " +
                      "INNER JOIN medicament m ON lv.medicament_id = m.id " +
                      "WHERE lv.id = ?";
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, id);
-            rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return mapResultSet(rs);
-            }
-            return null;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapResultSet(rs);
+                }
+                return null;
             }
         }
     }
@@ -150,24 +126,14 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
                      "INNER JOIN medicament m ON lv.medicament_id = m.id " +
                      "WHERE lv.vente_id = ?";
         List<LigneVente> lignes = new ArrayList<LigneVente>();
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, venteId);
-            rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                lignes.add(mapResultSet(rs));
-            }
-            return lignes;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    lignes.add(mapResultSet(rs));
+                }
+                return lignes;
             }
         }
     }
@@ -182,35 +148,21 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
                      "INNER JOIN medicament m ON lv.medicament_id = m.id " +
                      "ORDER BY lv.id";
         List<LigneVente> lignes = new ArrayList<LigneVente>();
-        Statement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.createStatement();
-            rs = stmt.executeQuery(sql);
-
+        try (Statement stmt = connexion.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
                 lignes.add(mapResultSet(rs));
             }
             return lignes;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
     @Override
     public boolean update(LigneVente ligneVente) throws SQLException {
         String sql = "UPDATE ligne_vente SET vente_id = ?, medicament_id = ?, quantite = ?, prix_unitaire = ?, sous_total = ? WHERE id = ?";
-        PreparedStatement stmt = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
-
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, ligneVente.getVente().getId());
             stmt.setInt(2, ligneVente.getMedicament().getId());
             stmt.setInt(3, ligneVente.getQuantite());
@@ -220,28 +172,18 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
 
             int lignesAffectees = stmt.executeUpdate();
             return lignesAffectees == 1;
-        } finally {
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
     @Override
     public boolean delete(Integer id) throws SQLException {
         String sql = "DELETE FROM ligne_vente WHERE id = ?";
-        PreparedStatement stmt = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, id);
 
             int lignesAffectees = stmt.executeUpdate();
             return lignesAffectees == 1;
-        } finally {
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 

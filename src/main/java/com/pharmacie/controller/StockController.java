@@ -110,7 +110,9 @@ public class StockController {
     }
 
     private void setupFilterCombo() {
-        filterCombo.getItems().addAll("Tous", "Stock bas", "Péremption proche (<30j)", "Stock critique");
+        filterCombo.getItems().addAll("Tous", "Stock bas",
+                "Péremption proche (<" + DateFormatConstants.SEUIL_PEREMPTION_CRITIQUE_JOURS + "j)",
+                "Stock critique");
         filterCombo.setValue("Tous");
         filterCombo.setOnAction(new EventHandler<ActionEvent>() {
             @Override
@@ -204,7 +206,7 @@ public class StockController {
                                 long daysUntilExpiry = getDaysUntilExpiry(stock.getDatePeremption());
                                 if (daysUntilExpiry < 0) {
                                     setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
-                                } else if (daysUntilExpiry < 30) {
+                                } else if (daysUntilExpiry < DateFormatConstants.SEUIL_PEREMPTION_CRITIQUE_JOURS) {
                                     setStyle("-fx-text-fill: #f39c12; -fx-font-weight: bold;");
                                 } else {
                                     setStyle("");
@@ -296,8 +298,8 @@ public class StockController {
                 if (filter != null) {
                     if ("Stock bas".equals(filter)) {
                         matchesFilter = stock.estEnAlerte();
-                    } else if ("Péremption proche (<30j)".equals(filter)) {
-                        matchesFilter = getDaysUntilExpiry(stock.getDatePeremption()) < 30;
+                    } else if (filter.startsWith("Péremption proche")) {
+                        matchesFilter = getDaysUntilExpiry(stock.getDatePeremption()) < DateFormatConstants.SEUIL_PEREMPTION_CRITIQUE_JOURS;
                     } else if ("Stock critique".equals(filter)) {
                         matchesFilter = stock.getQuantite() == 0;
                     }

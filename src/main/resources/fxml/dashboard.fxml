@@ -40,9 +40,9 @@
                             onAction="#afficherDashboard" maxWidth="Infinity" alignment="CENTER_LEFT">
                         <tooltip><Tooltip text="Dashboard"/></tooltip>
                     </Button>
-                    <Button fx:id="btnMedicaments" text="Medicaments" styleClass="drawer-item"
+                    <Button fx:id="btnMedicaments" text="Médicaments" styleClass="drawer-item"
                             onAction="#afficherMedicaments" maxWidth="Infinity" alignment="CENTER_LEFT">
-                        <tooltip><Tooltip text="Medicaments"/></tooltip>
+                        <tooltip><Tooltip text="Médicaments"/></tooltip>
                     </Button>
                     <Button fx:id="btnVentes" text="Ventes" styleClass="drawer-item"
                             onAction="#afficherVentes" maxWidth="Infinity" alignment="CENTER_LEFT">
@@ -73,7 +73,7 @@
 
             <!-- Footer avec toggle et logout -->
             <VBox styleClass="drawer-footer" spacing="4">
-                <Button fx:id="logoutBtn" text="Deconnexion" styleClass="logout-button"
+                <Button fx:id="logoutBtn" text="Déconnexion" styleClass="logout-button"
                         onAction="#handleDeconnexion" maxWidth="Infinity" alignment="CENTER_LEFT"/>
             </VBox>
         </VBox>
@@ -106,7 +106,7 @@
                     </StackPane>
                     <VBox alignment="CENTER_LEFT" spacing="0">
                         <Label fx:id="userNameLabel" text="Utilisateur" styleClass="user-name"/>
-                        <Label fx:id="userRoleLabel" text="Role" styleClass="user-role"/>
+                        <Label fx:id="userRoleLabel" text="Rôle" styleClass="user-role"/>
                     </VBox>
                 </HBox>
             </HBox>

@@ -4,6 +4,7 @@ import com.pharmacie.controller.service.UtilisateurService;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Pharmacien;
 import com.pharmacie.model.Preparateur;
+import com.pharmacie.model.Role;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.ExecutorFactory;
@@ -118,7 +119,7 @@ public class UtilisateursController {
                             setStyle("");
                         } else {
                             setText(item);
-                            if ("PHARMACIEN".equals(item)) {
+                            if (Role.PHARMACIEN.name().equals(item)) {
                                 setStyle("-fx-text-fill: #667eea; -fx-font-weight: bold;");
                             } else {
                                 setStyle("-fx-text-fill: #27ae60;");
@@ -210,9 +211,9 @@ public class UtilisateursController {
                 boolean matchesRole = true;
                 if (role != null && !"Tous".equals(role)) {
                     if ("Pharmacien".equals(role)) {
-                        matchesRole = "PHARMACIEN".equals(utilisateur.getRole());
+                        matchesRole = Role.PHARMACIEN.name().equals(utilisateur.getRole());
                     } else if ("Préparateur".equals(role)) {
-                        matchesRole = "PREPARATEUR".equals(utilisateur.getRole());
+                        matchesRole = Role.PREPARATEUR.name().equals(utilisateur.getRole());
                     }
                 }
 
@@ -463,8 +464,8 @@ public class UtilisateursController {
             prenomField.setPromptText("Prénom");
 
             roleCombo = new ComboBox<String>();
-            roleCombo.getItems().addAll("PHARMACIEN", "PREPARATEUR");
-            roleCombo.setValue("PREPARATEUR");
+            roleCombo.getItems().addAll(Role.PHARMACIEN.name(), Role.PREPARATEUR.name());
+            roleCombo.setValue(Role.PREPARATEUR.name());
 
             // Fill fields if editing
             if (utilisateur != null) {
@@ -546,7 +547,7 @@ public class UtilisateursController {
             String role = roleCombo.getValue();
             Utilisateur u;
 
-            if ("PHARMACIEN".equals(role)) {
+            if (Role.PHARMACIEN.name().equals(role)) {
                 u = new Pharmacien();
             } else {
                 u = new Preparateur();

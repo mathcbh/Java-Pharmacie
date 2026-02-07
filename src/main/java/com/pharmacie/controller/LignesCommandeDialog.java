@@ -7,6 +7,7 @@ import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
+import com.pharmacie.model.StatutCommande;
 import com.pharmacie.model.Stock;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
@@ -126,7 +127,7 @@ class LignesCommandeDialog extends Dialog<Void> {
         });
 
         // Disable buttons if order is not EN_COURS
-        boolean isEditable = "EN_COURS".equals(commande.getStatut());
+        boolean isEditable = StatutCommande.EN_COURS.name().equals(commande.getStatut());
         addBtn.setDisable(!isEditable);
         editBtn.setDisable(!isEditable);
         deleteBtn.setDisable(!isEditable);

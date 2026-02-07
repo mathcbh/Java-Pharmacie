@@ -29,14 +29,14 @@ public class Vente extends AbstractEntity {
     }
 
     public Date getDateHeure() {
-        return dateHeure;
+        return new Date(dateHeure.getTime());
     }
 
     public void setDateHeure(Date dateHeure) {
         if (dateHeure == null) {
             throw new IllegalArgumentException("La date et l'heure ne peuvent pas être null");
         }
-        this.dateHeure = dateHeure;
+        this.dateHeure = new Date(dateHeure.getTime());
     }
 
     public double getMontantTotal() {

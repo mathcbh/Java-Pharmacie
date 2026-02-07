@@ -54,13 +54,8 @@ public class StockDao extends AbstractDao<Stock> {
     @Override
     public boolean create(Stock stock) throws SQLException {
         String sql = "INSERT INTO stock (medicament_id, quantite, seuil_minimum, date_peremption) VALUES (?, ?, ?, ?)";
-        PreparedStatement stmt = null;
-        Statement stmtId = null;
-        ResultSet rsId = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
-
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, stock.getMedicament().getId());
             stmt.setInt(2, stock.getQuantite());
             stmt.setInt(3, stock.getSeuilMinimum());
@@ -73,23 +68,14 @@ public class StockDao extends AbstractDao<Stock> {
             }
 
             // Recuperer l'ID genere avec last_insert_rowid() pour SQLite
-            stmtId = connexion.createStatement();
-            rsId = stmtId.executeQuery("SELECT last_insert_rowid()");
-            if (rsId.next()) {
-                stock.setId(rsId.getInt(1));
+            try (Statement stmtId = connexion.createStatement();
+                 ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
+                if (rsId.next()) {
+                    stock.setId(rsId.getInt(1));
+                }
             }
 
             return true;
-        } finally {
-            if (rsId != null) {
-                rsId.close();
-            }
-            if (stmtId != null) {
-                stmtId.close();
-            }
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
@@ -100,24 +86,14 @@ public class StockDao extends AbstractDao<Stock> {
                      "FROM stock s " +
                      "INNER JOIN medicament m ON s.medicament_id = m.id " +
                      "WHERE s.id = ?";
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, id);
-            rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return mapResultSet(rs);
-            }
-            return null;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapResultSet(rs);
+                }
+                return null;
             }
         }
     }
@@ -130,35 +106,21 @@ public class StockDao extends AbstractDao<Stock> {
                      "INNER JOIN medicament m ON s.medicament_id = m.id " +
                      "ORDER BY s.id";
         List<Stock> stocks = new ArrayList<Stock>();
-        Statement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.createStatement();
-            rs = stmt.executeQuery(sql);
-
+        try (Statement stmt = connexion.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
                 stocks.add(mapResultSet(rs));
             }
             return stocks;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
     @Override
     public boolean update(Stock stock) throws SQLException {
         String sql = "UPDATE stock SET medicament_id = ?, quantite = ?, seuil_minimum = ?, date_peremption = ? WHERE id = ?";
-        PreparedStatement stmt = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
-
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, stock.getMedicament().getId());
             stmt.setInt(2, stock.getQuantite());
             stmt.setInt(3, stock.getSeuilMinimum());
@@ -167,28 +129,18 @@ public class StockDao extends AbstractDao<Stock> {
 
             int lignesAffectees = stmt.executeUpdate();
             return lignesAffectees == 1;
-        } finally {
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
     @Override
     public boolean delete(Integer id) throws SQLException {
         String sql = "DELETE FROM stock WHERE id = ?";
-        PreparedStatement stmt = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, id);
 
             int lignesAffectees = stmt.executeUpdate();
             return lignesAffectees == 1;
-        } finally {
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
@@ -205,24 +157,14 @@ public class StockDao extends AbstractDao<Stock> {
                      "FROM stock s " +
                      "INNER JOIN medicament m ON s.medicament_id = m.id " +
                      "WHERE s.medicament_id = ?";
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, medicamentId);
-            rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return mapResultSet(rs);
-            }
-            return null;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapResultSet(rs);
+                }
+                return null;
             }
         }
     }
@@ -237,20 +179,14 @@ public class StockDao extends AbstractDao<Stock> {
      */
     public boolean decrementerQuantite(Integer medicamentId, int quantite) throws SQLException {
         String sql = "UPDATE stock SET quantite = quantite - ? WHERE medicament_id = ? AND quantite >= ?";
-        PreparedStatement stmt = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, quantite);
             stmt.setInt(2, medicamentId);
             stmt.setInt(3, quantite);
 
             int lignesAffectees = stmt.executeUpdate();
             return lignesAffectees > 0;
-        } finally {
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
@@ -269,24 +205,14 @@ public class StockDao extends AbstractDao<Stock> {
                      "WHERE s.medicament_id = ? " +
                      "ORDER BY s.date_peremption ASC";
         List<Stock> stocks = new ArrayList<Stock>();
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, medicamentId);
-            rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                stocks.add(mapResultSet(rs));
-            }
-            return stocks;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    stocks.add(mapResultSet(rs));
+                }
+                return stocks;
             }
         }
     }
@@ -306,24 +232,14 @@ public class StockDao extends AbstractDao<Stock> {
                      "WHERE s.medicament_id = ? AND s.date_peremption > date('now') AND s.quantite > 0 " +
                      "ORDER BY s.date_peremption ASC";
         List<Stock> stocks = new ArrayList<Stock>();
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, medicamentId);
-            rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                stocks.add(mapResultSet(rs));
-            }
-            return stocks;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    stocks.add(mapResultSet(rs));
+                }
+                return stocks;
             }
         }
     }
@@ -338,24 +254,14 @@ public class StockDao extends AbstractDao<Stock> {
     public int getQuantiteTotaleDisponible(Integer medicamentId) throws SQLException {
         String sql = "SELECT COALESCE(SUM(quantite), 0) as total FROM stock " +
                      "WHERE medicament_id = ? AND date_peremption > date('now') AND quantite > 0";
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, medicamentId);
-            rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return rs.getInt("total");
-            }
-            return 0;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("total");
+                }
+                return 0;
             }
         }
     }
@@ -380,18 +286,12 @@ public class StockDao extends AbstractDao<Stock> {
 
             int aDeduire = Math.min(stock.getQuantite(), resteADeduire);
             String sql = "UPDATE stock SET quantite = quantite - ? WHERE id = ?";
-            PreparedStatement stmt = null;
 
-            try {
-                stmt = connexion.prepareStatement(sql);
+            try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
                 stmt.setInt(1, aDeduire);
                 stmt.setInt(2, stock.getId());
                 stmt.executeUpdate();
                 resteADeduire = resteADeduire - aDeduire;
-            } finally {
-                if (stmt != null) {
-                    stmt.close();
-                }
             }
         }
 
@@ -408,19 +308,13 @@ public class StockDao extends AbstractDao<Stock> {
      */
     public boolean incrementerQuantite(Integer stockId, int quantite) throws SQLException {
         String sql = "UPDATE stock SET quantite = quantite + ? WHERE id = ?";
-        PreparedStatement stmt = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, quantite);
             stmt.setInt(2, stockId);
 
             int lignesAffectees = stmt.executeUpdate();
             return lignesAffectees > 0;
-        } finally {
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
@@ -439,26 +333,16 @@ public class StockDao extends AbstractDao<Stock> {
     public boolean isEnAlerte(Integer medicamentId) throws SQLException {
         String sql = "SELECT COALESCE(SUM(s.quantite), 0) as total, COALESCE(MAX(s.seuil_minimum), 0) as seuil " +
                      "FROM stock s WHERE s.medicament_id = ?";
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, medicamentId);
-            rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                int total = rs.getInt("total");
-                int seuil = rs.getInt("seuil");
-                return total < seuil;
-            }
-            return false;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    int total = rs.getInt("total");
+                    int seuil = rs.getInt("seuil");
+                    return total <= seuil;
+                }
+                return false;
             }
         }
     }

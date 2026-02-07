@@ -56,13 +56,8 @@ public class CommandeDao extends AbstractDao<Commande> {
     @Override
     public boolean create(Commande commande) throws SQLException {
         String sql = "INSERT INTO commande (fournisseur_id, date_commande, date_reception, statut) VALUES (?, ?, ?, ?)";
-        PreparedStatement stmt = null;
-        Statement stmtId = null;
-        ResultSet rsId = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
-
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
             stmt.setInt(1, commande.getFournisseur().getId());
             stmt.setString(2, formatDateHeure.format(commande.getDateCommande()));
@@ -80,23 +75,14 @@ public class CommandeDao extends AbstractDao<Commande> {
             }
 
             // Recuperer l'ID genere avec last_insert_rowid() pour SQLite
-            stmtId = connexion.createStatement();
-            rsId = stmtId.executeQuery("SELECT last_insert_rowid()");
-            if (rsId.next()) {
-                commande.setId(rsId.getInt(1));
+            try (Statement stmtId = connexion.createStatement();
+                 ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
+                if (rsId.next()) {
+                    commande.setId(rsId.getInt(1));
+                }
             }
 
             return true;
-        } finally {
-            if (rsId != null) {
-                rsId.close();
-            }
-            if (stmtId != null) {
-                stmtId.close();
-            }
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
@@ -107,24 +93,14 @@ public class CommandeDao extends AbstractDao<Commande> {
                      "FROM commande c " +
                      "INNER JOIN fournisseur f ON c.fournisseur_id = f.id " +
                      "WHERE c.id = ?";
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, id);
-            rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return mapResultSet(rs);
-            }
-            return null;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapResultSet(rs);
+                }
+                return null;
             }
         }
     }
@@ -137,35 +113,21 @@ public class CommandeDao extends AbstractDao<Commande> {
                      "INNER JOIN fournisseur f ON c.fournisseur_id = f.id " +
                      "ORDER BY c.date_commande DESC";
         List<Commande> commandes = new ArrayList<Commande>();
-        Statement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.createStatement();
-            rs = stmt.executeQuery(sql);
-
+        try (Statement stmt = connexion.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
                 commandes.add(mapResultSet(rs));
             }
             return commandes;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
     @Override
     public boolean update(Commande commande) throws SQLException {
         String sql = "UPDATE commande SET fournisseur_id = ?, date_commande = ?, date_reception = ?, statut = ? WHERE id = ?";
-        PreparedStatement stmt = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
-
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
             stmt.setInt(1, commande.getFournisseur().getId());
             stmt.setString(2, formatDateHeure.format(commande.getDateCommande()));
@@ -179,33 +141,36 @@ public class CommandeDao extends AbstractDao<Commande> {
 
             int lignesAffectees = stmt.executeUpdate();
             return lignesAffectees == 1;
-        } finally {
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
     @Override
     public boolean delete(Integer id) throws SQLException {
         String sql = "DELETE FROM commande WHERE id = ?";
-        PreparedStatement stmt = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, id);
 
             int lignesAffectees = stmt.executeUpdate();
             return lignesAffectees == 1;
-        } finally {
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
     @Override
     public String hasRelatedRecords(Integer id) throws SQLException {
-        return null;
+        String sql = "SELECT COUNT(*) AS cnt FROM ligne_commande WHERE commande_id = ?";
+
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    int count = rs.getInt("cnt");
+                    if (count > 0) {
+                        return count + " ligne(s) de commande liée(s)";
+                    }
+                }
+                return null;
+            }
+        }
     }
 }

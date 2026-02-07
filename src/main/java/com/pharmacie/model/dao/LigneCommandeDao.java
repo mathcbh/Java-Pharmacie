@@ -79,13 +79,8 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
     @Override
     public boolean create(LigneCommande ligneCommande) throws SQLException {
         String sql = "INSERT INTO ligne_commande (commande_id, medicament_id, quantite, prix_achat) VALUES (?, ?, ?, ?)";
-        PreparedStatement stmt = null;
-        Statement stmtId = null;
-        ResultSet rsId = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
-
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, ligneCommande.getCommande().getId());
             stmt.setInt(2, ligneCommande.getMedicament().getId());
             stmt.setInt(3, ligneCommande.getQuantite());
@@ -98,23 +93,14 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
             }
 
             // Recuperer l'ID genere avec last_insert_rowid() pour SQLite
-            stmtId = connexion.createStatement();
-            rsId = stmtId.executeQuery("SELECT last_insert_rowid()");
-            if (rsId.next()) {
-                ligneCommande.setId(rsId.getInt(1));
+            try (Statement stmtId = connexion.createStatement();
+                 ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
+                if (rsId.next()) {
+                    ligneCommande.setId(rsId.getInt(1));
+                }
             }
 
             return true;
-        } finally {
-            if (rsId != null) {
-                rsId.close();
-            }
-            if (stmtId != null) {
-                stmtId.close();
-            }
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
@@ -129,24 +115,14 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
                      "INNER JOIN fournisseur f ON c.fournisseur_id = f.id " +
                      "INNER JOIN medicament m ON lc.medicament_id = m.id " +
                      "WHERE lc.id = ?";
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, id);
-            rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return mapResultSet(rs);
-            }
-            return null;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapResultSet(rs);
+                }
+                return null;
             }
         }
     }
@@ -168,24 +144,14 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
                      "INNER JOIN medicament m ON lc.medicament_id = m.id " +
                      "WHERE lc.commande_id = ?";
         List<LigneCommande> lignes = new ArrayList<LigneCommande>();
-        PreparedStatement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, commandeId);
-            rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                lignes.add(mapResultSet(rs));
-            }
-            return lignes;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    lignes.add(mapResultSet(rs));
+                }
+                return lignes;
             }
         }
     }
@@ -202,35 +168,21 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
                      "INNER JOIN medicament m ON lc.medicament_id = m.id " +
                      "ORDER BY lc.id";
         List<LigneCommande> lignes = new ArrayList<LigneCommande>();
-        Statement stmt = null;
-        ResultSet rs = null;
 
-        try {
-            stmt = connexion.createStatement();
-            rs = stmt.executeQuery(sql);
-
+        try (Statement stmt = connexion.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
                 lignes.add(mapResultSet(rs));
             }
             return lignes;
-        } finally {
-            if (rs != null) {
-                rs.close();
-            }
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
     @Override
     public boolean update(LigneCommande ligneCommande) throws SQLException {
         String sql = "UPDATE ligne_commande SET commande_id = ?, medicament_id = ?, quantite = ?, prix_achat = ? WHERE id = ?";
-        PreparedStatement stmt = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
-
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, ligneCommande.getCommande().getId());
             stmt.setInt(2, ligneCommande.getMedicament().getId());
             stmt.setInt(3, ligneCommande.getQuantite());
@@ -239,28 +191,18 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
 
             int lignesAffectees = stmt.executeUpdate();
             return lignesAffectees == 1;
-        } finally {
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 
     @Override
     public boolean delete(Integer id) throws SQLException {
         String sql = "DELETE FROM ligne_commande WHERE id = ?";
-        PreparedStatement stmt = null;
 
-        try {
-            stmt = connexion.prepareStatement(sql);
+        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, id);
 
             int lignesAffectees = stmt.executeUpdate();
             return lignesAffectees == 1;
-        } finally {
-            if (stmt != null) {
-                stmt.close();
-            }
         }
     }
 

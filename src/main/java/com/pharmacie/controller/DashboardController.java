@@ -213,9 +213,14 @@ public class DashboardController {
                 @Override
                 public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
                     String search = newVal.toLowerCase();
+                    boolean estPharmacien = SecurityUtils.isPharmacien();
                     for (javafx.scene.Node node : menuContainer.getChildren()) {
                         if (node instanceof Button) {
                             Button btn = (Button) node;
+                            // Ne pas ré-afficher les boutons masqués par les permissions
+                            if (!estPharmacien && (btn == btnUtilisateurs || btn == btnFournisseurs)) {
+                                continue;
+                            }
                             boolean visible = btn.getText().toLowerCase().contains(search);
                             btn.setVisible(visible);
                             btn.setManaged(visible);

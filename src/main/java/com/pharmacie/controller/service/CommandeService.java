@@ -4,6 +4,7 @@ import com.pharmacie.controller.service.dto.LigneCommandeDto;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.SecurityContext;
+import com.pharmacie.model.StatutCommande;
 import com.pharmacie.model.Fournisseur;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
@@ -121,8 +122,12 @@ public class CommandeService {
             throw new IllegalArgumentException("Commande introuvable pour l'ID: " + commandeId);
         }
 
-        if ("RECUE".equals(commande.getStatut())) {
+        if (StatutCommande.RECUE.name().equals(commande.getStatut())) {
             throw new IllegalArgumentException("La commande a déjà été réceptionnée");
+        }
+
+        if (StatutCommande.ANNULEE.name().equals(commande.getStatut())) {
+            throw new IllegalArgumentException("Impossible de réceptionner une commande annulée");
         }
 
         if (lignes == null || lignes.isEmpty()) {
@@ -136,7 +141,7 @@ public class CommandeService {
 
             // Mettre à jour le statut de la commande
             commande.setDateReception(new Date());
-            commande.setStatut("RECUE");
+            commande.setStatut(StatutCommande.RECUE.name());
             commandeDao.update(commande);
 
             // Ajouter/incrémenter le stock pour chaque ligne
@@ -181,7 +186,14 @@ public class CommandeService {
             try {
                 connexion.rollback();
             } catch (SQLException ex) {
-                // Ignorer
+                // Ignorer l'erreur de rollback
+            }
+            throw e;
+        } catch (RuntimeException e) {
+            try {
+                connexion.rollback();
+            } catch (SQLException ex) {
+                // Ignorer l'erreur de rollback
             }
             throw e;
         } finally {

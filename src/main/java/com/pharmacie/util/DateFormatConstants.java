@@ -18,4 +18,10 @@ public class DateFormatConstants {
 
     /** Format date-heure pour l'interface utilisateur (ex: 15/01/2026 14:30) */
     public static final String UI_DATE_HEURE = "dd/MM/yyyy HH:mm";
+
+    /** Seuil de péremption proche : 90 jours en millisecondes (environ 3 mois) */
+    public static final long SEUIL_PEREMPTION_MILLIS = 90L * 24L * 60L * 60L * 1000L;
+
+    /** Seuil d'alerte péremption critique dans l'UI : 30 jours */
+    public static final int SEUIL_PEREMPTION_CRITIQUE_JOURS = 30;
 }

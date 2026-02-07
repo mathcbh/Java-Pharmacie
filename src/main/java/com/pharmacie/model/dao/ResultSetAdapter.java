@@ -4,6 +4,7 @@ import com.pharmacie.model.Fournisseur;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Pharmacien;
 import com.pharmacie.model.Preparateur;
+import com.pharmacie.model.Role;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.model.Vente;
 import com.pharmacie.util.DateFormatConstants;
@@ -52,7 +53,7 @@ public class ResultSetAdapter {
     public static Utilisateur toUtilisateur(ResultSet rs) throws SQLException {
         String role = rs.getString("role");
 
-        if (role.equals("PHARMACIEN")) {
+        if (Role.PHARMACIEN.name().equals(role)) {
             return new Pharmacien(
                 rs.getInt("id"),
                 rs.getString("login"),

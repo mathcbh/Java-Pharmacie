@@ -20,17 +20,17 @@
         <VBox spacing="16" styleClass="page-top">
             <VBox styleClass="page-header" spacing="6">
                 <Label text="Gestion des Utilisateurs" styleClass="page-title"/>
-                <Label text="Gerez les comptes utilisateurs du systeme (Pharmaciens et Preparateurs)" styleClass="page-subtitle"/>
+                <Label text="Gérez les comptes utilisateurs du système (Pharmaciens et Préparateurs)" styleClass="page-subtitle"/>
             </VBox>
 
             <HBox alignment="CENTER_LEFT" spacing="12" styleClass="toolbar">
-                <TextField fx:id="searchField" promptText="Rechercher par nom, prenom ou login..."
+                <TextField fx:id="searchField" promptText="Rechercher par nom, prénom ou login..."
                            prefWidth="380" styleClass="search-field"/>
-                <ComboBox fx:id="roleFilter" prefWidth="180" promptText="Filtrer par role"/>
+                <ComboBox fx:id="roleFilter" prefWidth="180" promptText="Filtrer par rôle"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <HBox alignment="CENTER_RIGHT" spacing="10" styleClass="toolbar-actions">
                     <Button fx:id="refreshBtn" text="Actualiser" onAction="#handleActualiser"/>
-                    <Button fx:id="resetPwdBtn" text="Reinit. MDP" onAction="#handleResetPassword"/>
+                    <Button fx:id="resetPwdBtn" text="Réinit. MDP" onAction="#handleResetPassword"/>
                     <Button fx:id="editBtn" text="Modifier" onAction="#handleModifier"/>
                     <Button fx:id="deleteBtn" text="Supprimer" styleClass="danger" onAction="#handleSupprimer"/>
                     <Button fx:id="addBtn" text="+ Ajouter" styleClass="accent" onAction="#handleAjouter"/>
@@ -44,16 +44,16 @@
             <TableView fx:id="tableView" VBox.vgrow="ALWAYS">
                 <placeholder>
                     <VBox alignment="CENTER" spacing="12" styleClass="empty-state">
-                        <Label text="Aucun utilisateur trouve" styleClass="text-muted"/>
-                        <Label text="Ajoutez des utilisateurs pour leur donner acces au systeme" styleClass="hint-label"/>
+                        <Label text="Aucun utilisateur trouvé" styleClass="text-muted"/>
+                        <Label text="Ajoutez des utilisateurs pour leur donner accès au système" styleClass="hint-label"/>
                     </VBox>
                 </placeholder>
                 <columns>
                     <TableColumn fx:id="idCol" text="ID" prefWidth="70" minWidth="60"/>
                     <TableColumn fx:id="loginCol" text="Login" prefWidth="160" minWidth="140"/>
-                    <TableColumn fx:id="prenomCol" text="Prenom" prefWidth="180" minWidth="150"/>
+                    <TableColumn fx:id="prenomCol" text="Prénom" prefWidth="180" minWidth="150"/>
                     <TableColumn fx:id="nomCol" text="Nom" prefWidth="180" minWidth="150"/>
-                    <TableColumn fx:id="roleCol" text="Role" prefWidth="140" minWidth="120"/>
+                    <TableColumn fx:id="roleCol" text="Rôle" prefWidth="140" minWidth="120"/>
                 </columns>
             </TableView>
         </VBox>

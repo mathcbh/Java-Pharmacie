@@ -6,6 +6,7 @@ import com.pharmacie.model.Commande;
 import com.pharmacie.model.Fournisseur;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
+import com.pharmacie.model.StatutCommande;
 import com.pharmacie.model.Stock;
 import com.pharmacie.model.dao.CommandeDao;
 import com.pharmacie.model.dao.FournisseurDao;
@@ -151,7 +152,7 @@ public class CommandeServiceTest extends BaseServiceTest {
 
         // Vérifier le statut de la commande
         Commande mis_a_jour = commandeDao.findById(commande.getId());
-        assertEquals("RECUE", mis_a_jour.getStatut());
+        assertEquals(StatutCommande.RECUE.name(), mis_a_jour.getStatut());
         assertNotNull(mis_a_jour.getDateReception());
 
         // Vérifier que le stock a été créé
@@ -178,8 +179,23 @@ public class CommandeServiceTest extends BaseServiceTest {
     public void testReceptionnerCommande_DejaRecue() throws SQLException, DroitsInsuffisantsException {
         connecterPharmacien();
         Commande commande = creerCommandeEnBase();
-        commande.setStatut("RECUE");
+        commande.setStatut(StatutCommande.RECUE.name());
         commande.setDateReception(new Date());
+        commandeDao.update(commande);
+
+        Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
+
+        List<LigneCommandeDto> lignes = new ArrayList<LigneCommandeDto>();
+        lignes.add(new LigneCommandeDto(medicament.getId(), 100, 2.50, dateDansMois(12)));
+
+        service.receptionnerCommande(commande.getId(), lignes);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testReceptionnerCommande_Annulee() throws SQLException, DroitsInsuffisantsException {
+        connecterPharmacien();
+        Commande commande = creerCommandeEnBase();
+        commande.setStatut(StatutCommande.ANNULEE.name());
         commandeDao.update(commande);
 
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
@@ -258,12 +274,12 @@ public class CommandeServiceTest extends BaseServiceTest {
         connecterPharmacien();
         Commande commande = creerCommandeEnBase();
 
-        commande.setStatut("ANNULEE");
+        commande.setStatut(StatutCommande.ANNULEE.name());
         boolean resultat = service.modifierCommande(commande);
 
         assertTrue(resultat);
         Commande mis_a_jour = commandeDao.findById(commande.getId());
-        assertEquals("ANNULEE", mis_a_jour.getStatut());
+        assertEquals(StatutCommande.ANNULEE.name(), mis_a_jour.getStatut());
     }
 
     @Test
@@ -302,7 +318,7 @@ public class CommandeServiceTest extends BaseServiceTest {
         Commande c = new Commande();
         c.setFournisseur(fournisseur);
         c.setDateCommande(new Date());
-        c.setStatut("EN_COURS");
+        c.setStatut(StatutCommande.EN_COURS.name());
         return c;
     }
 

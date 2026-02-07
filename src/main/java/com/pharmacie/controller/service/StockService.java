@@ -6,6 +6,8 @@ import com.pharmacie.model.Stock;
 import com.pharmacie.model.dao.StockDao;
 import com.pharmacie.util.SecurityUtils;
 
+import com.pharmacie.util.DateFormatConstants;
+
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -96,7 +98,7 @@ public class StockService {
         Iterator<Stock> it = stocksBas.iterator();
         while (it.hasNext()) {
             Stock stock = it.next();
-            if (stock.getQuantite() >= stock.getSeuilMinimum()) {
+            if (stock.getQuantite() > stock.getSeuilMinimum()) {
                 it.remove();
             }
         }
@@ -114,8 +116,7 @@ public class StockService {
         List<Stock> stocksPeremptionProche = new ArrayList<Stock>();
 
         Date maintenant = new Date();
-        long troismoisEnMillis = 90L * 24L * 60L * 60L * 1000L;
-        Date dansTroisMois = new Date(maintenant.getTime() + troismoisEnMillis);
+        Date dansTroisMois = new Date(maintenant.getTime() + DateFormatConstants.SEUIL_PEREMPTION_MILLIS);
 
         for (Stock stock : tousLesStocks) {
             Date datePeremption = stock.getDatePeremption();

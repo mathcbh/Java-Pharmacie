@@ -25,9 +25,9 @@ public class Fournisseur extends AbstractEntity {
      */
     public Fournisseur(Integer id, String nom, String contact, String adresse) {
         super(id);
-        this.nom = nom;
-        this.contact = contact;
-        this.adresse = adresse;
+        setNom(nom);
+        setContact(contact);
+        setAdresse(adresse);
     }
 
     public String getNom() {

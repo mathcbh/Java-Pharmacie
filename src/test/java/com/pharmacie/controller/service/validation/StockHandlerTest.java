@@ -34,7 +34,6 @@ public class StockHandlerTest {
 
         handler.valider(stock, 50, false);
         // Pas d'exception = succès
-        assertTrue(true);
     }
 
     @Test
@@ -43,7 +42,6 @@ public class StockHandlerTest {
 
         handler.valider(stock, 50, false);
         // Pas d'exception = succès
-        assertTrue(true);
     }
 
     @Test(expected = StockInsuffisantException.class)
@@ -109,7 +107,6 @@ public class StockHandlerTest {
         // Pas de suivant défini
         handler.valider(stock, 50, false);
         // Pas d'exception = succès
-        assertTrue(true);
     }
 
     @Test(expected = StockInsuffisantException.class)

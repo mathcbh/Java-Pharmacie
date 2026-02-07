@@ -58,21 +58,24 @@ public class Stock extends AbstractEntity {
     }
 
     public Date getDatePeremption() {
-        return datePeremption;
+        return new Date(datePeremption.getTime());
     }
 
     public void setDatePeremption(Date datePeremption) {
         if (datePeremption == null) {
             throw new IllegalArgumentException("La date de péremption ne peut pas être null");
         }
-        this.datePeremption = datePeremption;
+        this.datePeremption = new Date(datePeremption.getTime());
     }
 
     /**
      * Vérifie si le stock est en dessous du seuil minimum
      */
+    /**
+     * Vérifie si le stock est en alerte (quantité atteint ou est sous le seuil minimum).
+     */
     public boolean estEnAlerte() {
-        return quantite < seuilMinimum;
+        return quantite <= seuilMinimum;
     }
 
     @Override

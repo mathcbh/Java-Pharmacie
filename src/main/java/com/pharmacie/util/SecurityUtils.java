@@ -12,11 +12,12 @@ public class SecurityUtils {
 
     /**
      * Vérifie que l'utilisateur courant est un Pharmacien.
+     * Méthode interne appelée par la surcharge type-safe.
      *
      * @param contexte le contexte pour le message d'erreur (ex: "les médicaments")
      * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
      */
-    public static void verifierDroitsPharmacien(String contexte) throws DroitsInsuffisantsException {
+    private static void verifierDroitsPharmacien(String contexte) throws DroitsInsuffisantsException {
         Utilisateur utilisateur = SessionManager.getInstance().getUtilisateur();
 
         if (utilisateur == null) {

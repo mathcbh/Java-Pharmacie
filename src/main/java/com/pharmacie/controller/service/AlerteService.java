@@ -1,6 +1,7 @@
 package com.pharmacie.controller.service;
 
 import com.pharmacie.model.Stock;
+import com.pharmacie.util.DateFormatConstants;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -132,7 +133,7 @@ public class AlerteService implements Runnable {
      * @return true si le stock est en dessous du seuil minimum
      */
     public boolean estStockBas(Stock stock) {
-        return stock.getQuantite() < stock.getSeuilMinimum();
+        return stock.getQuantite() <= stock.getSeuilMinimum();
     }
 
     /**
@@ -143,8 +144,7 @@ public class AlerteService implements Runnable {
      */
     public boolean estPeremptionProche(Stock stock) {
         Date maintenant = new Date();
-        long troismoisEnMillis = 90L * 24L * 60L * 60L * 1000L;
-        Date dansTroisMois = new Date(maintenant.getTime() + troismoisEnMillis);
+        Date dansTroisMois = new Date(maintenant.getTime() + DateFormatConstants.SEUIL_PEREMPTION_MILLIS);
 
         return stock.getDatePeremption().before(dansTroisMois);
     }
