@@ -639,6 +639,8 @@ public class DashboardController {
     private void afficherDashboard() {
         selectMenu(btnDashboard, "Dashboard");
         afficherDashboardContent();
+        alerteService.reset();
+        chargerAlertes();
     }
 
     @FXML

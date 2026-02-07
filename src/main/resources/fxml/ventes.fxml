@@ -32,7 +32,7 @@
     <center>
         <VBox spacing="20">
             <!-- Section Nouvelle Vente -->
-            <VBox styleClass="tile" spacing="20">
+            <VBox styleClass="tile" spacing="20" style="-fx-min-height: 460;">
                 <HBox alignment="CENTER_LEFT">
                     <Label text="Nouvelle Vente" styleClass="card-title"/>
                 </HBox>

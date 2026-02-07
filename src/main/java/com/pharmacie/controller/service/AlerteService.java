@@ -69,6 +69,13 @@ public class AlerteService implements Runnable {
     }
 
     /**
+     * Réinitialise l'état du service pour permettre un nouveau calcul.
+     */
+    public synchronized void reset() {
+        alertesCalculees = false;
+    }
+
+    /**
      * Vérifie si les alertes ont été calculées.
      *
      * @return true si les alertes ont été calculées
