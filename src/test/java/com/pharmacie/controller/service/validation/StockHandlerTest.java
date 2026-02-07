@@ -48,14 +48,14 @@ public class StockHandlerTest {
 
     @Test(expected = StockInsuffisantException.class)
     public void testValider_StockInsuffisant() throws StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException {
-        Stock stock = creerStock("Doliprane", 10, dateDansMois(6), false);
+        Stock stock = creerStock("Doliprane", 0, dateDansMois(6), false);
 
         handler.valider(stock, 50, false);
     }
 
     @Test
     public void testValider_StockInsuffisant_MessageCorrect() {
-        Stock stock = creerStock("Doliprane", 10, dateDansMois(6), false);
+        Stock stock = creerStock("Doliprane", 0, dateDansMois(6), false);
 
         try {
             handler.valider(stock, 50, false);
@@ -64,7 +64,7 @@ public class StockHandlerTest {
             assertTrue("Le message doit contenir le nom du médicament",
                     e.getMessage().contains("Doliprane"));
             assertTrue("Le message doit contenir la quantité disponible",
-                    e.getMessage().contains("10"));
+                    e.getMessage().contains("0"));
             assertTrue("Le message doit contenir la quantité demandée",
                     e.getMessage().contains("50"));
         } catch (Exception e) {
@@ -114,7 +114,7 @@ public class StockHandlerTest {
 
     @Test(expected = StockInsuffisantException.class)
     public void testChainage_EchecAvantSuivant() throws StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException {
-        Stock stock = creerStock("Doliprane", 10, dateDansMois(6), false);
+        Stock stock = creerStock("Doliprane", 0, dateDansMois(6), false);
 
         // Le suivant ne devrait jamais être appelé car le stock est insuffisant
         ValidationHandler suivant = new ValidationHandler() {

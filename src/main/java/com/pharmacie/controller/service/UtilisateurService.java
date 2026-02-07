@@ -3,6 +3,7 @@ package com.pharmacie.controller.service;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.model.dao.UtilisateurDao;
+import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.SessionManager;
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -15,28 +16,9 @@ import java.util.List;
 public class UtilisateurService {
 
     private UtilisateurDao utilisateurDao;
-    private SessionManager sessionManager;
 
     public UtilisateurService() {
         this.utilisateurDao = new UtilisateurDao();
-        this.sessionManager = SessionManager.getInstance();
-    }
-
-    /**
-     * Verifie que l'utilisateur courant est un Pharmacien.
-     *
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
-     */
-    private void verifierDroitsPharmacien() throws DroitsInsuffisantsException {
-        Utilisateur utilisateur = sessionManager.getUtilisateur();
-
-        if (utilisateur == null) {
-            throw new DroitsInsuffisantsException("Vous devez etre connecte");
-        }
-
-        if (!utilisateur.getRole().equals("PHARMACIEN")) {
-            throw new DroitsInsuffisantsException("Seul un Pharmacien peut gerer les utilisateurs");
-        }
     }
 
     /**
@@ -72,7 +54,7 @@ public class UtilisateurService {
     public boolean creerUtilisateur(Utilisateur utilisateur)
             throws SQLException, DroitsInsuffisantsException {
 
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("les utilisateurs");
         return utilisateurDao.create(utilisateur);
     }
 
@@ -88,7 +70,7 @@ public class UtilisateurService {
     public boolean modifierUtilisateur(Utilisateur utilisateur)
             throws SQLException, DroitsInsuffisantsException {
 
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("les utilisateurs");
         return utilisateurDao.update(utilisateur);
     }
 
@@ -104,7 +86,7 @@ public class UtilisateurService {
     public boolean reinitialiserMotDePasse(Integer utilisateurId, String nouveauMotDePasse)
             throws SQLException, DroitsInsuffisantsException {
 
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("les utilisateurs");
 
         Utilisateur utilisateur = utilisateurDao.findById(utilisateurId);
         if (utilisateur == null) {
@@ -129,10 +111,10 @@ public class UtilisateurService {
     public boolean supprimerUtilisateur(Integer id)
             throws SQLException, DroitsInsuffisantsException {
 
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("les utilisateurs");
 
         // Prevent deleting the currently logged-in user
-        Utilisateur utilisateurCourant = sessionManager.getUtilisateur();
+        Utilisateur utilisateurCourant = SessionManager.getInstance().getUtilisateur();
         if (utilisateurCourant != null && utilisateurCourant.getId().equals(id)) {
             throw new IllegalArgumentException("Vous ne pouvez pas supprimer votre propre compte");
         }

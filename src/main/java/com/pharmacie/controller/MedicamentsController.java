@@ -4,8 +4,10 @@ import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.exception.EnregistrementsLiesException;
 import com.pharmacie.model.Medicament;
+import com.pharmacie.model.Role;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.Icons;
+import com.pharmacie.util.SessionManager;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -68,6 +70,7 @@ public class MedicamentsController {
         setupIcons();
         setupTable();
         setupSearch();
+        setupPermissions();
         loadData();
     }
 
@@ -83,6 +86,17 @@ public class MedicamentsController {
         }
         if (refreshBtn != null) {
             refreshBtn.setGraphic(Icons.refresh());
+        }
+    }
+
+    private void setupPermissions() {
+        if (!Role.PHARMACIEN.name().equals(SessionManager.getInstance().getUtilisateur().getRole())) {
+            addBtn.setVisible(false);
+            addBtn.setManaged(false);
+            editBtn.setVisible(false);
+            editBtn.setManaged(false);
+            deleteBtn.setVisible(false);
+            deleteBtn.setManaged(false);
         }
     }
 

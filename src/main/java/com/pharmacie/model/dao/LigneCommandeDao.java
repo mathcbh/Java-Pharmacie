@@ -22,7 +22,7 @@ import java.util.List;
 public class LigneCommandeDao implements IDao<LigneCommande> {
 
     private Connection connexion;
-    private static final SimpleDateFormat FORMAT_DATE_HEURE = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+    private static final String FORMAT_DATE_HEURE_PATTERN = "yyyy-MM-dd HH:mm:ss";
 
     public LigneCommandeDao() {
         this.connexion = DatabaseConnection.getInstance().getConnexion();
@@ -37,6 +37,8 @@ public class LigneCommandeDao implements IDao<LigneCommande> {
      */
     private LigneCommande mapResultSet(ResultSet rs) throws SQLException {
         try {
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(FORMAT_DATE_HEURE_PATTERN);
+
             Fournisseur fournisseur = new Fournisseur(
                 rs.getInt("fourn_id"),
                 rs.getString("nom"),
@@ -47,13 +49,13 @@ public class LigneCommandeDao implements IDao<LigneCommande> {
             String dateReceptionStr = rs.getString("date_reception");
             java.util.Date dateReception = null;
             if (dateReceptionStr != null) {
-                dateReception = FORMAT_DATE_HEURE.parse(dateReceptionStr);
+                dateReception = formatDateHeure.parse(dateReceptionStr);
             }
 
             Commande commande = new Commande(
                 rs.getInt("cmd_id"),
                 fournisseur,
-                FORMAT_DATE_HEURE.parse(rs.getString("date_commande")),
+                formatDateHeure.parse(rs.getString("date_commande")),
                 dateReception,
                 rs.getString("statut")
             );

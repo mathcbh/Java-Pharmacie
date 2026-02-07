@@ -6,8 +6,10 @@ import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
+import com.pharmacie.model.Role;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.Icons;
+import com.pharmacie.util.SessionManager;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -75,6 +77,7 @@ public class CommandesController {
         setupFilterCombo();
         setupTable();
         setupSearch();
+        setupPermissions();
         loadData();
     }
 
@@ -90,6 +93,17 @@ public class CommandesController {
         }
         if (refreshBtn != null) {
             refreshBtn.setGraphic(Icons.refresh());
+        }
+    }
+
+    private void setupPermissions() {
+        if (!Role.PHARMACIEN.name().equals(SessionManager.getInstance().getUtilisateur().getRole())) {
+            newBtn.setVisible(false);
+            newBtn.setManaged(false);
+            receiveBtn.setVisible(false);
+            receiveBtn.setManaged(false);
+            cancelBtn.setVisible(false);
+            cancelBtn.setManaged(false);
         }
     }
 

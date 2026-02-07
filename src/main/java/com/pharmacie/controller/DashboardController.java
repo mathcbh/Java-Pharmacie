@@ -58,6 +58,7 @@ public class DashboardController {
     @FXML private Button btnVentes;
     @FXML private Button btnStock;
     @FXML private Button btnCommandes;
+    @FXML private Button btnFournisseurs;
     @FXML private Button btnUtilisateurs;
     @FXML private Button toggleSidebarBtn;
     @FXML private Button logoutBtn;
@@ -145,6 +146,9 @@ public class DashboardController {
         if (btnCommandes != null) {
             btnCommandes.setGraphic(Icons.withSize(Icons.withColor(Icons.orders(), grayColor), 16));
         }
+        if (btnFournisseurs != null) {
+            btnFournisseurs.setGraphic(Icons.withSize(Icons.withColor(Icons.users(), grayColor), 16));
+        }
         if (btnUtilisateurs != null) {
             btnUtilisateurs.setGraphic(Icons.withSize(Icons.withColor(Icons.users(), grayColor), 16));
         }
@@ -179,10 +183,14 @@ public class DashboardController {
             }
             userAvatarLabel.setText(initials.toUpperCase());
 
-            // Hide users menu for non-pharmaciens
-            if (!utilisateur.getRole().equals("PHARMACIEN")) {
+            // Hide admin menus for non-pharmaciens
+            if (!"PHARMACIEN".equals(utilisateur.getRole())) {
                 btnUtilisateurs.setVisible(false);
                 btnUtilisateurs.setManaged(false);
+                if (btnFournisseurs != null) {
+                    btnFournisseurs.setVisible(false);
+                    btnFournisseurs.setManaged(false);
+                }
             }
         }
     }
@@ -542,12 +550,14 @@ public class DashboardController {
 
         Thread verificationThread = new Thread(new Runnable() {
             public void run() {
-                while (!alerteService.sontAlertesCalculees()) {
-                    try {
-                        Thread.sleep(100);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        return;
+                synchronized (alerteService) {
+                    while (!alerteService.sontAlertesCalculees()) {
+                        try {
+                            alerteService.wait();
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                            return;
+                        }
                     }
                 }
 
@@ -652,6 +662,11 @@ public class DashboardController {
     }
 
     @FXML
+    private void afficherFournisseurs() {
+        loadView("/fxml/fournisseurs.fxml", btnFournisseurs, "Fournisseurs");
+    }
+
+    @FXML
     private void afficherUtilisateurs() {
         loadView("/fxml/utilisateurs.fxml", btnUtilisateurs, "Utilisateurs");
     }
@@ -718,6 +733,7 @@ public class DashboardController {
             hideButtonText(btnVentes);
             hideButtonText(btnStock);
             hideButtonText(btnCommandes);
+            hideButtonText(btnFournisseurs);
             hideButtonText(btnUtilisateurs);
 
             // Update toggle button
@@ -763,6 +779,7 @@ public class DashboardController {
             showButtonText(btnVentes, "Ventes");
             showButtonText(btnStock, "Stock");
             showButtonText(btnCommandes, "Commandes");
+            showButtonText(btnFournisseurs, "Fournisseurs");
             showButtonText(btnUtilisateurs, "Utilisateurs");
 
             // Update toggle button

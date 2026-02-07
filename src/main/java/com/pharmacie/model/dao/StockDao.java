@@ -20,7 +20,7 @@ import java.util.List;
 public class StockDao implements IDao<Stock> {
 
     private Connection connexion;
-    private static final SimpleDateFormat FORMAT_DATE = new SimpleDateFormat("yyyy-MM-dd");
+    private static final String FORMAT_DATE_PATTERN = "yyyy-MM-dd";
 
     public StockDao() {
         this.connexion = DatabaseConnection.getInstance().getConnexion();
@@ -44,12 +44,13 @@ public class StockDao implements IDao<Stock> {
         );
 
         try {
+            SimpleDateFormat formatDate = new SimpleDateFormat(FORMAT_DATE_PATTERN);
             return new Stock(
                 rs.getInt("stock_id"),
                 medicament,
                 rs.getInt("quantite"),
                 rs.getInt("seuil_minimum"),
-                FORMAT_DATE.parse(rs.getString("date_peremption"))
+                formatDate.parse(rs.getString("date_peremption"))
             );
         } catch (ParseException e) {
             throw new SQLException("Erreur lors du parsing de la date de péremption", e);
@@ -69,7 +70,7 @@ public class StockDao implements IDao<Stock> {
             stmt.setInt(1, stock.getMedicament().getId());
             stmt.setInt(2, stock.getQuantite());
             stmt.setInt(3, stock.getSeuilMinimum());
-            stmt.setString(4, FORMAT_DATE.format(stock.getDatePeremption()));
+            stmt.setString(4, new SimpleDateFormat(FORMAT_DATE_PATTERN).format(stock.getDatePeremption()));
 
             int lignesAffectees = stmt.executeUpdate();
 
@@ -167,7 +168,7 @@ public class StockDao implements IDao<Stock> {
             stmt.setInt(1, stock.getMedicament().getId());
             stmt.setInt(2, stock.getQuantite());
             stmt.setInt(3, stock.getSeuilMinimum());
-            stmt.setString(4, FORMAT_DATE.format(stock.getDatePeremption()));
+            stmt.setString(4, new SimpleDateFormat(FORMAT_DATE_PATTERN).format(stock.getDatePeremption()));
             stmt.setInt(5, stock.getId());
 
             int lignesAffectees = stmt.executeUpdate();

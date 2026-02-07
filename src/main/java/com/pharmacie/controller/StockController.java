@@ -5,8 +5,10 @@ import com.pharmacie.controller.service.StockService;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
+import com.pharmacie.model.Role;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.Icons;
+import com.pharmacie.util.SessionManager;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
@@ -83,6 +85,7 @@ public class StockController {
         setupFilterCombo();
         setupTable();
         setupSearch();
+        setupPermissions();
         loadData();
     }
 
@@ -98,6 +101,17 @@ public class StockController {
         }
         if (refreshBtn != null) {
             refreshBtn.setGraphic(Icons.refresh());
+        }
+    }
+
+    private void setupPermissions() {
+        if (!Role.PHARMACIEN.name().equals(SessionManager.getInstance().getUtilisateur().getRole())) {
+            addBtn.setVisible(false);
+            addBtn.setManaged(false);
+            editBtn.setVisible(false);
+            editBtn.setManaged(false);
+            deleteBtn.setVisible(false);
+            deleteBtn.setManaged(false);
         }
     }
 

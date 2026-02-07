@@ -47,6 +47,7 @@ public class AlerteService implements Runnable {
         alertesStockBas = stockService.listerStocksBas();
         alertesPeremption = stockService.listerStocksPeremptionProche();
         alertesCalculees = true;
+        notifyAll();
     }
 
     /**

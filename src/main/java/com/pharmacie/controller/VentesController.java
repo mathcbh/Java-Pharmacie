@@ -13,9 +13,11 @@ import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.Icons;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
@@ -30,6 +32,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 import javafx.util.Callback;
@@ -38,6 +41,7 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Contrôleur pour la gestion des ventes.
@@ -60,6 +64,7 @@ public class VentesController {
     @FXML private Button validateBtn;
 
     // Historique
+    @FXML private TextField searchField;
     @FXML private Button refreshBtn;
     @FXML private TableView<Vente> historyTable;
     @FXML private TableColumn<Vente, Integer> histIdCol;
@@ -68,6 +73,7 @@ public class VentesController {
     @FXML private TableColumn<Vente, String> histOrdonnanceCol;
 
     private ObservableList<Vente> ventesList;
+    private FilteredList<Vente> filteredVentesList;
     private ObservableList<LigneVenteTemp> cartItems;
     private VenteService venteService;
     private MedicamentService medicamentService;
@@ -84,6 +90,7 @@ public class VentesController {
         setupMedicamentCombo();
         setupCartTable();
         setupHistoryTable();
+        setupSearch();
         loadData();
     }
 
@@ -237,7 +244,70 @@ public class VentesController {
             }
         });
 
-        historyTable.setItems(ventesList);
+    }
+
+    private void setupSearch() {
+        if (searchField != null) {
+            searchField.textProperty().addListener(new ChangeListener<String>() {
+                @Override
+                public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
+                    filterHistory(newVal);
+                }
+            });
+        }
+    }
+
+    private void filterHistory(final String search) {
+        if (filteredVentesList == null) {
+            return;
+        }
+
+        filteredVentesList.setPredicate(new Predicate<Vente>() {
+            @Override
+            public boolean test(Vente vente) {
+                if (search == null || search.isEmpty()) {
+                    return true;
+                }
+
+                String lowerSearch = search.toLowerCase();
+
+                // Recherche par date
+                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+                if (sdf.format(vente.getDateHeure()).toLowerCase().contains(lowerSearch)) {
+                    return true;
+                }
+
+                // Recherche par montant
+                if (String.format("%.2f", vente.getMontantTotal()).contains(lowerSearch)) {
+                    return true;
+                }
+
+                // Recherche par ordonnance
+                String ordonnanceText = vente.isSurOrdonnance() ? "oui" : "non";
+                if (ordonnanceText.contains(lowerSearch)) {
+                    return true;
+                }
+
+                // Recherche par ID
+                if (String.valueOf(vente.getId()).contains(lowerSearch)) {
+                    return true;
+                }
+
+                // Recherche par nom de médicament dans les lignes de vente
+                try {
+                    List<com.pharmacie.model.LigneVente> lignesVente = venteService.listerLignesVente(vente.getId());
+                    for (com.pharmacie.model.LigneVente lv : lignesVente) {
+                        if (lv.getMedicament().getNomCommercial().toLowerCase().contains(lowerSearch)) {
+                            return true;
+                        }
+                    }
+                } catch (SQLException e) {
+                    // Ignorer les erreurs de recherche
+                }
+
+                return false;
+            }
+        });
     }
 
     private void showVenteDetails(Vente vente) {
@@ -253,6 +323,14 @@ public class VentesController {
             List<Vente> ventes = venteService.listerVentes();
             ventesList.clear();
             ventesList.addAll(ventes);
+
+            filteredVentesList = new FilteredList<Vente>(ventesList, new Predicate<Vente>() {
+                @Override
+                public boolean test(Vente v) {
+                    return true;
+                }
+            });
+            historyTable.setItems(filteredVentesList);
         } catch (SQLException e) {
             AlertUtils.showError("Erreur", "Impossible de charger l'historique: " + e.getMessage());
         }

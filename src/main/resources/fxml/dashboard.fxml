@@ -58,6 +58,10 @@
                             onAction="#afficherCommandes" maxWidth="Infinity" alignment="CENTER_LEFT">
                         <tooltip><Tooltip text="Commandes"/></tooltip>
                     </Button>
+                    <Button fx:id="btnFournisseurs" text="Fournisseurs" styleClass="drawer-item"
+                            onAction="#afficherFournisseurs" maxWidth="Infinity" alignment="CENTER_LEFT">
+                        <tooltip><Tooltip text="Fournisseurs"/></tooltip>
+                    </Button>
 
                     <Label fx:id="sectionAdmin" text="ADMINISTRATION" styleClass="drawer-section-title"/>
                     <Button fx:id="btnUtilisateurs" text="Utilisateurs" styleClass="drawer-item"

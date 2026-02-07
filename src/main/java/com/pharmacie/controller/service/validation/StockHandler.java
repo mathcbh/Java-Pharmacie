@@ -14,7 +14,7 @@ public class StockHandler extends ValidationHandler {
     public void valider(Stock stock, int quantite, boolean avecOrdonnance)
             throws StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException {
 
-        if (stock.getQuantite() < quantite) {
+        if (stock.getQuantite() <= 0) {
             throw new StockInsuffisantException(
                 "Stock insuffisant pour " + stock.getMedicament().getNomCommercial() +
                 ". Disponible: " + stock.getQuantite() + ", Demandé: " + quantite

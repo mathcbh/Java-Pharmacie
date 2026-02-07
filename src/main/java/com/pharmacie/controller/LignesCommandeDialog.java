@@ -2,9 +2,12 @@ package com.pharmacie.controller;
 
 import com.pharmacie.controller.service.CommandeService;
 import com.pharmacie.controller.service.MedicamentService;
+import com.pharmacie.controller.service.StockService;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
+import com.pharmacie.model.Medicament;
+import com.pharmacie.model.Stock;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.Icons;
 import com.pharmacie.util.TableViewHelper;
@@ -112,11 +115,21 @@ class LignesCommandeDialog extends Dialog<Void> {
             }
         });
 
+        Button alertBtn = new Button("Produits en alerte");
+        alertBtn.setGraphic(Icons.warning());
+        alertBtn.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                ajouterProduitsEnAlerte();
+            }
+        });
+
         // Disable buttons if order is not EN_COURS
         boolean isEditable = "EN_COURS".equals(commande.getStatut());
         addBtn.setDisable(!isEditable);
         editBtn.setDisable(!isEditable);
         deleteBtn.setDisable(!isEditable);
+        alertBtn.setDisable(!isEditable);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -124,7 +137,7 @@ class LignesCommandeDialog extends Dialog<Void> {
         totalLabel = new Label("Total: 0.00 €");
         totalLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
-        toolbar.getChildren().addAll(addBtn, editBtn, deleteBtn, spacer, totalLabel);
+        toolbar.getChildren().addAll(addBtn, editBtn, deleteBtn, alertBtn, spacer, totalLabel);
 
         // Table
         lignesTable = new TableView<LigneCommande>();
@@ -191,6 +204,56 @@ class LignesCommandeDialog extends Dialog<Void> {
         getDialogPane().setContent(content);
 
         loadLignes();
+    }
+
+    private void ajouterProduitsEnAlerte() {
+        try {
+            StockService stockService = new StockService();
+            List<Stock> stocksBas = stockService.listerStocksBas();
+
+            if (stocksBas.isEmpty()) {
+                AlertUtils.showSuccess("Aucun produit en alerte de stock bas.");
+                return;
+            }
+
+            int ajoutees = 0;
+            for (Stock stock : stocksBas) {
+                Medicament medicament = stock.getMedicament();
+
+                // Vérifier si le médicament est déjà dans les lignes
+                boolean dejaPresent = false;
+                for (LigneCommande lc : lignesList) {
+                    if (lc.getMedicament().getId().equals(medicament.getId())) {
+                        dejaPresent = true;
+                        break;
+                    }
+                }
+
+                if (!dejaPresent) {
+                    int quantiteManquante = stock.getSeuilMinimum() - stock.getQuantite();
+                    if (quantiteManquante <= 0) {
+                        quantiteManquante = stock.getSeuilMinimum();
+                    }
+
+                    LigneCommande ligne = new LigneCommande();
+                    ligne.setCommande(commande);
+                    ligne.setMedicament(medicament);
+                    ligne.setQuantite(quantiteManquante);
+                    ligne.setPrixAchat(medicament.getPrixPublic() * 0.7);
+
+                    commandeService.creerLigneCommande(ligne);
+                    ajoutees++;
+                }
+            }
+
+            loadLignes();
+            AlertUtils.showSuccess(ajoutees + " produit(s) en alerte ajouté(s) à la commande.");
+
+        } catch (DroitsInsuffisantsException e) {
+            AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+        } catch (SQLException e) {
+            AlertUtils.showError("Erreur", "Impossible d'ajouter les produits en alerte: " + e.getMessage());
+        }
     }
 
     private void loadLignes() {

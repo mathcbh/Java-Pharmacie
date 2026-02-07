@@ -7,13 +7,12 @@ import com.pharmacie.model.Fournisseur;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
-import com.pharmacie.model.Utilisateur;
 import com.pharmacie.model.dao.CommandeDao;
 import com.pharmacie.model.dao.LigneCommandeDao;
 import com.pharmacie.model.dao.MedicamentDao;
 import com.pharmacie.model.dao.StockDao;
 import com.pharmacie.util.DatabaseConnection;
-import com.pharmacie.util.SessionManager;
+import com.pharmacie.util.SecurityUtils;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -30,32 +29,13 @@ public class CommandeService {
     private LigneCommandeDao ligneCommandeDao;
     private StockDao stockDao;
     private MedicamentDao medicamentDao;
-    private SessionManager sessionManager;
-    private static final SimpleDateFormat FORMAT_DATE = new SimpleDateFormat("yyyy-MM-dd");
+    private static final String FORMAT_DATE_PATTERN = "yyyy-MM-dd";
 
     public CommandeService() {
         this.commandeDao = new CommandeDao();
         this.ligneCommandeDao = new LigneCommandeDao();
         this.stockDao = new StockDao();
         this.medicamentDao = new MedicamentDao();
-        this.sessionManager = SessionManager.getInstance();
-    }
-
-    /**
-     * Vérifie que l'utilisateur courant est un Pharmacien.
-     *
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
-     */
-    private void verifierDroitsPharmacien() throws DroitsInsuffisantsException {
-        Utilisateur utilisateur = sessionManager.getUtilisateur();
-
-        if (utilisateur == null) {
-            throw new DroitsInsuffisantsException("Vous devez être connecté");
-        }
-
-        if (!utilisateur.getRole().equals("PHARMACIEN")) {
-            throw new DroitsInsuffisantsException("Seul un Pharmacien peut gérer les commandes");
-        }
     }
 
     /**
@@ -69,7 +49,7 @@ public class CommandeService {
     public boolean creerCommande(Commande commande)
             throws SQLException, DroitsInsuffisantsException {
 
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("les commandes");
         return commandeDao.create(commande);
     }
 
@@ -84,7 +64,7 @@ public class CommandeService {
     public boolean creerLigneCommande(LigneCommande ligneCommande)
             throws SQLException, DroitsInsuffisantsException {
 
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("les commandes");
         return ligneCommandeDao.create(ligneCommande);
     }
 
@@ -99,7 +79,7 @@ public class CommandeService {
     public boolean modifierLigneCommande(LigneCommande ligneCommande)
             throws SQLException, DroitsInsuffisantsException {
 
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("les commandes");
         return ligneCommandeDao.update(ligneCommande);
     }
 
@@ -114,7 +94,7 @@ public class CommandeService {
     public boolean supprimerLigneCommande(Integer id)
             throws SQLException, DroitsInsuffisantsException {
 
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("les commandes");
         return ligneCommandeDao.delete(id);
     }
 
@@ -130,14 +110,14 @@ public class CommandeService {
     public void receptionnerCommande(Integer commandeId, List<LigneCommandeDto> lignes)
             throws SQLException, DroitsInsuffisantsException {
 
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("les commandes");
 
         Commande commande = commandeDao.findById(commandeId);
         if (commande == null) {
             throw new IllegalArgumentException("Commande introuvable pour l'ID: " + commandeId);
         }
 
-        if ("RECUE".equals(commande.getStatut()) || "RECEPTIONNEE".equals(commande.getStatut())) {
+        if ("RECUE".equals(commande.getStatut())) {
             throw new IllegalArgumentException("La commande a déjà été réceptionnée");
         }
 
@@ -163,14 +143,15 @@ public class CommandeService {
                 }
 
                 Date datePeremption = ligneDto.getDatePeremption();
-                String newDateStr = FORMAT_DATE.format(datePeremption);
+                SimpleDateFormat formatDate = new SimpleDateFormat(FORMAT_DATE_PATTERN);
+                String newDateStr = formatDate.format(datePeremption);
 
                 // Chercher un stock existant avec la même date de péremption
                 List<Stock> existingStocks = stockDao.findAllByMedicamentId(medicament.getId());
                 boolean found = false;
 
                 for (Stock existing : existingStocks) {
-                    String existingDateStr = FORMAT_DATE.format(existing.getDatePeremption());
+                    String existingDateStr = formatDate.format(existing.getDatePeremption());
                     if (existingDateStr.equals(newDateStr)) {
                         // Incrémenter le stock existant
                         stockDao.incrementerQuantite(existing.getId(), ligneDto.getQuantite());
@@ -251,7 +232,7 @@ public class CommandeService {
      * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
      */
     public boolean modifierCommande(Commande commande) throws SQLException, DroitsInsuffisantsException {
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("les commandes");
         return commandeDao.update(commande);
     }
 
@@ -264,7 +245,7 @@ public class CommandeService {
      * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
      */
     public boolean supprimerCommande(Integer id) throws SQLException, DroitsInsuffisantsException {
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("les commandes");
         return commandeDao.delete(id);
     }
 }

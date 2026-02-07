@@ -2,11 +2,16 @@ package com.pharmacie.controller.service;
 
 import com.pharmacie.controller.service.dto.LigneVenteDto;
 import com.pharmacie.controller.service.dto.VenteResultat;
+import com.pharmacie.controller.service.validation.OrdonnanceHandler;
+import com.pharmacie.controller.service.validation.PeremptionHandler;
+import com.pharmacie.controller.service.validation.StockHandler;
+import com.pharmacie.controller.service.validation.ValidationHandler;
 import com.pharmacie.exception.MedicamentPerimeException;
 import com.pharmacie.exception.OrdonnanceRequiseException;
 import com.pharmacie.exception.StockInsuffisantException;
 import com.pharmacie.model.LigneVente;
 import com.pharmacie.model.Medicament;
+import com.pharmacie.model.Stock;
 import com.pharmacie.model.Vente;
 import com.pharmacie.model.dao.LigneVenteDao;
 import com.pharmacie.model.dao.StockDao;
@@ -35,8 +40,23 @@ public class VenteService {
     }
 
     /**
+     * Crée la chaîne de validation : Ordonnance → Péremption → Stock.
+     *
+     * @return le premier handler de la chaîne
+     */
+    private ValidationHandler creerChaineValidation() {
+        ValidationHandler ordonnanceHandler = new OrdonnanceHandler();
+        ValidationHandler peremptionHandler = new PeremptionHandler();
+        ValidationHandler stockHandler = new StockHandler();
+
+        ordonnanceHandler.setSuivant(peremptionHandler).setSuivant(stockHandler);
+
+        return ordonnanceHandler;
+    }
+
+    /**
      * Valide le panier avant création de la vente.
-     * Vérifie: stock disponible, péremption, ordonnance.
+     * Utilise la chaîne de responsabilité (CoR) pour valider chaque lot de stock.
      *
      * @param lignes les lignes du panier
      * @param surOrdonnance true si une ordonnance est présentée
@@ -52,23 +72,27 @@ public class VenteService {
             throw new IllegalArgumentException("Le panier est vide");
         }
 
+        ValidationHandler chaineValidation = creerChaineValidation();
+
         for (LigneVenteDto ligne : lignes) {
             Medicament medicament = ligne.getMedicament();
 
-            // Vérifier ordonnance
-            if (medicament.isNecessiteOrdonnance() && !surOrdonnance) {
-                throw new OrdonnanceRequiseException(
-                    "Le médicament \"" + medicament.getNomCommercial() + "\" nécessite une ordonnance");
-            }
+            // Récupérer les stocks non périmés via le DAO
+            List<Stock> stocksNonPerimes = stockDao.findNonPerimesByMedicamentId(medicament.getId());
 
-            // Vérifier stock disponible (exclut périmés automatiquement)
-            int quantiteDisponible = stockDao.getQuantiteTotaleDisponible(medicament.getId());
-
-            if (quantiteDisponible == 0) {
+            if (stocksNonPerimes.isEmpty()) {
                 throw new MedicamentPerimeException(
                     "Le médicament \"" + medicament.getNomCommercial() + "\" n'est pas en stock ou est périmé");
             }
 
+            // Valider chaque lot via la chaîne et accumuler la quantité disponible
+            int quantiteDisponible = 0;
+            for (Stock stock : stocksNonPerimes) {
+                chaineValidation.valider(stock, ligne.getQuantite(), surOrdonnance);
+                quantiteDisponible += stock.getQuantite();
+            }
+
+            // Vérifier que le total couvre la demande
             if (quantiteDisponible < ligne.getQuantite()) {
                 throw new StockInsuffisantException(
                     "Stock insuffisant pour \"" + medicament.getNomCommercial() +

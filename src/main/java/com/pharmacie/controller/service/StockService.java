@@ -2,9 +2,8 @@ package com.pharmacie.controller.service;
 
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Stock;
-import com.pharmacie.model.Utilisateur;
 import com.pharmacie.model.dao.StockDao;
-import com.pharmacie.util.SessionManager;
+import com.pharmacie.util.SecurityUtils;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -17,28 +16,9 @@ import java.util.List;
 public class StockService {
 
     private StockDao stockDao;
-    private SessionManager sessionManager;
 
     public StockService() {
         this.stockDao = new StockDao();
-        this.sessionManager = SessionManager.getInstance();
-    }
-
-    /**
-     * Vérifie que l'utilisateur courant est un Pharmacien.
-     *
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
-     */
-    private void verifierDroitsPharmacien() throws DroitsInsuffisantsException {
-        Utilisateur utilisateur = sessionManager.getUtilisateur();
-
-        if (utilisateur == null) {
-            throw new DroitsInsuffisantsException("Vous devez être connecté");
-        }
-
-        if (!utilisateur.getRole().equals("PHARMACIEN")) {
-            throw new DroitsInsuffisantsException("Seul un Pharmacien peut modifier le stock");
-        }
     }
 
     /**
@@ -50,7 +30,7 @@ public class StockService {
      * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
      */
     public boolean creerStock(Stock stock) throws SQLException, DroitsInsuffisantsException {
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("le stock");
         return stockDao.create(stock);
     }
 
@@ -63,7 +43,7 @@ public class StockService {
      * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
      */
     public boolean modifierStock(Stock stock) throws SQLException, DroitsInsuffisantsException {
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("le stock");
         return stockDao.update(stock);
     }
 
@@ -76,7 +56,7 @@ public class StockService {
      * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
      */
     public boolean supprimerStock(Integer id) throws SQLException, DroitsInsuffisantsException {
-        verifierDroitsPharmacien();
+        SecurityUtils.verifierDroitsPharmacien("le stock");
         return stockDao.delete(id);
     }
 

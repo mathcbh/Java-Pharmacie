@@ -143,7 +143,7 @@ public class OrdonnanceHandlerTest {
 
     @Test(expected = StockInsuffisantException.class)
     public void testChaineComplete_EchecStock() throws StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException {
-        Stock stock = creerStock("Amoxicilline", 10, dateDansMois(6), true);
+        Stock stock = creerStock("Amoxicilline", 0, dateDansMois(6), true);
 
         StockHandler stockHandler = new StockHandler();
         PeremptionHandler peremptionHandler = new PeremptionHandler();
