@@ -39,10 +39,8 @@ public class DatabaseInitializer {
      * Vérifie si la base de données est vide.
      */
     private static boolean baseDeDonneesVide(Connection connexion) {
-        try {
-            Statement stmt = connexion.createStatement();
+        try (Statement stmt = connexion.createStatement()) {
             stmt.executeQuery("SELECT 1 FROM utilisateur LIMIT 1");
-            stmt.close();
             return false;
         } catch (Exception e) {
             return true;
@@ -63,16 +61,16 @@ public class DatabaseInitializer {
         }
         reader.close();
 
-        Statement stmt = connexion.createStatement();
-        String[] requetes = sql.toString().split(";");
+        try (Statement stmt = connexion.createStatement()) {
+            String[] requetes = sql.toString().split(";");
 
-        for (String requete : requetes) {
-            String requeteTrim = requete.trim();
-            if (!requeteTrim.isEmpty()) {
-                stmt.execute(requeteTrim);
+            for (String requete : requetes) {
+                String requeteTrim = requete.trim();
+                if (!requeteTrim.isEmpty()) {
+                    stmt.execute(requeteTrim);
+                }
             }
         }
-        stmt.close();
 
         System.out.println("Schéma créé avec succès.");
     }
@@ -81,48 +79,47 @@ public class DatabaseInitializer {
      * Insère les données de test.
      */
     private static void insererDonneesTest(Connection connexion) throws Exception {
-        Statement stmt = connexion.createStatement();
-
         String hashAdmin = BCrypt.hashpw("admin123", BCrypt.gensalt());
         String hashPrep = BCrypt.hashpw("prep123", BCrypt.gensalt());
 
-        stmt.execute("INSERT INTO utilisateur (login, password_hash, nom, prenom, role) VALUES " +
-                     "('admin', '" + hashAdmin + "', 'Dupont', 'Jean', 'PHARMACIEN')");
+        try (Statement stmt = connexion.createStatement()) {
+            stmt.execute("INSERT INTO utilisateur (login, password_hash, nom, prenom, role) VALUES " +
+                         "('admin', '" + hashAdmin + "', 'Dupont', 'Jean', 'PHARMACIEN')");
 
-        stmt.execute("INSERT INTO utilisateur (login, password_hash, nom, prenom, role) VALUES " +
-                     "('preparateur', '" + hashPrep + "', 'Martin', 'Marie', 'PREPARATEUR')");
+            stmt.execute("INSERT INTO utilisateur (login, password_hash, nom, prenom, role) VALUES " +
+                         "('preparateur', '" + hashPrep + "', 'Martin', 'Marie', 'PREPARATEUR')");
 
-        stmt.execute("INSERT INTO fournisseur (nom, contact, adresse) VALUES " +
-                     "('Pharmafrance', '01.23.45.67.89', '12 rue de la Santé, Paris'), " +
-                     "('MediSupply', '01.98.76.54.32', '45 avenue des Sciences, Lyon')");
+            stmt.execute("INSERT INTO fournisseur (nom, contact, adresse) VALUES " +
+                         "('Pharmafrance', '01.23.45.67.89', '12 rue de la Santé, Paris'), " +
+                         "('MediSupply', '01.98.76.54.32', '45 avenue des Sciences, Lyon')");
 
-        stmt.execute("INSERT INTO medicament (nom_commercial, principe_actif, forme_galenique, dosage, prix_public, necessite_ordonnance) VALUES " +
-                     "('Doliprane', 'Paracétamol', 'Comprimé', '1000mg', 3.50, 0), " +
-                     "('Ibuprofène 400', 'Ibuprofène', 'Comprimé', '400mg', 4.20, 0), " +
-                     "('Amoxicilline', 'Amoxicilline', 'Gélule', '500mg', 8.50, 1), " +
-                     "('Aspirine', 'Acide acétylsalicylique', 'Comprimé', '500mg', 2.80, 0), " +
-                     "('Ventoline', 'Salbutamol', 'Spray', '100µg', 6.90, 1)");
+            stmt.execute("INSERT INTO medicament (nom_commercial, principe_actif, forme_galenique, dosage, prix_public, necessite_ordonnance) VALUES " +
+                         "('Doliprane', 'Paracétamol', 'Comprimé', '1000mg', 3.50, 0), " +
+                         "('Ibuprofène 400', 'Ibuprofène', 'Comprimé', '400mg', 4.20, 0), " +
+                         "('Amoxicilline', 'Amoxicilline', 'Gélule', '500mg', 8.50, 1), " +
+                         "('Aspirine', 'Acide acétylsalicylique', 'Comprimé', '500mg', 2.80, 0), " +
+                         "('Ventoline', 'Salbutamol', 'Spray', '100µg', 6.90, 1)");
 
-        stmt.execute("INSERT INTO stock (medicament_id, quantite, seuil_minimum, date_peremption) VALUES " +
-                     "(1, 150, 50, '2026-12-31'), " +
-                     "(2, 80, 30, '2026-06-30'), " +
-                     "(3, 25, 40, '2025-03-15'), " +
-                     "(4, 200, 50, '2027-01-31'), " +
-                     "(5, 15, 20, '2025-02-28')");
+            stmt.execute("INSERT INTO stock (medicament_id, quantite, seuil_minimum, date_peremption) VALUES " +
+                         "(1, 150, 50, '2026-12-31'), " +
+                         "(2, 80, 30, '2026-06-30'), " +
+                         "(3, 25, 40, '2025-03-15'), " +
+                         "(4, 200, 50, '2027-01-31'), " +
+                         "(5, 15, 20, '2025-02-28')");
 
-        stmt.execute("INSERT INTO vente (date_heure, montant_total, sur_ordonnance) VALUES " +
-                     "('2026-01-05 10:30:00', 7.00, 0), " +
-                     "('2026-01-05 14:15:00', 17.00, 1)");
+            stmt.execute("INSERT INTO vente (date_heure, montant_total, sur_ordonnance) VALUES " +
+                         "('2026-01-05 10:30:00', 7.00, 0), " +
+                         "('2026-01-05 14:15:00', 17.00, 1)");
 
-        stmt.execute("INSERT INTO ligne_vente (vente_id, medicament_id, quantite, prix_unitaire, sous_total) VALUES " +
-                     "(1, 1, 2, 3.50, 7.00), " +
-                     "(2, 3, 2, 8.50, 17.00)");
+            stmt.execute("INSERT INTO ligne_vente (vente_id, medicament_id, quantite, prix_unitaire, sous_total) VALUES " +
+                         "(1, 1, 2, 3.50, 7.00), " +
+                         "(2, 3, 2, 8.50, 17.00)");
 
-        stmt.execute("INSERT INTO commande (fournisseur_id, date_commande, date_reception, statut) VALUES " +
-                     "(1, '2026-01-01 09:00:00', '2026-01-04 14:30:00', 'RECUE'), " +
-                     "(2, '2026-01-05 11:00:00', NULL, 'EN_COURS')");
+            stmt.execute("INSERT INTO commande (fournisseur_id, date_commande, date_reception, statut) VALUES " +
+                         "(1, '2026-01-01 09:00:00', '2026-01-04 14:30:00', 'RECUE'), " +
+                         "(2, '2026-01-05 11:00:00', NULL, 'EN_COURS')");
+        }
 
-        stmt.close();
         System.out.println("Données de test insérées avec succès.");
         System.out.println("\nUtilisateurs de test créés:");
         System.out.println("  - Login: admin / Mot de passe: admin123 (Pharmacien)");

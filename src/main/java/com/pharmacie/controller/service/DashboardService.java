@@ -1,87 +1,65 @@
 package com.pharmacie.controller.service;
 
-import com.pharmacie.util.DatabaseConnection;
+import com.pharmacie.model.dao.StatistiqueDao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Service dédié au dashboard : requêtes d'agrégation (KPI + graphiques).
- * Gardé volontairement simple (SQLite direct) pour éviter de polluer les DAO CRUD.
+ * Service dédié au dashboard : logique métier des KPI et graphiques.
+ * Délègue les requêtes d'agrégation au StatistiqueDao.
  */
 public class DashboardService {
 
+    private StatistiqueDao statistiqueDao;
+
     public DashboardService() {
+        this.statistiqueDao = new StatistiqueDao();
     }
 
     /**
-     * Récupère une connexion fraîche à chaque appel.
-     * Évite de conserver une référence obsolète si la connexion est fermée/recréée.
+     * Compte le nombre total de médicaments.
      *
-     * @return la connexion courante à la base de données
+     * @return le nombre de médicaments en base
+     * @throws SQLException erreur technique
      */
-    private Connection getConnexion() {
-        return DatabaseConnection.getInstance().getConnexion();
-    }
-
     public int compterMedicaments() throws SQLException {
-        try (PreparedStatement stmt = getConnexion().prepareStatement("SELECT COUNT(*) FROM medicament");
-             ResultSet rs = stmt.executeQuery()) {
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
-            return 0;
-        }
+        return statistiqueDao.compterMedicaments();
     }
 
+    /**
+     * Récupère le chiffre d'affaires du jour courant.
+     *
+     * @return le montant total des ventes du jour
+     * @throws SQLException erreur technique
+     */
     public double chiffreAffairesDuJour() throws SQLException {
-        String sql = "SELECT COALESCE(SUM(montant_total), 0) " +
-                "FROM vente " +
-                "WHERE date(date_heure, 'localtime') = date('now', 'localtime')";
-
-        try (PreparedStatement stmt = getConnexion().prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-            if (rs.next()) {
-                return rs.getDouble(1);
-            }
-            return 0.0;
-        }
+        return statistiqueDao.chiffreAffairesDuJour();
     }
 
+    /**
+     * Construit l'historique du chiffre d'affaires sur les N derniers jours.
+     * Comble les jours sans vente avec une valeur de 0.
+     *
+     * @param nbJours nombre de jours à inclure (doit être > 0)
+     * @return liste ordonnée chronologiquement avec un point par jour
+     * @throws SQLException              erreur technique
+     * @throws IllegalArgumentException si nbJours <= 0
+     */
     public List<DayValue> chiffreAffairesDerniersJours(int nbJours) throws SQLException {
         if (nbJours <= 0) {
             throw new IllegalArgumentException("nbJours doit être > 0");
         }
 
-        String sql = "SELECT date(date_heure, 'localtime') AS jour, COALESCE(SUM(montant_total), 0) AS total " +
-                "FROM vente " +
-                "WHERE date(date_heure, 'localtime') >= date('now', 'localtime', ?) " +
-                "GROUP BY jour " +
-                "ORDER BY jour ASC";
-
         int offset = nbJours - 1;
         String offsetParam = "-" + offset + " days";
 
-        Map<String, Double> byDay = new HashMap<String, Double>();
-
-        try (PreparedStatement stmt = getConnexion().prepareStatement(sql)) {
-            stmt.setString(1, offsetParam);
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    String day = rs.getString("jour"); // yyyy-MM-dd
-                    double total = rs.getDouble("total");
-                    byDay.put(day, total);
-                }
-            }
-        }
+        Map<String, Double> byDay = statistiqueDao.chiffreAffairesParJour(offsetParam);
 
         List<DayValue> out = new ArrayList<DayValue>();
         LocalDate today = LocalDate.now();
@@ -95,75 +73,67 @@ public class DashboardService {
         return out;
     }
 
+    /**
+     * Formate une date en label court (dd/MM) pour les graphiques.
+     */
     private String formatJourCourt(LocalDate d) {
         return d.format(DateTimeFormatter.ofPattern("dd/MM"));
     }
 
+    /**
+     * Récupère le classement des médicaments les plus vendus.
+     *
+     * @param limit nombre maximum de résultats (doit être > 0)
+     * @return liste ordonnée par quantité vendue décroissante
+     * @throws SQLException              erreur technique
+     * @throws IllegalArgumentException si limit <= 0
+     */
     public List<NameValue> topMedicamentsVendus(int limit) throws SQLException {
         if (limit <= 0) {
             throw new IllegalArgumentException("limit doit être > 0");
         }
-
-        String sql = "SELECT m.nom_commercial AS nom, COALESCE(SUM(lv.quantite), 0) AS qte " +
-                "FROM ligne_vente lv " +
-                "INNER JOIN medicament m ON m.id = lv.medicament_id " +
-                "GROUP BY m.id, m.nom_commercial " +
-                "ORDER BY qte DESC " +
-                "LIMIT ?";
-
-        try (PreparedStatement stmt = getConnexion().prepareStatement(sql)) {
-            stmt.setInt(1, limit);
-            try (ResultSet rs = stmt.executeQuery()) {
-                List<NameValue> out = new ArrayList<NameValue>();
-                while (rs.next()) {
-                    out.add(new NameValue(rs.getString("nom"), rs.getDouble("qte")));
-                }
-                return out;
-            }
-        }
+        return convertir(statistiqueDao.topMedicamentsVendus(limit));
     }
 
+    /**
+     * Récupère la répartition du stock par forme galénique.
+     *
+     * @return liste ordonnée par quantité décroissante
+     * @throws SQLException erreur technique
+     */
     public List<NameValue> stockParFormeGalenique() throws SQLException {
-        String sql = "SELECT m.forme_galenique AS forme, COALESCE(SUM(s.quantite), 0) AS qte " +
-                "FROM stock s " +
-                "INNER JOIN medicament m ON m.id = s.medicament_id " +
-                "GROUP BY m.forme_galenique " +
-                "ORDER BY qte DESC";
-
-        try (PreparedStatement stmt = getConnexion().prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-            List<NameValue> out = new ArrayList<NameValue>();
-            while (rs.next()) {
-                out.add(new NameValue(rs.getString("forme"), rs.getDouble("qte")));
-            }
-            return out;
-        }
+        return convertir(statistiqueDao.stockParFormeGalenique());
     }
 
+    /**
+     * Récupère le classement des médicaments avec le plus de stock.
+     *
+     * @param limit nombre maximum de résultats (doit être > 0)
+     * @return liste ordonnée par quantité en stock décroissante
+     * @throws SQLException              erreur technique
+     * @throws IllegalArgumentException si limit <= 0
+     */
     public List<NameValue> topStockMedicaments(int limit) throws SQLException {
         if (limit <= 0) {
             throw new IllegalArgumentException("limit doit être > 0");
         }
-
-        String sql = "SELECT (m.nom_commercial || ' ' || m.dosage) AS nom, COALESCE(SUM(s.quantite), 0) AS qte " +
-                "FROM stock s " +
-                "INNER JOIN medicament m ON m.id = s.medicament_id " +
-                "GROUP BY m.id, m.nom_commercial, m.dosage " +
-                "ORDER BY qte DESC " +
-                "LIMIT ?";
-
-        try (PreparedStatement stmt = getConnexion().prepareStatement(sql)) {
-            stmt.setInt(1, limit);
-            try (ResultSet rs = stmt.executeQuery()) {
-                List<NameValue> out = new ArrayList<NameValue>();
-                while (rs.next()) {
-                    out.add(new NameValue(rs.getString("nom"), rs.getDouble("qte")));
-                }
-                return out;
-            }
-        }
+        return convertir(statistiqueDao.topStockMedicaments(limit));
     }
 
+    /**
+     * Convertit une map ordonnée nom → valeur en liste de NameValue.
+     */
+    private List<NameValue> convertir(LinkedHashMap<String, Double> donnees) {
+        List<NameValue> out = new ArrayList<NameValue>();
+        for (Map.Entry<String, Double> entry : donnees.entrySet()) {
+            out.add(new NameValue(entry.getKey(), entry.getValue()));
+        }
+        return out;
+    }
+
+    /**
+     * DTO pour les données nommées (graphiques en barres, camemberts).
+     */
     public static class NameValue {
         private String name;
         private double value;
@@ -182,6 +152,9 @@ public class DashboardService {
         }
     }
 
+    /**
+     * DTO pour les données chronologiques (graphiques en courbes).
+     */
     public static class DayValue {
         private String label;
         private double value;
@@ -200,4 +173,3 @@ public class DashboardService {
         }
     }
 }
-
