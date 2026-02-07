@@ -1,12 +1,15 @@
 package com.pharmacie.model.dao;
 
+import com.pharmacie.model.AbstractEntity;
+
 import java.sql.SQLException;
 import java.util.List;
 
 /**
- * Interface générique pour les opérations CRUD
+ * Interface générique pour les opérations CRUD.
+ * La borne {@code <T extends AbstractEntity>} restreint T aux entités du domaine (slide 12 - bornes de variables de type).
  */
-public interface IDao<T> {
+public interface IDao<T extends AbstractEntity> {
 
     /**
      * Insère une nouvelle entité dans la base de données.

@@ -29,7 +29,7 @@ import java.util.function.Consumer;
 public class Drawer extends VBox {
 
     private VBox menuContainer;
-    private List<Button> menuItems = new ArrayList<>();
+    private List<Button> menuItems = new ArrayList<Button>();
     private Button selectedItem;
     private Consumer<String> onMenuSelect;
     private TextField searchField;

@@ -378,7 +378,7 @@ public class DashboardController {
         ventesXAxis.setTickLabelsVisible(true);
         NumberAxis yAxis = new NumberAxis();
 
-        LineChart<String, Number> chart = new LineChart<>(ventesXAxis, yAxis);
+        LineChart<String, Number> chart = new LineChart<String, Number>(ventesXAxis, yAxis);
         chart.setLegendVisible(false);
         chart.setPrefHeight(280);
         chart.setMinHeight(280);
@@ -399,7 +399,7 @@ public class DashboardController {
         topMedicamentsXAxis.setTickLabelsVisible(true);
         NumberAxis yAxis = new NumberAxis();
 
-        BarChart<String, Number> chart = new BarChart<>(topMedicamentsXAxis, yAxis);
+        BarChart<String, Number> chart = new BarChart<String, Number>(topMedicamentsXAxis, yAxis);
         chart.setLegendVisible(false);
         chart.setPrefHeight(280);
         chart.setMinHeight(280);

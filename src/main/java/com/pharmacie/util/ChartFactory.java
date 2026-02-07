@@ -35,12 +35,12 @@ public class ChartFactory {
         NumberAxis yAxis = new NumberAxis();
         yAxis.setLabel(yLabel);
 
-        LineChart<String, Number> chart = new LineChart<>(xAxis, yAxis);
+        LineChart<String, Number> chart = new LineChart<String, Number>(xAxis, yAxis);
         chart.setTitle(title);
         chart.setLegendVisible(false);
         chart.setAnimated(true);
 
-        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        XYChart.Series<String, Number> series = new XYChart.Series<String, Number>();
         series.setName("Données");
 
         for (Map.Entry<String, Number> entry : data.entrySet()) {
@@ -108,12 +108,12 @@ public class ChartFactory {
         NumberAxis yAxis = new NumberAxis();
         yAxis.setLabel(yLabel);
 
-        BarChart<String, Number> chart = new BarChart<>(xAxis, yAxis);
+        BarChart<String, Number> chart = new BarChart<String, Number>(xAxis, yAxis);
         chart.setTitle(title);
         chart.setLegendVisible(false);
         chart.setAnimated(true);
 
-        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        XYChart.Series<String, Number> series = new XYChart.Series<String, Number>();
         series.setName("Données");
 
         for (Map.Entry<String, Number> entry : data.entrySet()) {
