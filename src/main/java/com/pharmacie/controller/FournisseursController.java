@@ -1,6 +1,8 @@
 package com.pharmacie.controller;
 
 import com.pharmacie.controller.service.FournisseurService;
+import com.pharmacie.view.components.DoubleClickRowFactory;
+import com.pharmacie.view.components.PermissionHelper;
 import com.pharmacie.view.dialogs.FournisseurDialog;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.exception.EnregistrementsLiesException;
@@ -8,24 +10,19 @@ import com.pharmacie.model.Fournisseur;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
-import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
-import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.input.MouseEvent;
 import javafx.application.Platform;
-import javafx.util.Callback;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -72,14 +69,7 @@ public class FournisseursController {
     }
 
     private void setupPermissions() {
-        if (!SecurityUtils.isPharmacien()) {
-            addBtn.setVisible(false);
-            addBtn.setManaged(false);
-            editBtn.setVisible(false);
-            editBtn.setManaged(false);
-            deleteBtn.setVisible(false);
-            deleteBtn.setManaged(false);
-        }
+        PermissionHelper.masquerSiNonPharmacien(addBtn, editBtn, deleteBtn);
     }
 
     private void setupTable() {
@@ -90,22 +80,12 @@ public class FournisseursController {
         contactCol.setCellValueFactory(new PropertyValueFactory<Fournisseur, String>("contact"));
         adresseCol.setCellValueFactory(new PropertyValueFactory<Fournisseur, String>("adresse"));
 
-        // Double-click to edit
-        tableView.setRowFactory(new Callback<TableView<Fournisseur>, TableRow<Fournisseur>>() {
+        tableView.setRowFactory(new DoubleClickRowFactory<Fournisseur>(new DoubleClickRowFactory.RowAction<Fournisseur>() {
             @Override
-            public TableRow<Fournisseur> call(TableView<Fournisseur> tv) {
-                final TableRow<Fournisseur> row = new TableRow<Fournisseur>();
-                row.setOnMouseClicked(new EventHandler<MouseEvent>() {
-                    @Override
-                    public void handle(MouseEvent event) {
-                        if (event.getClickCount() == 2 && !row.isEmpty()) {
-                            handleModifier();
-                        }
-                    }
-                });
-                return row;
+            public void execute(Fournisseur item) {
+                handleModifier();
             }
-        });
+        }));
     }
 
     private void setupSearch() {

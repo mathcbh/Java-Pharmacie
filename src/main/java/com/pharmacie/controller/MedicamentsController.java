@@ -1,6 +1,10 @@
 package com.pharmacie.controller;
 
 import com.pharmacie.controller.service.MedicamentService;
+import com.pharmacie.view.components.BooleanOuiNonCellFactory;
+import com.pharmacie.view.components.CurrencyCellFactory;
+import com.pharmacie.view.components.DoubleClickRowFactory;
+import com.pharmacie.view.components.PermissionHelper;
 import com.pharmacie.view.dialogs.MedicamentDialog;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.exception.EnregistrementsLiesException;
@@ -8,9 +12,7 @@ import com.pharmacie.model.Medicament;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
-import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.TableViewHelper;
-import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -19,14 +21,10 @@ import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.input.MouseEvent;
 import javafx.application.Platform;
-import javafx.event.EventHandler;
-import javafx.util.Callback;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -76,14 +74,7 @@ public class MedicamentsController {
     }
 
     private void setupPermissions() {
-        if (!SecurityUtils.isPharmacien()) {
-            addBtn.setVisible(false);
-            addBtn.setManaged(false);
-            editBtn.setVisible(false);
-            editBtn.setManaged(false);
-            deleteBtn.setVisible(false);
-            deleteBtn.setManaged(false);
-        }
+        PermissionHelper.masquerSiNonPharmacien(addBtn, editBtn, deleteBtn);
     }
 
     private void setupTable() {
@@ -95,36 +86,26 @@ public class MedicamentsController {
         formeCol.setCellValueFactory(new PropertyValueFactory<Medicament, String>("formeGalenique"));
         dosageCol.setCellValueFactory(new PropertyValueFactory<Medicament, String>("dosage"));
 
-        prixCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Medicament, String>, ObservableValue<String>>() {
+        prixCol.setCellValueFactory(new CurrencyCellFactory<Medicament>(new CurrencyCellFactory.ValueExtractor<Medicament>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Medicament, String> cellData) {
-                return new SimpleStringProperty(String.format("%.2f €", cellData.getValue().getPrixPublic()));
+            public double extract(Medicament m) {
+                return m.getPrixPublic();
             }
-        });
+        }));
 
-        ordonnanceCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Medicament, String>, ObservableValue<String>>() {
+        ordonnanceCol.setCellValueFactory(new BooleanOuiNonCellFactory<Medicament>(new BooleanOuiNonCellFactory.BooleanExtractor<Medicament>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Medicament, String> cellData) {
-                return new SimpleStringProperty(cellData.getValue().isNecessiteOrdonnance() ? "Oui" : "Non");
+            public boolean extract(Medicament m) {
+                return m.isNecessiteOrdonnance();
             }
-        });
+        }));
 
-        // Double-click to edit
-        tableView.setRowFactory(new Callback<TableView<Medicament>, TableRow<Medicament>>() {
+        tableView.setRowFactory(new DoubleClickRowFactory<Medicament>(new DoubleClickRowFactory.RowAction<Medicament>() {
             @Override
-            public TableRow<Medicament> call(TableView<Medicament> tv) {
-                final TableRow<Medicament> row = new TableRow<Medicament>();
-                row.setOnMouseClicked(new EventHandler<MouseEvent>() {
-                    @Override
-                    public void handle(MouseEvent event) {
-                        if (event.getClickCount() == 2 && !row.isEmpty()) {
-                            handleModifier();
-                        }
-                    }
-                });
-                return row;
+            public void execute(Medicament item) {
+                handleModifier();
             }
-        });
+        }));
     }
 
     private void setupSearch() {

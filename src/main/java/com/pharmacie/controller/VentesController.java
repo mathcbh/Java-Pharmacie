@@ -4,7 +4,12 @@ import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.controller.service.VenteService;
 import com.pharmacie.model.LigneVente;
 import com.pharmacie.view.components.ActionButtonCell;
+import com.pharmacie.view.components.BooleanOuiNonCellFactory;
+import com.pharmacie.view.components.CurrencyCellFactory;
+import com.pharmacie.view.components.DateCellFactory;
+import com.pharmacie.view.components.DoubleClickRowFactory;
 import com.pharmacie.view.components.MedicamentListCell;
+import com.pharmacie.view.components.NestedPropertyCellFactory;
 import com.pharmacie.view.dialogs.VenteDetailsDialog;
 import com.pharmacie.controller.service.dto.LigneVenteDto;
 import com.pharmacie.controller.service.dto.VenteResultat;
@@ -18,7 +23,6 @@ import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
 import com.pharmacie.util.TableViewHelper;
-import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -34,17 +38,16 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.input.MouseEvent;
 import javafx.application.Platform;
 import javafx.util.Callback;
 
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -152,28 +155,28 @@ public class VentesController {
     private void setupCartTable() {
         TableViewHelper.configureNoReorder(cartTable);
 
-        cartNomCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneVenteTemp, String>, ObservableValue<String>>() {
+        cartNomCol.setCellValueFactory(new NestedPropertyCellFactory<LigneVenteTemp>(new NestedPropertyCellFactory.StringExtractor<LigneVenteTemp>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<LigneVenteTemp, String> cellData) {
-                return new SimpleStringProperty(cellData.getValue().getMedicament().getNomCommercial());
+            public String extract(LigneVenteTemp item) {
+                return item.getMedicament().getNomCommercial();
             }
-        });
+        }));
 
         cartQteCol.setCellValueFactory(new PropertyValueFactory<LigneVenteTemp, Integer>("quantite"));
 
-        cartPrixUnitCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneVenteTemp, String>, ObservableValue<String>>() {
+        cartPrixUnitCol.setCellValueFactory(new CurrencyCellFactory<LigneVenteTemp>(new CurrencyCellFactory.ValueExtractor<LigneVenteTemp>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<LigneVenteTemp, String> cellData) {
-                return new SimpleStringProperty(String.format("%.2f €", cellData.getValue().getPrixUnitaire()));
+            public double extract(LigneVenteTemp item) {
+                return item.getPrixUnitaire();
             }
-        });
+        }));
 
-        cartSousTotalCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneVenteTemp, String>, ObservableValue<String>>() {
+        cartSousTotalCol.setCellValueFactory(new CurrencyCellFactory<LigneVenteTemp>(new CurrencyCellFactory.ValueExtractor<LigneVenteTemp>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<LigneVenteTemp, String> cellData) {
-                return new SimpleStringProperty(String.format("%.2f €", cellData.getValue().getSousTotal()));
+            public double extract(LigneVenteTemp item) {
+                return item.getSousTotal();
             }
-        });
+        }));
 
         cartActionCol.setCellFactory(new Callback<TableColumn<LigneVenteTemp, Void>, javafx.scene.control.TableCell<LigneVenteTemp, Void>>() {
             @Override
@@ -195,43 +198,33 @@ public class VentesController {
 
         histIdCol.setCellValueFactory(new PropertyValueFactory<Vente, Integer>("id"));
 
-        histDateCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Vente, String>, ObservableValue<String>>() {
+        histDateCol.setCellValueFactory(new DateCellFactory<Vente>(new DateCellFactory.DateExtractor<Vente>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Vente, String> cellData) {
-                SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
-                return new SimpleStringProperty(sdf.format(cellData.getValue().getDateHeure()));
+            public Date extract(Vente v) {
+                return v.getDateHeure();
             }
-        });
+        }, DateFormatConstants.UI_DATE_HEURE));
 
-        histMontantCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Vente, String>, ObservableValue<String>>() {
+        histMontantCol.setCellValueFactory(new CurrencyCellFactory<Vente>(new CurrencyCellFactory.ValueExtractor<Vente>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Vente, String> cellData) {
-                return new SimpleStringProperty(String.format("%.2f €", cellData.getValue().getMontantTotal()));
+            public double extract(Vente v) {
+                return v.getMontantTotal();
             }
-        });
+        }));
 
-        histOrdonnanceCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Vente, String>, ObservableValue<String>>() {
+        histOrdonnanceCol.setCellValueFactory(new BooleanOuiNonCellFactory<Vente>(new BooleanOuiNonCellFactory.BooleanExtractor<Vente>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Vente, String> cellData) {
-                return new SimpleStringProperty(cellData.getValue().isSurOrdonnance() ? "Oui" : "Non");
+            public boolean extract(Vente v) {
+                return v.isSurOrdonnance();
             }
-        });
+        }));
 
-        historyTable.setRowFactory(new Callback<TableView<Vente>, TableRow<Vente>>() {
+        historyTable.setRowFactory(new DoubleClickRowFactory<Vente>(new DoubleClickRowFactory.RowAction<Vente>() {
             @Override
-            public TableRow<Vente> call(TableView<Vente> tv) {
-                TableRow<Vente> row = new TableRow<Vente>();
-                row.setOnMouseClicked(new EventHandler<MouseEvent>() {
-                    @Override
-                    public void handle(MouseEvent event) {
-                        if (event.getClickCount() == 2 && !row.isEmpty()) {
-                            showVenteDetails(row.getItem());
-                        }
-                    }
-                });
-                return row;
+            public void execute(Vente item) {
+                showVenteDetails(item);
             }
-        });
+        }));
 
     }
 

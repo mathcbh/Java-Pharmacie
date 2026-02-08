@@ -7,6 +7,10 @@ import com.pharmacie.controller.service.StockService;
 import com.pharmacie.model.Fournisseur;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
+import com.pharmacie.view.components.DateCellFactory;
+import com.pharmacie.view.components.DoubleClickRowFactory;
+import com.pharmacie.view.components.NestedPropertyCellFactory;
+import com.pharmacie.view.components.PermissionHelper;
 import com.pharmacie.view.dialogs.CommandeDialog;
 import com.pharmacie.view.dialogs.LignesCommandeDialog;
 import com.pharmacie.view.dialogs.ReceptionDialog;
@@ -18,10 +22,8 @@ import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
-import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.TableViewHelper;
 import com.pharmacie.view.components.StatutCommandeCell;
-import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -33,11 +35,9 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.input.MouseEvent;
 import javafx.application.Platform;
 import javafx.util.Callback;
 
@@ -110,14 +110,7 @@ public class CommandesController {
     }
 
     private void setupPermissions() {
-        if (!SecurityUtils.isPharmacien()) {
-            newBtn.setVisible(false);
-            newBtn.setManaged(false);
-            receiveBtn.setVisible(false);
-            receiveBtn.setManaged(false);
-            cancelBtn.setVisible(false);
-            cancelBtn.setManaged(false);
-        }
+        PermissionHelper.masquerSiNonPharmacien(newBtn, receiveBtn, cancelBtn);
     }
 
     private void setupFilterCombo() {
@@ -136,32 +129,26 @@ public class CommandesController {
 
         idCol.setCellValueFactory(new PropertyValueFactory<Commande, Integer>("id"));
 
-        fournisseurCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Commande, String>, ObservableValue<String>>() {
+        fournisseurCol.setCellValueFactory(new NestedPropertyCellFactory<Commande>(new NestedPropertyCellFactory.StringExtractor<Commande>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Commande, String> cellData) {
-                return new SimpleStringProperty(cellData.getValue().getFournisseur().getNom());
+            public String extract(Commande c) {
+                return c.getFournisseur().getNom();
             }
-        });
+        }));
 
-        dateCommandeCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Commande, String>, ObservableValue<String>>() {
+        dateCommandeCol.setCellValueFactory(new DateCellFactory<Commande>(new DateCellFactory.DateExtractor<Commande>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Commande, String> cellData) {
-                SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
-                return new SimpleStringProperty(sdf.format(cellData.getValue().getDateCommande()));
+            public Date extract(Commande c) {
+                return c.getDateCommande();
             }
-        });
+        }, DateFormatConstants.UI_DATE_HEURE));
 
-        dateReceptionCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Commande, String>, ObservableValue<String>>() {
+        dateReceptionCol.setCellValueFactory(new DateCellFactory<Commande>(new DateCellFactory.DateExtractor<Commande>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Commande, String> cellData) {
-                Date dateReception = cellData.getValue().getDateReception();
-                if (dateReception == null) {
-                    return new SimpleStringProperty("-");
-                }
-                SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
-                return new SimpleStringProperty(sdf.format(dateReception));
+            public Date extract(Commande c) {
+                return c.getDateReception();
             }
-        });
+        }, DateFormatConstants.UI_DATE_HEURE, "-"));
 
         statutCol.setCellValueFactory(new PropertyValueFactory<Commande, String>("statut"));
         statutCol.setCellFactory(new Callback<TableColumn<Commande, String>, javafx.scene.control.TableCell<Commande, String>>() {
@@ -171,29 +158,19 @@ public class CommandesController {
             }
         });
 
-        contactCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Commande, String>, ObservableValue<String>>() {
+        contactCol.setCellValueFactory(new NestedPropertyCellFactory<Commande>(new NestedPropertyCellFactory.StringExtractor<Commande>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Commande, String> cellData) {
-                return new SimpleStringProperty(cellData.getValue().getFournisseur().getContact());
+            public String extract(Commande c) {
+                return c.getFournisseur().getContact();
             }
-        });
+        }));
 
-        // Double-click to view details
-        tableView.setRowFactory(new Callback<TableView<Commande>, TableRow<Commande>>() {
+        tableView.setRowFactory(new DoubleClickRowFactory<Commande>(new DoubleClickRowFactory.RowAction<Commande>() {
             @Override
-            public TableRow<Commande> call(TableView<Commande> tv) {
-                TableRow<Commande> row = new TableRow<Commande>();
-                row.setOnMouseClicked(new EventHandler<MouseEvent>() {
-                    @Override
-                    public void handle(MouseEvent event) {
-                        if (event.getClickCount() == 2 && !row.isEmpty()) {
-                            showCommandeDetails(row.getItem());
-                        }
-                    }
-                });
-                return row;
+            public void execute(Commande item) {
+                showCommandeDetails(item);
             }
-        });
+        }));
     }
 
     private void setupSearch() {

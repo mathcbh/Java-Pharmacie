@@ -1,6 +1,7 @@
 package com.pharmacie.controller;
 
 import com.pharmacie.controller.service.UtilisateurService;
+import com.pharmacie.view.components.DoubleClickRowFactory;
 import com.pharmacie.view.dialogs.PasswordResetDialog;
 import com.pharmacie.view.dialogs.UtilisateurDialog;
 import com.pharmacie.view.components.RoleCell;
@@ -22,11 +23,9 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.input.MouseEvent;
 import javafx.application.Platform;
 import javafx.util.Callback;
 
@@ -104,22 +103,12 @@ public class UtilisateursController {
             }
         });
 
-        // Double-click to edit
-        tableView.setRowFactory(new Callback<TableView<Utilisateur>, TableRow<Utilisateur>>() {
+        tableView.setRowFactory(new DoubleClickRowFactory<Utilisateur>(new DoubleClickRowFactory.RowAction<Utilisateur>() {
             @Override
-            public TableRow<Utilisateur> call(TableView<Utilisateur> tv) {
-                final TableRow<Utilisateur> row = new TableRow<Utilisateur>();
-                row.setOnMouseClicked(new EventHandler<MouseEvent>() {
-                    @Override
-                    public void handle(MouseEvent event) {
-                        if (event.getClickCount() == 2 && !row.isEmpty()) {
-                            handleModifier();
-                        }
-                    }
-                });
-                return row;
+            public void execute(Utilisateur item) {
+                handleModifier();
             }
-        });
+        }));
     }
 
     private void setupSearch() {

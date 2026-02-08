@@ -2,6 +2,9 @@ package com.pharmacie.controller;
 
 import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.controller.service.StockService;
+import com.pharmacie.view.components.DateCellFactory;
+import com.pharmacie.view.components.NestedPropertyCellFactory;
+import com.pharmacie.view.components.PermissionHelper;
 import com.pharmacie.view.dialogs.StockDialog;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Medicament;
@@ -11,7 +14,6 @@ import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
-import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.TableViewHelper;
 import com.pharmacie.view.components.DatePeremptionCell;
 import com.pharmacie.view.components.StatutStockCell;
@@ -34,7 +36,6 @@ import javafx.application.Platform;
 import javafx.util.Callback;
 
 import java.sql.SQLException;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -89,14 +90,7 @@ public class StockController {
     }
 
     private void setupPermissions() {
-        if (!SecurityUtils.isPharmacien()) {
-            addBtn.setVisible(false);
-            addBtn.setManaged(false);
-            editBtn.setVisible(false);
-            editBtn.setManaged(false);
-            deleteBtn.setVisible(false);
-            deleteBtn.setManaged(false);
-        }
+        PermissionHelper.masquerSiNonPharmacien(addBtn, editBtn, deleteBtn);
     }
 
     private void setupFilterCombo() {
@@ -117,19 +111,19 @@ public class StockController {
 
         idCol.setCellValueFactory(new PropertyValueFactory<Stock, Integer>("id"));
 
-        medicamentCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Stock, String>, ObservableValue<String>>() {
+        medicamentCol.setCellValueFactory(new NestedPropertyCellFactory<Stock>(new NestedPropertyCellFactory.StringExtractor<Stock>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Stock, String> cellData) {
-                return new SimpleStringProperty(cellData.getValue().getMedicament().getNomCommercial());
+            public String extract(Stock s) {
+                return s.getMedicament().getNomCommercial();
             }
-        });
+        }));
 
-        dosageCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Stock, String>, ObservableValue<String>>() {
+        dosageCol.setCellValueFactory(new NestedPropertyCellFactory<Stock>(new NestedPropertyCellFactory.StringExtractor<Stock>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Stock, String> cellData) {
-                return new SimpleStringProperty(cellData.getValue().getMedicament().getDosage());
+            public String extract(Stock s) {
+                return s.getMedicament().getDosage();
             }
-        });
+        }));
 
         quantiteCol.setCellValueFactory(new PropertyValueFactory<Stock, Integer>("quantite"));
         seuilCol.setCellValueFactory(new PropertyValueFactory<Stock, Integer>("seuilMinimum"));
@@ -154,13 +148,12 @@ public class StockController {
             }
         });
 
-        peremptionCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Stock, String>, ObservableValue<String>>() {
+        peremptionCol.setCellValueFactory(new DateCellFactory<Stock>(new DateCellFactory.DateExtractor<Stock>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Stock, String> cellData) {
-                SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE);
-                return new SimpleStringProperty(sdf.format(cellData.getValue().getDatePeremption()));
+            public Date extract(Stock s) {
+                return s.getDatePeremption();
             }
-        });
+        }, DateFormatConstants.UI_DATE));
         peremptionCol.setCellFactory(new Callback<TableColumn<Stock, String>, javafx.scene.control.TableCell<Stock, String>>() {
             @Override
             public javafx.scene.control.TableCell<Stock, String> call(TableColumn<Stock, String> col) {
