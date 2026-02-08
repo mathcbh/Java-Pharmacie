@@ -39,7 +39,6 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.application.Platform;
-import javafx.util.Callback;
 
 import com.pharmacie.controller.service.dto.LigneCommandeDto;
 
@@ -150,12 +149,7 @@ public class CommandesController {
         }, DateFormatConstants.UI_DATE_HEURE, "-"));
 
         statutCol.setCellValueFactory(new PropertyValueFactory<Commande, String>("statut"));
-        statutCol.setCellFactory(new Callback<TableColumn<Commande, String>, javafx.scene.control.TableCell<Commande, String>>() {
-            @Override
-            public javafx.scene.control.TableCell<Commande, String> call(TableColumn<Commande, String> col) {
-                return new StatutCommandeCell<Commande>();
-            }
-        });
+        statutCol.setCellFactory(StatutCommandeCell.factory());
 
         contactCol.setCellValueFactory(new NestedPropertyCellFactory<Commande>(new NestedPropertyCellFactory.StringExtractor<Commande>() {
             @Override

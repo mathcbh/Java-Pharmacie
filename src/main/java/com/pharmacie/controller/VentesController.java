@@ -22,6 +22,7 @@ import com.pharmacie.model.Vente;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.util.ExecutorFactory;
+import com.pharmacie.util.FormatUtils;
 import com.pharmacie.util.Icons;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.value.ChangeListener;
@@ -124,12 +125,7 @@ public class VentesController {
     }
 
     private void setupMedicamentCombo() {
-        medicamentCombo.setCellFactory(new Callback<javafx.scene.control.ListView<Medicament>, javafx.scene.control.ListCell<Medicament>>() {
-            @Override
-            public javafx.scene.control.ListCell<Medicament> call(javafx.scene.control.ListView<Medicament> param) {
-                return new MedicamentListCell();
-            }
-        });
+        medicamentCombo.setCellFactory(MedicamentListCell.factory());
         medicamentCombo.setButtonCell(new MedicamentListCell());
 
         executor.execute(new Runnable() {
@@ -351,7 +347,7 @@ public class VentesController {
         for (LigneVenteTemp item : cartItems) {
             total = total + item.getSousTotal();
         }
-        totalLabel.setText(String.format("Total: %.2f €", total));
+        totalLabel.setText(FormatUtils.formatTotal(total));
     }
 
     @FXML

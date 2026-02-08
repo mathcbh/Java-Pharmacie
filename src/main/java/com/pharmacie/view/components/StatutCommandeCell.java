@@ -2,6 +2,8 @@ package com.pharmacie.view.components;
 
 import com.pharmacie.model.StatutCommande;
 import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.util.Callback;
 
 /**
  * Cellule de tableau pour afficher le statut d'une commande avec coloration.
@@ -10,6 +12,18 @@ import javafx.scene.control.TableCell;
  * @param <S> le type de la ligne du tableau (ex: Commande)
  */
 public class StatutCommandeCell<S> extends TableCell<S, String> {
+
+    /**
+     * Retourne une CellFactory prête à l'emploi pour les colonnes de statut commande.
+     */
+    public static <S> Callback<TableColumn<S, String>, TableCell<S, String>> factory() {
+        return new Callback<TableColumn<S, String>, TableCell<S, String>>() {
+            @Override
+            public TableCell<S, String> call(TableColumn<S, String> col) {
+                return new StatutCommandeCell<S>();
+            }
+        };
+    }
 
     @Override
     protected void updateItem(String item, boolean empty) {

@@ -8,6 +8,7 @@ import com.pharmacie.model.Stock;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.ExecutorFactory;
+import com.pharmacie.util.FormatUtils;
 import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.SessionManager;
 import com.pharmacie.view.components.DashboardContentBuilder;
@@ -238,7 +239,7 @@ public class DashboardController {
             dashboardBuilder.getMedicamentsWidget().setValue(String.valueOf(nbMedicaments));
         }
         if (dashboardBuilder.getVentesWidget() != null) {
-            dashboardBuilder.getVentesWidget().setValue(String.format("%.0f €", caJour));
+            dashboardBuilder.getVentesWidget().setValue(FormatUtils.formatMonnaieEntiere(caJour));
         }
 
         // Convertir les données service en types builder

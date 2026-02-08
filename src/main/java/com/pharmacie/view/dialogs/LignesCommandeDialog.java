@@ -6,6 +6,7 @@ import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.FormatUtils;
 import com.pharmacie.util.Icons;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.property.SimpleStringProperty;
@@ -141,7 +142,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        totalLabel = new Label("Total: 0.00 €");
+        totalLabel = new Label(FormatUtils.formatTotal(0));
         totalLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
 
         toolbar.getChildren().addAll(addBtn, editBtn, deleteBtn, alertBtn, spacer, totalLabel);
@@ -178,7 +179,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         prixCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneCommande, String>, ObservableValue<String>>() {
             @Override
             public ObservableValue<String> call(TableColumn.CellDataFeatures<LigneCommande, String> cellData) {
-                return new SimpleStringProperty(String.format("%.2f €", cellData.getValue().getPrixAchat()));
+                return new SimpleStringProperty(FormatUtils.formatMonnaie(cellData.getValue().getPrixAchat()));
             }
         });
         prixCol.setPrefWidth(100);
@@ -187,7 +188,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         sousTotalCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneCommande, String>, ObservableValue<String>>() {
             @Override
             public ObservableValue<String> call(TableColumn.CellDataFeatures<LigneCommande, String> cellData) {
-                return new SimpleStringProperty(String.format("%.2f €", cellData.getValue().getSousTotal()));
+                return new SimpleStringProperty(FormatUtils.formatMonnaie(cellData.getValue().getSousTotal()));
             }
         });
         sousTotalCol.setPrefWidth(100);
@@ -226,7 +227,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         for (LigneCommande lc : lignesList) {
             total = total + lc.getSousTotal();
         }
-        totalLabel.setText(String.format("Total: %.2f €", total));
+        totalLabel.setText(FormatUtils.formatTotal(total));
     }
 
     private void handleAddLigne() {

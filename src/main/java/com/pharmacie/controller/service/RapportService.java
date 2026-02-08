@@ -14,6 +14,7 @@ import com.lowagie.text.pdf.PdfWriter;
 import com.pharmacie.model.Stock;
 import com.pharmacie.model.Vente;
 import com.pharmacie.model.dao.VenteDao;
+import com.pharmacie.util.FormatUtils;
 
 import java.awt.Color;
 import java.io.File;
@@ -113,7 +114,7 @@ public class RapportService {
         table.setSpacingAfter(15);
 
         ajouterLigneResume(table, "Nombre de médicaments", String.valueOf(nbMedicaments));
-        ajouterLigneResume(table, "Chiffre d'affaires du jour", String.format("%.2f €", caJour));
+        ajouterLigneResume(table, "Chiffre d'affaires du jour", FormatUtils.formatMonnaie(caJour));
         ajouterLigneResume(table, "Alertes stock bas", String.valueOf(stocksBas.size()));
         ajouterLigneResume(table, "Alertes péremption proche", String.valueOf(peremptionProche.size()));
 
@@ -155,7 +156,7 @@ public class RapportService {
         for (DashboardService.DayValue dv : ca30j) {
             if (dv.getValue() > 0) {
                 PdfPCell cellDate = new PdfPCell(new Phrase(dv.getLabel(), NORMAL_FONT));
-                PdfPCell cellMontant = new PdfPCell(new Phrase(String.format("%.2f €", dv.getValue()), NORMAL_FONT));
+                PdfPCell cellMontant = new PdfPCell(new Phrase(FormatUtils.formatMonnaie(dv.getValue()), NORMAL_FONT));
                 cellMontant.setHorizontalAlignment(Element.ALIGN_RIGHT);
 
                 if (ligne % 2 == 0) {
@@ -174,7 +175,7 @@ public class RapportService {
 
         // Ligne total
         PdfPCell cellTotalLabel = new PdfPCell(new Phrase("Total période", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10)));
-        PdfPCell cellTotalValeur = new PdfPCell(new Phrase(String.format("%.2f €", totalPeriode), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10)));
+        PdfPCell cellTotalValeur = new PdfPCell(new Phrase(FormatUtils.formatMonnaie(totalPeriode), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10)));
         cellTotalLabel.setPadding(4);
         cellTotalValeur.setPadding(4);
         cellTotalValeur.setHorizontalAlignment(Element.ALIGN_RIGHT);
@@ -254,7 +255,7 @@ public class RapportService {
 
             ajouterCellule(table, String.valueOf(vente.getId()), bg, Element.ALIGN_CENTER);
             ajouterCellule(table, formatDate.format(vente.getDateHeure()), bg, Element.ALIGN_LEFT);
-            ajouterCellule(table, String.format("%.2f €", vente.getMontantTotal()), bg, Element.ALIGN_RIGHT);
+            ajouterCellule(table, FormatUtils.formatMonnaie(vente.getMontantTotal()), bg, Element.ALIGN_RIGHT);
             ajouterCellule(table, vente.isSurOrdonnance() ? "Oui" : "Non", bg, Element.ALIGN_CENTER);
         }
 

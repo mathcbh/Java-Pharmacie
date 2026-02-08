@@ -27,7 +27,6 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.application.Platform;
-import javafx.util.Callback;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -96,12 +95,7 @@ public class UtilisateursController {
         nomCol.setCellValueFactory(new PropertyValueFactory<Utilisateur, String>("nom"));
         roleCol.setCellValueFactory(new PropertyValueFactory<Utilisateur, String>("role"));
 
-        roleCol.setCellFactory(new Callback<TableColumn<Utilisateur, String>, javafx.scene.control.TableCell<Utilisateur, String>>() {
-            @Override
-            public javafx.scene.control.TableCell<Utilisateur, String> call(TableColumn<Utilisateur, String> col) {
-                return new RoleCell<Utilisateur>();
-            }
-        });
+        roleCol.setCellFactory(RoleCell.factory());
 
         tableView.setRowFactory(new DoubleClickRowFactory<Utilisateur>(new DoubleClickRowFactory.RowAction<Utilisateur>() {
             @Override

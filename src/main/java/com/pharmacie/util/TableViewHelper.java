@@ -117,7 +117,7 @@ public class TableViewHelper {
         col.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<T, String>, ObservableValue<String>>() {
             @Override
             public ObservableValue<String> call(TableColumn.CellDataFeatures<T, String> cellData) {
-                return new SimpleStringProperty(String.format("%.2f €", valueGetter.apply(cellData.getValue())));
+                return new SimpleStringProperty(FormatUtils.formatMonnaie(valueGetter.apply(cellData.getValue())));
             }
         });
         col.setPrefWidth(width);

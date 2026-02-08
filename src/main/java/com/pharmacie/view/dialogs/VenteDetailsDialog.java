@@ -3,6 +3,7 @@ package com.pharmacie.view.dialogs;
 import com.pharmacie.model.LigneVente;
 import com.pharmacie.model.Vente;
 import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.FormatUtils;
 import com.pharmacie.util.TableViewHelper;
 import com.pharmacie.view.components.CurrencyCellFactory;
 import com.pharmacie.view.components.NestedPropertyCellFactory;
@@ -69,7 +70,7 @@ public class VenteDetailsDialog extends Dialog<Void> {
         Label left = new Label("Date: " + sdf.format(vente.getDateHeure()));
         left.getStyleClass().add("text-secondary");
 
-        Label right = new Label(String.format("Total: %.2f €", vente.getMontantTotal()));
+        Label right = new Label(FormatUtils.formatTotal(vente.getMontantTotal()));
         right.getStyleClass().add("card-title");
 
         Label badge = new Label(vente.isSurOrdonnance() ? "Ordonnance: Oui" : "Ordonnance: Non");

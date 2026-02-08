@@ -1,5 +1,6 @@
 package com.pharmacie.view.components;
 
+import com.pharmacie.util.FormatUtils;
 import com.pharmacie.util.Icons;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
@@ -109,7 +110,7 @@ public class Widget extends GridPane {
      */
     public static Widget dailySales(double amount) {
         return createPharmacyWidget(Icons.withSize(Icons.withColor(Icons.receipt(), "white"), 24),
-            String.format("%.0f€", amount), "Ventes du jour", WidgetStyle.SUCCESS);
+            FormatUtils.formatMonnaieEntiere(amount), "Ventes du jour", WidgetStyle.SUCCESS);
     }
 
     /**

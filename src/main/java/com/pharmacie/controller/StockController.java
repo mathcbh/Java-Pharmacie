@@ -33,7 +33,6 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.application.Platform;
-import javafx.util.Callback;
 
 import java.sql.SQLException;
 import java.util.Date;
@@ -128,12 +127,7 @@ public class StockController {
         seuilCol.setCellValueFactory(new PropertyValueFactory<Stock, Integer>("seuilMinimum"));
 
         statutCol.setCellValueFactory(new StockStatusCellFactory());
-        statutCol.setCellFactory(new Callback<TableColumn<Stock, String>, javafx.scene.control.TableCell<Stock, String>>() {
-            @Override
-            public javafx.scene.control.TableCell<Stock, String> call(TableColumn<Stock, String> col) {
-                return new StatutStockCell<Stock>();
-            }
-        });
+        statutCol.setCellFactory(StatutStockCell.factory());
 
         peremptionCol.setCellValueFactory(new DateCellFactory<Stock>(new DateCellFactory.DateExtractor<Stock>() {
             @Override
@@ -141,12 +135,7 @@ public class StockController {
                 return s.getDatePeremption();
             }
         }, DateFormatConstants.UI_DATE));
-        peremptionCol.setCellFactory(new Callback<TableColumn<Stock, String>, javafx.scene.control.TableCell<Stock, String>>() {
-            @Override
-            public javafx.scene.control.TableCell<Stock, String> call(TableColumn<Stock, String> col) {
-                return new DatePeremptionCell();
-            }
-        });
+        peremptionCol.setCellFactory(DatePeremptionCell.factory());
 
         joursCol.setCellValueFactory(new JoursPeremptionCellFactory<Stock>(new JoursPeremptionCellFactory.DateExtractor<Stock>() {
             @Override
