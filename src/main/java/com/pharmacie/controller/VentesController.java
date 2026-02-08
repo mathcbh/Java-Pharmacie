@@ -10,7 +10,7 @@ import com.pharmacie.view.components.DateCellFactory;
 import com.pharmacie.view.components.DoubleClickRowFactory;
 import com.pharmacie.view.components.MedicamentListCell;
 import com.pharmacie.view.components.NestedPropertyCellFactory;
-import com.pharmacie.view.components.VenteSearchHelper;
+import com.pharmacie.util.VenteSearchHelper;
 import com.pharmacie.view.dialogs.VenteDetailsDialog;
 import com.pharmacie.controller.service.dto.LigneVenteDto;
 import com.pharmacie.controller.service.dto.VenteResultat;

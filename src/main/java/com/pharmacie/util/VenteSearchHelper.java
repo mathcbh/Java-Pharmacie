@@ -1,8 +1,7 @@
-package com.pharmacie.view.components;
+package com.pharmacie.util;
 
 import com.pharmacie.model.LigneVente;
 import com.pharmacie.model.Vente;
-import com.pharmacie.util.DateFormatConstants;
 
 import java.text.SimpleDateFormat;
 import java.util.List;

@@ -2,6 +2,7 @@ package com.pharmacie.view.dialogs;
 
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
+import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.view.components.MedicamentListCell;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -21,8 +22,6 @@ import javafx.scene.layout.GridPane;
 import javafx.util.Callback;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -94,10 +93,7 @@ public class StockDialog extends Dialog<Stock> {
             }
             quantiteSpinner.getValueFactory().setValue(stock.getQuantite());
             seuilSpinner.getValueFactory().setValue(stock.getSeuilMinimum());
-            // Convert Date to LocalDate
-            LocalDate localDate = stock.getDatePeremption().toInstant()
-                .atZone(ZoneId.systemDefault()).toLocalDate();
-            peremptionPicker.setValue(localDate);
+            peremptionPicker.setValue(DateFormatConstants.toLocalDate(stock.getDatePeremption()));
         }
 
         grid.add(new Label("Médicament *"), 0, 0);
@@ -155,10 +151,7 @@ public class StockDialog extends Dialog<Stock> {
         s.setMedicament(medicamentCombo.getValue());
         s.setQuantite(quantiteSpinner.getValue());
         s.setSeuilMinimum(seuilSpinner.getValue());
-        // Convert LocalDate to Date
-        LocalDate localDate = peremptionPicker.getValue();
-        Date date = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
-        s.setDatePeremption(date);
+        s.setDatePeremption(DateFormatConstants.toDate(peremptionPicker.getValue()));
         return s;
     }
 }

@@ -26,6 +26,26 @@ public class DateFormatConstants {
     public static final int SEUIL_PEREMPTION_CRITIQUE_JOURS = 30;
 
     /**
+     * Convertit un java.util.Date en LocalDate (fuseau horaire système).
+     *
+     * @param date la date à convertir
+     * @return la LocalDate correspondante
+     */
+    public static java.time.LocalDate toLocalDate(java.util.Date date) {
+        return date.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+    }
+
+    /**
+     * Convertit un LocalDate en java.util.Date (début de journée, fuseau horaire système).
+     *
+     * @param localDate la date locale à convertir
+     * @return le java.util.Date correspondant
+     */
+    public static java.util.Date toDate(java.time.LocalDate localDate) {
+        return java.util.Date.from(localDate.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant());
+    }
+
+    /**
      * Calcule le nombre de jours restants avant la date donnée.
      * Retourne un nombre négatif si la date est dépassée.
      *
