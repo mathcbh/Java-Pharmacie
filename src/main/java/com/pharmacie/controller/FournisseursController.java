@@ -8,6 +8,7 @@ import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.exception.EnregistrementsLiesException;
 import com.pharmacie.model.Fournisseur;
 import com.pharmacie.util.AlertUtils;
+import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
 import com.pharmacie.util.TableViewHelper;
@@ -69,7 +70,7 @@ public class FournisseursController {
     }
 
     private void setupPermissions() {
-        PermissionHelper.masquerSiNonPharmacien(addBtn, editBtn, deleteBtn);
+        PermissionHelper.masquerSiNonAutorise(SecurityUtils.isPharmacien(), addBtn, editBtn, deleteBtn);
     }
 
     private void setupTable() {

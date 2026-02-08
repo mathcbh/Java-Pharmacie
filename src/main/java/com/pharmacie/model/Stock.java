@@ -75,6 +75,19 @@ public class Stock extends AbstractEntity {
         return quantite <= seuilMinimum;
     }
 
+    /**
+     * Évalue le statut du stock : RUPTURE si quantité nulle, BAS si en alerte, OK sinon.
+     */
+    public StatutStock evaluerStatutStock() {
+        if (quantite == 0) {
+            return StatutStock.RUPTURE;
+        } else if (estEnAlerte()) {
+            return StatutStock.BAS;
+        } else {
+            return StatutStock.OK;
+        }
+    }
+
     @Override
     public String toString() {
         return "Stock{" +

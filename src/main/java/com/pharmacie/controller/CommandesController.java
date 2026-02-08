@@ -22,6 +22,7 @@ import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
+import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.TableViewHelper;
 import com.pharmacie.view.components.StatutCommandeCell;
 import javafx.beans.value.ChangeListener;
@@ -108,7 +109,7 @@ public class CommandesController {
     }
 
     private void setupPermissions() {
-        PermissionHelper.masquerSiNonPharmacien(newBtn, receiveBtn, cancelBtn);
+        PermissionHelper.masquerSiNonAutorise(SecurityUtils.isPharmacien(), newBtn, receiveBtn, cancelBtn);
     }
 
     private void setupFilterCombo() {

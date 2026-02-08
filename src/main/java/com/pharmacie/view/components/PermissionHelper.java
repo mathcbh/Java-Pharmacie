@@ -1,6 +1,5 @@
 package com.pharmacie.view.components;
 
-import com.pharmacie.util.SecurityUtils;
 import javafx.scene.Node;
 
 /**
@@ -12,13 +11,14 @@ import javafx.scene.Node;
 public class PermissionHelper {
 
     /**
-     * Masque les nœuds donnés si l'utilisateur courant n'est pas Pharmacien.
+     * Masque les nœuds donnés si l'utilisateur n'est pas autorisé.
      * Les nœuds sont rendus invisibles ET non gérés (ne prennent plus d'espace).
      *
-     * @param nodes les nœuds à masquer pour les non-pharmaciens
+     * @param estAutorise true si l'utilisateur a les droits, false sinon
+     * @param nodes les nœuds à masquer si non autorisé
      */
-    public static void masquerSiNonPharmacien(Node... nodes) {
-        if (!SecurityUtils.isPharmacien()) {
+    public static void masquerSiNonAutorise(boolean estAutorise, Node... nodes) {
+        if (!estAutorise) {
             for (Node node : nodes) {
                 if (node != null) {
                     node.setVisible(false);

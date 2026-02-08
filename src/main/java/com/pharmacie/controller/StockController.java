@@ -13,6 +13,7 @@ import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
 import com.pharmacie.util.TableViewHelper;
@@ -88,7 +89,7 @@ public class StockController {
     }
 
     private void setupPermissions() {
-        PermissionHelper.masquerSiNonPharmacien(addBtn, editBtn, deleteBtn);
+        PermissionHelper.masquerSiNonAutorise(SecurityUtils.isPharmacien(), addBtn, editBtn, deleteBtn);
     }
 
     private void setupFilterCombo() {
