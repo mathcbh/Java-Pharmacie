@@ -29,7 +29,7 @@ public class Vente extends AbstractEntity {
     }
 
     public Date getDateHeure() {
-        return new Date(dateHeure.getTime());
+        return dateHeure != null ? new Date(dateHeure.getTime()) : null;
     }
 
     public void setDateHeure(Date dateHeure) {

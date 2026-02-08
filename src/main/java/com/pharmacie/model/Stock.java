@@ -58,7 +58,7 @@ public class Stock extends AbstractEntity {
     }
 
     public Date getDatePeremption() {
-        return new Date(datePeremption.getTime());
+        return datePeremption != null ? new Date(datePeremption.getTime()) : null;
     }
 
     public void setDatePeremption(Date datePeremption) {

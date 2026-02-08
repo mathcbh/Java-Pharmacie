@@ -43,7 +43,7 @@ public class Commande extends AbstractEntity {
     }
 
     public Date getDateCommande() {
-        return new Date(dateCommande.getTime());
+        return dateCommande != null ? new Date(dateCommande.getTime()) : null;
     }
 
     public void setDateCommande(Date dateCommande) {
