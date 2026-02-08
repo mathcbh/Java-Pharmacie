@@ -18,9 +18,8 @@
     <VBox styleClass="login-brand-panel" alignment="CENTER" spacing="20" HBox.hgrow="ALWAYS">
         <Label text="+" styleClass="login-brand-icon"/>
         <VBox alignment="CENTER" spacing="8">
-            <Label text="SGPA" styleClass="login-brand-title"/>
-            <Label text="Système de Gestion" styleClass="login-brand-subtitle"/>
-            <Label text="Pharmacie Avancé" styleClass="login-brand-subtitle"/>
+            <Label text="Dauphine" styleClass="login-brand-title"/>
+            <Label text="Pharmacie" styleClass="login-brand-subtitle"/>
         </VBox>
         <Region prefHeight="30"/>
         <VBox alignment="CENTER" spacing="6" styleClass="login-brand-features">

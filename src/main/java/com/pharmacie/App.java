@@ -9,8 +9,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 /**
- * Point d'entrée principal de l'application SGPA
- * Système de Gestion Pharmacie Avancé
+ * Point d'entrée principal de l'application Dauphine Pharmacie
  */
 public class App extends Application {
 
@@ -27,7 +26,7 @@ public class App extends Application {
         scene.getStylesheets().add(getClass().getResource(APP_CSS).toExternalForm());
 
         primaryStage.setScene(scene);
-        primaryStage.setTitle("SGPA - Connexion");
+        primaryStage.setTitle("Dauphine Pharmacie - Connexion");
         primaryStage.setMinWidth(400);
         primaryStage.setMinHeight(500);
         primaryStage.setMaximized(true);

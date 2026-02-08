@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# Script de lancement rapide pour SGPA
+# Script de lancement rapide pour Dauphine Pharmacie
 
-echo "=== SGPA - Système de Gestion Pharmacie Avancé ==="
+echo "=== Dauphine Pharmacie ==="
 echo ""
 
 # Configuration de la variable d'environnement

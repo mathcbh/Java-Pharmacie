@@ -83,7 +83,7 @@ public class RapportService {
      * Ajoute l'en-tête du rapport avec le titre et la date.
      */
     private void ajouterEnTete(Document document) throws DocumentException {
-        Paragraph titre = new Paragraph("SGPA - Rapport Financier", TITRE_FONT);
+        Paragraph titre = new Paragraph("Dauphine Pharmacie - Rapport Financier", TITRE_FONT);
         titre.setAlignment(Element.ALIGN_CENTER);
         document.add(titre);
 
@@ -356,7 +356,7 @@ public class RapportService {
         ajouterSeparateur(document);
 
         Paragraph footer = new Paragraph(
-                "SGPA - Système de Gestion Pharmacie Avancé - Rapport confidentiel",
+                "Dauphine Pharmacie - Rapport confidentiel",
                 FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 8, Color.GRAY));
         footer.setAlignment(Element.ALIGN_CENTER);
         document.add(footer);

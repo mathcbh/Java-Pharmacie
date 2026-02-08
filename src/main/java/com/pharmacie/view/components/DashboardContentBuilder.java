@@ -69,10 +69,10 @@ public class DashboardContentBuilder {
         VBox header = new VBox(5);
         header.getStyleClass().add("page-header");
 
-        Label title = new Label("Bienvenue sur SGPA");
+        Label title = new Label("Bienvenue sur Dauphine Pharmacie");
         title.getStyleClass().add("page-title");
 
-        Label subtitle = new Label("Système de Gestion Pharmacie Avancé - Vue d'ensemble");
+        Label subtitle = new Label("Gestion de pharmacie - Vue d'ensemble");
         subtitle.getStyleClass().add("page-subtitle");
 
         HBox headerRow = new HBox();

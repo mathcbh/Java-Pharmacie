@@ -24,7 +24,7 @@
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <Label fx:id="logoIcon" text="+" styleClass="app-mark"/>
                     <VBox fx:id="logoTextContainer" spacing="1">
-                        <Label text="SGPA" styleClass="drawer-title"/>
+                        <Label text="Dauphine" styleClass="drawer-title"/>
                         <Label text="Pharmacie" styleClass="drawer-subtitle"/>
                     </VBox>
                 </HBox>

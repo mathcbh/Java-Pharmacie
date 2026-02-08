@@ -1,5 +1,4 @@
--- Schema SQLite pour SGPA
--- Système de Gestion Pharmacie Avancé
+-- Schema SQLite pour Dauphine Pharmacie
 
 -- Table Utilisateur (Pharmacien et Préparateur)
 CREATE TABLE IF NOT EXISTS utilisateur (

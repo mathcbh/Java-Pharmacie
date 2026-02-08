@@ -423,7 +423,7 @@ public class DashboardController {
             Scene scene = new Scene(root, LOGIN_WIDTH, LOGIN_HEIGHT);
             scene.getStylesheets().add(getClass().getResource(APP_CSS).toExternalForm());
             stage.setScene(scene);
-            stage.setTitle("SGPA - Connexion");
+            stage.setTitle("Dauphine Pharmacie - Connexion");
             stage.setMaximized(false);
             stage.centerOnScreen();
 

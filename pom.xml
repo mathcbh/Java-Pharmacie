@@ -10,7 +10,7 @@
     <version>1.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
-    <name>SGPA - Système de Gestion Pharmacie Avancé</name>
+    <name>Dauphine Pharmacie</name>
     <description>Projet M1 - Gestion de pharmacie en Java avec JavaFX</description>
 
     <properties>
@@ -102,6 +102,10 @@
                         <option>javafx.graphics/com.sun.glass.ui=ALL-UNNAMED</option>
                         <option>--enable-native-access=javafx.graphics</option>
                         <option>--enable-native-access=ALL-UNNAMED</option>
+                        <!-- Accélération matérielle (GPU) -->
+                        <option>-Dprism.order=metal,es2,sw</option>
+                        <option>-Dprism.forceGPU=true</option>
+                        <option>-Dprism.lcdtext=false</option>
                     </options>
                 </configuration>
             </plugin>

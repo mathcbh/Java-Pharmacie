@@ -61,10 +61,10 @@ public class Drawer extends VBox {
         Node logo = Icons.withSize(Icons.withColor(Icons.pill(), "#007aff"), 24);
 
         VBox titleBox = new VBox(2);
-        Label title = new Label("SGPA");
+        Label title = new Label("Dauphine");
         title.getStyleClass().add("drawer-title");
 
-        Label subtitle = new Label("Pharmacie v1.0");
+        Label subtitle = new Label("Pharmacie");
         subtitle.getStyleClass().add("drawer-subtitle");
 
         titleBox.getChildren().addAll(title, subtitle);
