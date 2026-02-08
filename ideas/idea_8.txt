@@ -1,0 +1,93 @@
+IDEA 8 -- AMELIORATION DES CHAMPS DE RECHERCHE
+===============================================
+
+PROBLEME:
+Les champs de recherche manquent d'elements UX standard:
+pas d'icone de recherche, pas de bouton "effacer", pas de debouncing
+pour les recherches couteuses, prompts inconsistants.
+
+CONSTATS DETAILLES:
+
+1. Pas d'icone de recherche:
+   - Icons.search() existe dans Icons.java mais n'est JAMAIS utilise
+   - Les champs de recherche sont de simples TextField sans indicateur visuel
+   - L'utilisateur doit lire le promptText pour comprendre que c'est un champ de recherche
+
+2. Pas de bouton "effacer" (X):
+   - L'utilisateur doit selectionner tout le texte et supprimer manuellement
+   - Sur les 6 vues CRUD + le sidebar, aucun bouton clear
+
+3. Pas de debouncing:
+   - Tous les ChangeListener filtrent a chaque frappe (chaque caractere)
+   - Pour les tables en memoire (FilteredList), c'est acceptable
+   - MAIS VentesController:234-251 fait une recherche O(n*m) a chaque frappe
+     (parcourt toutes les ventes ET leurs lignes pour matcher les noms)
+   - Dashboard sidebar search est aussi sans debounce
+
+4. Prompts inconsistants:
+   - medicaments: "Rechercher par nom, principe actif..." (detaille)
+   - stock: "Rechercher un medicament..." (vague)
+   - fournisseurs: "Rechercher par nom, contact ou adresse..." (detaille)
+   - commandes: "Rechercher par fournisseur..." (minimaliste)
+   - utilisateurs: "Rechercher par nom, prenom ou login..." (detaille)
+   - ventes: "Rechercher par date, montant, medicament..." (detaille)
+
+5. Search field largeur fixe:
+   - prefWidth="380" dans tous les FXML sauf stock (340) et commandes (340)
+   - Le champ ne s'adapte pas a la largeur de la fenetre
+
+SOLUTION PROPOSEE:
+
+A. Composant SearchField avec icone et bouton clear:
+   class SearchField extends HBox {
+       TextField textField;
+       Node searchIcon;    // Icons.search() a gauche
+       Button clearButton; // "X" a droite, visible si texte non vide
+
+       StringProperty textProperty()  // delegue au TextField
+       void clear()
+   }
+
+   CSS: .search-field {
+       -fx-background-color: white;
+       -fx-border-color: -color-border;
+       -fx-border-radius: 10;
+       -fx-background-radius: 10;
+       -fx-padding: 0;
+   }
+   .search-field .text-field {
+       -fx-background-color: transparent;
+       -fx-border-color: transparent;
+   }
+
+B. Debouncing pour VentesController:
+   PauseTransition debounce = new PauseTransition(Duration.millis(200));
+   searchField.textProperty().addListener((obs, o, n) -> {
+       debounce.setOnFinished(e -> filterHistory(n));
+       debounce.playFromStart();
+   });
+
+C. Uniformiser les prompts:
+   Format standard: "Rechercher par [champ1], [champ2]..."
+   - stock: "Rechercher par nom du medicament, dosage..."
+   - commandes: "Rechercher par fournisseur, date, statut..."
+
+D. Largeur responsive:
+   - Retirer prefWidth fixe
+   - Utiliser HBox.setHgrow(searchField, Priority.SOMETIMES)
+   - Definir minWidth="280" maxWidth="500"
+
+E. Raccourci Escape pour vider le champ:
+   searchField.setOnKeyPressed(e -> {
+       if (e.getCode() == KeyCode.ESCAPE) searchField.clear();
+   });
+
+FICHIERS A MODIFIER:
+- Nouveau: src/main/java/com/pharmacie/view/components/SearchField.java
+- 6 FXML (medicaments, stock, commandes, fournisseurs, utilisateurs, ventes)
+  OU modifier dans les controllers si on garde le FXML actuel
+- 6 controllers (adapter les listeners)
+- dashboard.css (styles SearchField)
+
+PRIORITE: MOYENNE
+EFFORT: MOYEN

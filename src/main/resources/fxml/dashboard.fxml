@@ -22,6 +22,9 @@
             <!-- Header -->
             <VBox styleClass="drawer-header" spacing="12">
                 <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Button fx:id="sidebarToggleBtn" styleClass="sidebar-toggle-btn">
+                        <tooltip><Tooltip text="Replier/Déplier le menu"/></tooltip>
+                    </Button>
                     <Label fx:id="logoIcon" text="+" styleClass="app-mark"/>
                     <VBox fx:id="logoTextContainer" spacing="1">
                         <Label text="Dauphine" styleClass="drawer-title"/>

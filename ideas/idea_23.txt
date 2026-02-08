@@ -1,0 +1,51 @@
+IDEA 23 -- AUTO-REMPLISSAGE DU PRIX DANS LIGNECOMMANDEEDITDIALOG
+================================================================
+
+PROBLEME:
+Quand l'utilisateur ajoute un medicament a une commande, il doit
+saisir manuellement le prix alors que le prix public du medicament
+est connu. Cela ralentit le workflow et introduit des erreurs.
+
+CONSTATS DETAILLES:
+
+1. LigneCommandeEditDialog.java:
+   - ComboBox<Medicament> medicamentCombo (ligne 56)
+   - TextField prixField avec prompt "Ex: 5.50" (ligne 91)
+   - Quand l'utilisateur selectionne un medicament dans le combo,
+     le prix reste VIDE
+   - Le medicament selectionne a un getPrixPublic() accessible
+
+2. Impact productivite:
+   - Pour chaque ligne de commande, l'utilisateur doit:
+     1. Selectionner le medicament
+     2. Definir la quantite
+     3. TAPER le prix manuellement
+   - Le prix d'achat (fournisseur) differe du prix public, mais
+     le prix public est un bon point de depart
+
+3. CommandeDialog:
+   - Pas de probleme ici (seulement selection fournisseur)
+
+SOLUTION PROPOSEE:
+
+A. Listener sur la selection du ComboBox pour pre-remplir le prix:
+
+   medicamentCombo.valueProperty().addListener((obs, old, med) -> {
+       if (med != null && prixField.getText().isEmpty()) {
+           prixField.setText(String.format("%.2f", med.getPrixPublic()));
+       }
+   });
+
+B. Indication visuelle que le prix est pre-rempli:
+   - Prompt text: "Prix d'achat (pre-rempli avec le prix public)"
+   - Le champ reste editable pour ajustement
+
+C. Ne pre-remplir que si le champ est vide:
+   - Si l'utilisateur a deja saisi un prix, ne pas ecraser
+   - En mode edition, ne pas pre-remplir (le prix existant est charge)
+
+FICHIERS A MODIFIER:
+- LigneCommandeEditDialog.java (ajouter listener + pre-remplissage)
+
+PRIORITE: BASSE
+EFFORT: TRES FAIBLE (5 lignes de code)

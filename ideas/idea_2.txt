@@ -1,0 +1,61 @@
+IDEA 2 -- REMPLACER LES ALERTES MODALES PAR DES TOASTS/SNACKBARS
+=================================================================
+
+PROBLEME:
+Chaque operation reussie (ajout, modification, suppression) affiche un Alert
+modal qui BLOQUE l'interface jusqu'a ce que l'utilisateur clique "OK".
+C'est extremement perturbant pour du travail en lot.
+
+CONSTATS DETAILLES:
+
+1. AlertUtils.showSuccess() utilise showAndWait() -- BLOQUANT:
+   - MedicamentsController:188 "Medicament ajoute avec succes!"
+   - MedicamentsController:233 "Medicament modifie avec succes!"
+   - MedicamentsController:278 "Medicament supprime avec succes!"
+   - FournisseursController: 3 occurrences similaires
+   - UtilisateursController: 4 occurrences (ajout, modif, suppression, reset MDP)
+   - StockController: 3 occurrences
+   - CommandesController: 3 occurrences
+   - VentesController:416 "Vente enregistree avec succes!"
+   - DashboardController:382 "Rapport PDF genere avec succes"
+   Total: ~19 appels showAndWait() pour des messages de succes
+
+2. VentesController double-dialog:
+   - Apres une vente reussie (dialog 1: succes)
+   - Si alertes stock, un 2eme dialog s'affiche immediatement (ligne 422-424)
+   - L'utilisateur doit cliquer OK deux fois de suite
+
+3. Les messages d'erreur restent en modal (correct pour les erreurs)
+
+SOLUTION PROPOSEE:
+
+A. Creer un composant Toast/Snackbar non-bloquant:
+   - Position: bas-droite de la zone de contenu
+   - Auto-disparition apres 3 secondes
+   - Animation: slide-in depuis la droite + fade-out
+   - Variantes: success (vert), info (bleu), warning (orange)
+   - Bouton "X" pour fermer manuellement
+
+B. Modifier AlertUtils:
+   - showSuccess() -> affiche un toast NON bloquant
+   - showError() et showWarning() -> restent en modal (correct)
+   - showConfirm() -> reste en modal (correct)
+
+C. Patron de conception:
+   class ToastManager {
+       static void success(String message)  // toast vert, 3s
+       static void info(String message)     // toast bleu, 3s
+       static void warning(String message)  // toast orange, 5s
+   }
+
+D. Stacking: si plusieurs toasts arrivent, les empiler verticalement
+   avec un maximum de 3 visibles simultanement.
+
+FICHIERS A MODIFIER:
+- src/main/java/com/pharmacie/util/AlertUtils.java (modifier showSuccess)
+- Nouveau: src/main/java/com/pharmacie/view/components/Toast.java
+- src/main/resources/css/dashboard.css (styles toast)
+- Aucun changement dans les controllers (AlertUtils.showSuccess est deja appele)
+
+PRIORITE: HAUTE
+EFFORT: MOYEN (composant Toast + modification AlertUtils)

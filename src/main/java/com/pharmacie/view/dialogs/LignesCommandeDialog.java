@@ -87,39 +87,31 @@ public class LignesCommandeDialog extends Dialog<Void> {
         HBox infoBar = new HBox(16);
         infoBar.setAlignment(Pos.CENTER_LEFT);
         infoBar.setPadding(new Insets(12, 16, 12, 16));
-        infoBar.setStyle(
-            "-fx-background-color: -color-bg-secondary;" +
-            "-fx-background-radius: 12;" +
-            "-fx-border-color: -color-border;" +
-            "-fx-border-radius: 12;" +
-            "-fx-border-width: 1;"
-        );
+        infoBar.getStyleClass().add("commande-info-bar");
 
         SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
 
         Label fournisseurLabel = new Label(commande.getFournisseur().getNom());
-        fournisseurLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: 700; -fx-text-fill: -color-text-primary;");
+        fournisseurLabel.getStyleClass().add("commande-fournisseur");
 
         Label separateur1 = new Label("\u00B7");
-        separateur1.setStyle("-fx-text-fill: -color-text-muted; -fx-font-size: 16px;");
+        separateur1.getStyleClass().add("commande-separator");
 
         Label dateLabel = new Label(sdf.format(commande.getDateCommande()));
-        dateLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: -color-text-secondary;");
+        dateLabel.getStyleClass().add("commande-date");
 
         Label separateur2 = new Label("\u00B7");
-        separateur2.setStyle("-fx-text-fill: -color-text-muted; -fx-font-size: 16px;");
+        separateur2.getStyleClass().add("commande-separator");
 
         Label statutLabel = new Label(commande.getStatut());
-        String statutStyle = getStatutStyle(commande.getStatut());
-        statutLabel.setStyle(statutStyle);
+        statutLabel.getStyleClass().add("commande-statut-badge");
+        statutLabel.getStyleClass().add(getStatutStyleClass(commande.getStatut()));
 
         Region infoSpacer = new Region();
         HBox.setHgrow(infoSpacer, Priority.ALWAYS);
 
         totalLabel = new Label(FormatUtils.formatTotal(0));
-        totalLabel.setStyle(
-            "-fx-font-size: 18px; -fx-font-weight: 700; -fx-text-fill: -color-accent;"
-        );
+        totalLabel.getStyleClass().add("commande-total");
 
         infoBar.getChildren().addAll(fournisseurLabel, separateur1, dateLabel, separateur2, statutLabel, infoSpacer, totalLabel);
 
@@ -127,14 +119,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         if (!editable) {
             Label warningLabel = new Label("  Cette commande n'est plus modifiable (statut: " + commande.getStatut() + ")");
             warningLabel.setGraphic(Icons.withColor(Icons.info(), "#EF4444"));
-            warningLabel.setStyle(
-                "-fx-text-fill: -color-danger;" +
-                "-fx-font-size: 12px;" +
-                "-fx-font-weight: 500;" +
-                "-fx-padding: 8 12;" +
-                "-fx-background-color: -color-danger-light;" +
-                "-fx-background-radius: 8;"
-            );
+            warningLabel.getStyleClass().add("commande-warning");
             warningLabel.setMaxWidth(Double.MAX_VALUE);
             content.getChildren().add(warningLabel);
         }
@@ -251,16 +236,15 @@ public class LignesCommandeDialog extends Dialog<Void> {
     }
 
     /**
-     * Retourne le style CSS d'un badge de statut selon la valeur du statut.
+     * Retourne la classe CSS du badge de statut selon la valeur du statut.
      */
-    private String getStatutStyle(String statut) {
-        String base = "-fx-padding: 4 10; -fx-background-radius: 12; -fx-font-size: 11px; -fx-font-weight: 600;";
+    private String getStatutStyleClass(String statut) {
         if (StatutCommande.RECUE.name().equals(statut)) {
-            return base + "-fx-background-color: -color-success-light; -fx-text-fill: -color-success;";
+            return "commande-statut-recue";
         } else if (StatutCommande.ANNULEE.name().equals(statut)) {
-            return base + "-fx-background-color: -color-danger-light; -fx-text-fill: -color-danger;";
+            return "commande-statut-annulee";
         }
-        return base + "-fx-background-color: -color-warning-light; -fx-text-fill: #B45309;";
+        return "commande-statut-en-cours";
     }
 
     /**

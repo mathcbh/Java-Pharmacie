@@ -109,6 +109,22 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
         }
     }
 
+    /**
+     * Met à jour le mot de passe d'un utilisateur.
+     *
+     * @param id l'identifiant de l'utilisateur
+     * @param passwordHash le nouveau hash du mot de passe
+     * @throws SQLException erreur technique lors de la mise à jour
+     */
+    public void updatePassword(int id, String passwordHash) throws SQLException {
+        String sql = "UPDATE utilisateur SET password_hash = ? WHERE id = ?";
+        try (PreparedStatement ps = connexion.prepareStatement(sql)) {
+            ps.setString(1, passwordHash);
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        }
+    }
+
     @Override
     public boolean delete(Integer id) throws SQLException {
         String sql = "DELETE FROM utilisateur WHERE id = ?";

@@ -1,0 +1,97 @@
+IDEA 10 -- DESACTIVATION GLOBALE DES BOUTONS PENDANT LES OPERATIONS
+====================================================================
+
+PROBLEME:
+Pendant une operation CRUD asynchrone, seul le bouton declencheur est
+desactive. Les autres boutons restent actifs, permettant des operations
+concurrentes potentiellement problematiques.
+
+CONSTATS DETAILLES:
+
+1. Pattern actuel (tous les controllers):
+   handleAjouter() { addBtn.setDisable(true); ... }
+   handleModifier() { editBtn.setDisable(true); ... }
+   handleSupprimer() { deleteBtn.setDisable(true); ... }
+
+   -> Pendant handleSupprimer(), l'utilisateur peut cliquer handleAjouter()
+   -> Deux operations concurrentes sur la meme table
+
+2. Le bouton Actualiser n'est JAMAIS desactive:
+   handleActualiser() { loadData(); }  // aucun disable
+   -> Plusieurs clics rapides = plusieurs loadData() en parallele
+   -> Les resultats arrivent dans un ordre indetermine
+
+3. CommandesController -- pattern multi-phase:
+   Phase 1: addBtn.disable(true) -> charge fournisseurs en background
+   Phase 2: addBtn.disable(false) -> ouvre dialog
+   Phase 3: addBtn.disable(true) -> sauvegarde en background
+   -> Entre phase 1 et 2, d'autres boutons sont cliquables
+
+4. VentesController:
+   - validateBtn est desactive pendant la vente
+   - MAIS addToCartBtn reste actif -> l'utilisateur peut ajouter au panier
+     pendant que la vente est en cours de validation!
+
+SOLUTION PROPOSEE:
+
+A. Methode utilitaire pour disable/enable toute la toolbar:
+   private void setToolbarDisabled(boolean disabled) {
+       addBtn.setDisable(disabled);
+       editBtn.setDisable(disabled);
+       deleteBtn.setDisable(disabled);
+       refreshBtn.setDisable(disabled);
+       searchField.setDisable(disabled);
+       if (filterCombo != null) filterCombo.setDisable(disabled);
+   }
+
+B. Wrapper pour les operations async:
+   private void executeAsync(Runnable backgroundTask,
+                             Runnable onSuccess,
+                             Consumer<Exception> onError) {
+       setToolbarDisabled(true);
+       executor.execute(() -> {
+           try {
+               backgroundTask.run();
+               Platform.runLater(() -> {
+                   setToolbarDisabled(false);
+                   onSuccess.run();
+               });
+           } catch (Exception e) {
+               Platform.runLater(() -> {
+                   setToolbarDisabled(false);
+                   onError.accept(e);
+               });
+           }
+       });
+   }
+
+C. VentesController specifique:
+   - Pendant validation: desactiver addToCartBtn, medicamentCombo,
+     quantiteSpinner, ordonnanceCheck en plus de validateBtn
+
+D. Pour Actualiser, ajouter un flag isLoading:
+   private volatile boolean isLoading = false;
+
+   void loadData() {
+       if (isLoading) return;
+       isLoading = true;
+       refreshBtn.setDisable(true);
+       executor.execute(() -> {
+           // ...
+           Platform.runLater(() -> {
+               isLoading = false;
+               refreshBtn.setDisable(false);
+           });
+       });
+   }
+
+FICHIERS A MODIFIER:
+- MedicamentsController.java
+- FournisseursController.java
+- UtilisateursController.java
+- StockController.java
+- CommandesController.java
+- VentesController.java
+
+PRIORITE: MOYENNE
+EFFORT: MOYEN (pattern repetitif)

@@ -1,0 +1,88 @@
+IDEA 3 -- UNIFICATION DE LA PALETTE DE COULEURS
+=================================================
+
+PROBLEME:
+Il existe 3 palettes de couleurs differentes utilisees simultanement
+dans l'application, creant une incoherence visuelle subtile mais perceptible.
+
+CONSTATS DETAILLES:
+
+Palette 1 -- Design System CSS (Tailwind-inspired, dans dashboard.css:9-61):
+  -color-indigo:  #6366F1
+  -color-success: #10B981
+  -color-warning: #F59E0B
+  -color-danger:  #EF4444
+  -color-accent:  #059669
+
+Palette 2 -- "Flat UI" (dans les cell renderers et AlertBanner):
+  Info:    #3498db (au lieu de #6366F1)
+  Success: #2ecc71 / #27ae60 (au lieu de #10B981)
+  Warning: #f39c12 (au lieu de #F59E0B)
+  Danger:  #e74c3c (au lieu de #EF4444)
+
+  Fichiers concernes:
+  - StatutCommandeCell.java:37-43
+  - StatutStockCell.java:37-41
+  - DatePeremptionCell.java:41-44
+  - RoleCell.java:37-39
+  - AlertBanner.java:22-25
+  - Widget.java:72-82
+
+Palette 3 -- Apple SF (dans DashboardContentBuilder):
+  Accent:  #5856D6 (au lieu de #059669)
+  Gray:    #6E6E73 (au lieu de #94A3B8)
+  Danger:  #FF3B30 (au lieu de #EF4444)
+  Stock:   #5856D6, #34C759, #FF9500, #AF52DE, #5AC8FA
+
+Autres incoherences:
+  - RoleCell utilise #667eea pour indigo (4eme variante!)
+  - Drawer.java:61 utilise #007aff (bleu iOS) pour le logo
+  - Drawer.java:227 utilise #e74c3c pour le bouton deconnexion
+
+SOLUTION PROPOSEE:
+
+A. Definir des constantes Java centralisees:
+   class DesignTokens {
+       static final String INDIGO  = "#6366F1";
+       static final String SUCCESS = "#10B981";
+       static final String WARNING = "#F59E0B";
+       static final String DANGER  = "#EF4444";
+       static final String ACCENT  = "#059669";
+       static final String TEXT_PRIMARY   = "#0F172A";
+       static final String TEXT_SECONDARY = "#475569";
+       static final String TEXT_MUTED     = "#94A3B8";
+   }
+
+B. Migrer tous les cell renderers vers des classes CSS:
+   - StatutCommandeCell -> getStyleClass().add("statut-en-cours") au lieu de setStyle()
+   - StatutStockCell    -> getStyleClass().add("statut-rupture")
+   - DatePeremptionCell -> getStyleClass().add("peremption-expiree")
+   - RoleCell           -> getStyleClass().add("role-pharmacien")
+
+   Note: Les classes CSS .order-status-en_cours, .order-status-recue,
+   .order-status-annulee existent DEJA dans dashboard.css:1292-1305
+   mais ne sont JAMAIS utilisees!
+
+C. Aligner AlertBanner sur les tokens CSS existants:
+   AlertType.INFO    -> #6366F1 (au lieu de #3498db)
+   AlertType.SUCCESS -> #10B981 (au lieu de #2ecc71)
+   AlertType.WARNING -> #F59E0B (au lieu de #f39c12)
+   AlertType.DANGER  -> #EF4444 (au lieu de #e74c3c)
+
+D. Aligner DashboardContentBuilder:
+   ACCENT_COLOR -> supprimer (inutilise)
+   GRAY_COLOR   -> #94A3B8 ou utiliser -color-text-muted
+   DANGER_COLOR -> #EF4444
+
+FICHIERS A MODIFIER:
+- Nouveau: src/main/java/com/pharmacie/util/DesignTokens.java
+- StatutCommandeCell.java, StatutStockCell.java, DatePeremptionCell.java, RoleCell.java
+- AlertBanner.java
+- Widget.java
+- DashboardContentBuilder.java
+- Drawer.java
+- ProgressItem.java
+- dashboard.css (activer les classes .order-status-* existantes)
+
+PRIORITE: HAUTE
+EFFORT: MOYEN (remplacement mecanique de ~40 valeurs de couleur)

@@ -69,6 +69,7 @@ public class StockController {
     private FilteredList<Stock> filteredList;
     private IStockService stockService;
     private IMedicamentService medicamentService;
+    private com.pharmacie.view.components.StatusBar statusBar;
 
     private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 
@@ -83,6 +84,14 @@ public class StockController {
         setupTable();
         setupSearch();
         setupPermissions();
+        setupExport();
+        com.pharmacie.view.components.SearchField.wrap(searchField);
+
+        statusBar = new com.pharmacie.view.components.StatusBar();
+        if (tableView.getParent() instanceof javafx.scene.layout.VBox) {
+            ((javafx.scene.layout.VBox) tableView.getParent()).getChildren().add(statusBar);
+        }
+
         loadData();
     }
 
@@ -146,6 +155,52 @@ public class StockController {
                 return s.getDatePeremption();
             }
         }));
+
+        tableView.setRowFactory(new com.pharmacie.view.components.DoubleClickRowFactory<Stock>(new com.pharmacie.view.components.DoubleClickRowFactory.RowAction<Stock>() {
+            @Override
+            public void execute(Stock item) {
+                handleModifier();
+            }
+        }));
+
+        final javafx.scene.control.ContextMenu contextMenu = new javafx.scene.control.ContextMenu();
+        javafx.scene.control.MenuItem editItem = new javafx.scene.control.MenuItem("Modifier");
+        editItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleModifier();
+            }
+        });
+        javafx.scene.control.MenuItem deleteItem = new javafx.scene.control.MenuItem("Supprimer");
+        deleteItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleSupprimer();
+            }
+        });
+        javafx.scene.control.MenuItem refreshItem = new javafx.scene.control.MenuItem("Actualiser");
+        refreshItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleActualiser();
+            }
+        });
+        javafx.scene.control.MenuItem exportItem = new javafx.scene.control.MenuItem("Exporter PDF");
+        exportItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleExportPDF();
+            }
+        });
+        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) {
+            exportItem.setVisible(false);
+        }
+        contextMenu.getItems().addAll(editItem, deleteItem, new javafx.scene.control.SeparatorMenuItem(), exportItem, refreshItem);
+        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) {
+            editItem.setVisible(false);
+            deleteItem.setVisible(false);
+        }
+        tableView.setContextMenu(contextMenu);
     }
 
     private void setupSearch() {
@@ -158,6 +213,7 @@ public class StockController {
     }
 
     private void loadData() {
+        tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.loading());
         executor.execute(new Runnable() {
             public void run() {
                 try {
@@ -173,6 +229,12 @@ public class StockController {
                                 }
                             });
                             tableView.setItems(filteredList);
+                            if (stockList.isEmpty()) {
+                                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.noData("lot de stock"));
+                            }
+                            if (statusBar != null) {
+                                statusBar.updateCount(stockList.size(), stockList.size());
+                            }
                             applyFilters();
                         }
                     });
@@ -221,11 +283,22 @@ public class StockController {
                 return matchesSearch && matchesFilter;
             }
         });
+
+        if (statusBar != null && filteredList != null) {
+            statusBar.updateCount(filteredList.size(), stockList.size());
+        }
+    }
+
+    private void setToolbarDisabled(boolean disabled) {
+        addBtn.setDisable(disabled);
+        editBtn.setDisable(disabled);
+        deleteBtn.setDisable(disabled);
+        refreshBtn.setDisable(disabled);
     }
 
     @FXML
     private void handleAjouter() {
-        addBtn.setDisable(true);
+        setToolbarDisabled(true);
 
         // Phase 1 : charger les médicaments en background
         executor.execute(new Runnable() {
@@ -236,13 +309,13 @@ public class StockController {
                     // Phase 2 : afficher le dialog sur le thread FX
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            addBtn.setDisable(false);
+                            setToolbarDisabled(false);
                             StockDialog dialog = new StockDialog(medicaments, null);
                             Optional<Stock> result = dialog.showAndWait();
 
                             if (result.isPresent()) {
                                 final Stock stock = result.get();
-                                addBtn.setDisable(true);
+                                setToolbarDisabled(true);
 
                                 // Phase 3 : sauvegarder en background
                                 executor.execute(new Runnable() {
@@ -251,7 +324,7 @@ public class StockController {
                                             stockService.creerStock(stock);
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
-                                                    addBtn.setDisable(false);
+                                                    setToolbarDisabled(false);
                                                     loadData();
                                                     AlertUtils.showSuccess("Lot de stock ajouté avec succès!");
                                                 }
@@ -259,14 +332,14 @@ public class StockController {
                                         } catch (final DroitsInsuffisantsException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
-                                                    addBtn.setDisable(false);
+                                                    setToolbarDisabled(false);
                                                     AlertUtils.showWarning("Droits insuffisants", e.getMessage());
                                                 }
                                             });
                                         } catch (final SQLException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
-                                                    addBtn.setDisable(false);
+                                                    setToolbarDisabled(false);
                                                     AlertUtils.showError("Erreur", "Impossible d'ajouter le stock: " + e.getMessage());
                                                 }
                                             });
@@ -279,7 +352,7 @@ public class StockController {
                 } catch (final SQLException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            addBtn.setDisable(false);
+                            setToolbarDisabled(false);
                             AlertUtils.showError("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
                         }
                     });
@@ -296,7 +369,7 @@ public class StockController {
             return;
         }
 
-        editBtn.setDisable(true);
+        setToolbarDisabled(true);
 
         // Phase 1 : charger les médicaments en background
         executor.execute(new Runnable() {
@@ -307,13 +380,13 @@ public class StockController {
                     // Phase 2 : afficher le dialog sur le thread FX
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            editBtn.setDisable(false);
+                            setToolbarDisabled(false);
                             StockDialog dialog = new StockDialog(medicaments, selected);
                             Optional<Stock> result = dialog.showAndWait();
 
                             if (result.isPresent()) {
                                 final Stock stock = result.get();
-                                editBtn.setDisable(true);
+                                setToolbarDisabled(true);
 
                                 // Phase 3 : sauvegarder en background
                                 executor.execute(new Runnable() {
@@ -322,7 +395,7 @@ public class StockController {
                                             stockService.modifierStock(stock);
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
-                                                    editBtn.setDisable(false);
+                                                    setToolbarDisabled(false);
                                                     loadData();
                                                     AlertUtils.showSuccess("Stock modifié avec succès!");
                                                 }
@@ -330,14 +403,14 @@ public class StockController {
                                         } catch (final DroitsInsuffisantsException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
-                                                    editBtn.setDisable(false);
+                                                    setToolbarDisabled(false);
                                                     AlertUtils.showWarning("Droits insuffisants", e.getMessage());
                                                 }
                                             });
                                         } catch (final SQLException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
-                                                    editBtn.setDisable(false);
+                                                    setToolbarDisabled(false);
                                                     AlertUtils.showError("Erreur", "Impossible de modifier le stock: " + e.getMessage());
                                                 }
                                             });
@@ -350,7 +423,7 @@ public class StockController {
                 } catch (final SQLException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            editBtn.setDisable(false);
+                            setToolbarDisabled(false);
                             AlertUtils.showError("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
                         }
                     });
@@ -372,14 +445,14 @@ public class StockController {
         );
         if (confirm) {
             final int stockId = selected.getId();
-            deleteBtn.setDisable(true);
+            setToolbarDisabled(true);
             executor.execute(new Runnable() {
                 public void run() {
                     try {
                         stockService.supprimerStock(stockId);
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                deleteBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 loadData();
                                 AlertUtils.showSuccess("Lot de stock supprimé!");
                             }
@@ -387,14 +460,14 @@ public class StockController {
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                deleteBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showWarning("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                deleteBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showError("Erreur", "Impossible de supprimer le stock: " + e.getMessage());
                             }
                         });
@@ -407,5 +480,59 @@ public class StockController {
     @FXML
     private void handleActualiser() {
         loadData();
+    }
+
+    /**
+     * Configure le bouton d'export PDF dans la barre d'outils (Pharmacien uniquement).
+     */
+    private void setupExport() {
+        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) return;
+
+        Button exportBtn = new Button("Exporter PDF");
+        exportBtn.setGraphic(Icons.download());
+        exportBtn.getStyleClass().add("btn-compact");
+        exportBtn.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleExportPDF();
+            }
+        });
+
+        // Ajouter a la barre d'outils (le HBox parent du champ de recherche)
+        if (searchField.getParent() instanceof javafx.scene.layout.HBox) {
+            javafx.scene.layout.HBox toolbar = (javafx.scene.layout.HBox) searchField.getParent();
+            toolbar.getChildren().add(exportBtn);
+        }
+    }
+
+    /**
+     * Exporte le stock visible en PDF.
+     */
+    private void handleExportPDF() {
+        javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+        fc.setTitle("Exporter le stock en PDF");
+        fc.setInitialFileName("stock.pdf");
+        fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("PDF", "*.pdf"));
+        java.io.File fichier = fc.showSaveDialog(tableView.getScene().getWindow());
+        if (fichier == null) return;
+
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat(DateFormatConstants.UI_DATE);
+        java.util.List<String> colonnes = java.util.Arrays.asList("ID", "M\u00e9dicament", "Quantit\u00e9", "Seuil Min.", "Date P\u00e9remption");
+        java.util.List<String[]> lignes = new java.util.ArrayList<String[]>();
+        for (Stock s : tableView.getItems()) {
+            lignes.add(new String[]{
+                String.valueOf(s.getId()),
+                s.getMedicament().getNomCommercial(),
+                String.valueOf(s.getQuantite()),
+                String.valueOf(s.getSeuilMinimum()),
+                s.getDatePeremption() != null ? sdf.format(s.getDatePeremption()) : ""
+            });
+        }
+        try {
+            com.pharmacie.util.PdfExporter.exporterTable("Stock", colonnes, lignes, fichier, stockList.size());
+            AlertUtils.showSuccess("Export PDF g\u00e9n\u00e9r\u00e9 : " + fichier.getName());
+        } catch (Exception ex) {
+            AlertUtils.showError("Erreur d'export", ex.getMessage());
+        }
     }
 }

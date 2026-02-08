@@ -29,7 +29,11 @@ public class MedicamentListCell extends ListCell<Medicament> {
         if (empty || item == null) {
             setText(null);
         } else {
-            setText(item.getNomCommercial() + " - " + item.getDosage());
+            String label = item.getNomCommercial() + " - " + item.getDosage();
+            if (item.isNecessiteOrdonnance()) {
+                label += "  [Rx]";
+            }
+            setText(label);
         }
     }
 }

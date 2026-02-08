@@ -1,0 +1,59 @@
+package com.pharmacie.view.components;
+
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+
+/**
+ * Barre de statut affichant le nombre de resultats et le filtre actif.
+ */
+public class StatusBar extends HBox {
+
+    private Label countLabel;
+    private Label filterLabel;
+
+    public StatusBar() {
+        getStyleClass().add("status-bar");
+        setAlignment(Pos.CENTER_LEFT);
+        setSpacing(12);
+
+        countLabel = new Label();
+        countLabel.getStyleClass().add("status-count");
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        filterLabel = new Label();
+        filterLabel.getStyleClass().add("status-filter");
+        filterLabel.setVisible(false);
+        filterLabel.setManaged(false);
+
+        getChildren().addAll(countLabel, spacer, filterLabel);
+    }
+
+    public void updateCount(int filtered, int total) {
+        if (filtered == total) {
+            countLabel.setText(total + " element" + (total > 1 ? "s" : ""));
+        } else {
+            countLabel.setText(filtered + " / " + total + " element" + (total > 1 ? "s" : ""));
+        }
+    }
+
+    public void setFilterText(String filter) {
+        if (filter != null && !filter.isEmpty()) {
+            filterLabel.setText("Filtre: \"" + filter + "\"");
+            filterLabel.setVisible(true);
+            filterLabel.setManaged(true);
+        } else {
+            clearFilter();
+        }
+    }
+
+    public void clearFilter() {
+        filterLabel.setText("");
+        filterLabel.setVisible(false);
+        filterLabel.setManaged(false);
+    }
+}

@@ -1,0 +1,62 @@
+IDEA 1 -- LOADING STATES & FEEDBACK VISUEL
+=============================================
+
+PROBLEME:
+Il n'existe AUCUN indicateur de chargement dans toute l'application.
+Toutes les operations asynchrones (ExecutorService) sont silencieuses cote UI.
+
+CONSTATS DETAILLES:
+
+1. Tables CRUD (6 vues):
+   - Pendant le chargement initial, le placeholder affiche "Aucune donnee"
+   - Impossible de distinguer "en cours de chargement" vs "vraiment vide"
+   - Fichiers: MedicamentsController, FournisseursController, UtilisateursController,
+     StockController, CommandesController, VentesController
+
+2. Login:
+   - LoginController.java:80 -- le bouton est disable sans aucun spinner
+   - L'authentification BCrypt tourne en arriere-plan sans feedback
+   - Pas de texte "Connexion en cours..." ni de ProgressIndicator
+
+3. Dashboard:
+   - Les WidgetCards affichent "0" pendant le chargement, puis sautent aux vraies valeurs
+   - Seul le texte "Chargement..." existe dans DashboardContentBuilder:156 pour les stocks
+   - Les erreurs de chargement sont loguees mais JAMAIS affichees a l'utilisateur
+     (DashboardController:208)
+
+4. Ventes -- validation:
+   - handleValidateSale() bloque le bouton sans aucun indicateur visuel
+   - Thread + join pattern (VentesController:367)
+
+SOLUTION PROPOSEE:
+
+A. Creer un composant LoadingOverlay (StackPane avec ProgressIndicator):
+   - Superpose un spinner semi-transparent sur le contenu pendant le chargement
+   - Methodes: show() / hide()
+
+B. Tables: remplacer le placeholder pendant le chargement:
+   - AVANT loadData(): table.setPlaceholder(new ProgressIndicator())
+   - APRES loadData() vide: table.setPlaceholder(emptyStateNode)
+   - A implementer dans: TableViewHelper.java ou chaque controller
+
+C. Login: ajouter un ProgressIndicator a cote du bouton:
+   - Changer le texte du bouton: "Se connecter" -> "Connexion..."
+   - Afficher un petit spinner a droite du bouton
+
+D. Dashboard: afficher un bandeau d'erreur si le chargement echoue:
+   - Utiliser AlertBanner.danger() au lieu du simple LOGGER.log()
+
+FICHIERS A MODIFIER:
+- src/main/java/com/pharmacie/util/TableViewHelper.java
+- src/main/java/com/pharmacie/controller/LoginController.java
+- src/main/java/com/pharmacie/controller/DashboardController.java
+- src/main/java/com/pharmacie/controller/MedicamentsController.java
+- src/main/java/com/pharmacie/controller/FournisseursController.java
+- src/main/java/com/pharmacie/controller/UtilisateursController.java
+- src/main/java/com/pharmacie/controller/StockController.java
+- src/main/java/com/pharmacie/controller/CommandesController.java
+- src/main/java/com/pharmacie/controller/VentesController.java
+- src/main/resources/fxml/login.fxml (ajouter ProgressIndicator)
+
+PRIORITE: HAUTE
+EFFORT: MOYEN (pattern repetitif sur 8 controllers)

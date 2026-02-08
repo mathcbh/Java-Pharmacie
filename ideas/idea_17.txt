@@ -1,0 +1,84 @@
+IDEA 17 -- AMELIORATION DU FORMULAIRE DE VENTE
+===============================================
+
+PROBLEME:
+Le module de vente manque de fonctionnalites pour un usage fluide:
+pas de bouton "vider panier", pas d'indication d'ordonnance sur les
+medicaments, pas de feedback pendant la validation.
+
+CONSTATS DETAILLES:
+
+1. Pas de bouton "Vider le panier":
+   - L'utilisateur doit supprimer les items un par un avec le "X"
+   - Pas de reset rapide apres une erreur ou un changement d'avis
+
+2. Pas d'indication d'ordonnance dans le ComboBox:
+   - ComboBox affiche "NomCommercial - Dosage" (via MedicamentListCell)
+   - Le medicament peut necessiter une ordonnance mais rien ne l'indique
+   - L'utilisateur decouvre le probleme seulement a la validation
+
+3. Panier sans indication visuelle:
+   - Les items dans le panier ne montrent pas si ordonnance requise
+   - Pas de sous-total par ligne visible
+   - La colonne "Actions" (ventes.fxml:62) a un header vide (text="")
+
+4. Checkout flow:
+   - Le total se met a jour mais pas de recapitulatif avant validation
+   - Pas de loading pendant la validation (thread + join)
+   - Succes = dialog modal bloquant (cf. idea_2)
+   - Si alertes stock, 2eme dialog modal immediat
+
+5. Historique -- cache memoire:
+   - lignesVenteCache pre-charge TOUTES les lignes de TOUTES les ventes
+   - VentesController:274-282 -- O(n) requetes DB au chargement
+   - Pas de pagination, pas de lazy loading
+   - Recherche dans le cache est O(n*m) a chaque frappe
+
+6. Cart placeholder inconsistant:
+   - ventes.fxml:55 -- un seul Label "Le panier est vide"
+   - Les autres vues utilisent 2 labels (titre + hint)
+
+SOLUTION PROPOSEE:
+
+A. Bouton "Vider le panier":
+   - Ajouter un bouton "Vider" a cote de "Valider la vente"
+   - Avec confirmation: "Vider tout le panier ?"
+   - Desactive quand le panier est vide
+
+B. Indication ordonnance dans le ComboBox:
+   - MedicamentListCell: afficher une icone/badge si necessiteOrdonnance
+   - Exemple: "Doliprane - 500mg [Rx]" ou icone d'ordonnance
+   - Couleur differente pour les medicaments sur ordonnance
+
+C. Indication ordonnance dans le panier:
+   - Ajouter une colonne "Ordo." dans la table du panier
+   - Ou un badge dans la colonne nom du medicament
+
+D. Recapitulatif avant validation:
+   - Au clic sur "Valider", afficher un dialog de recap:
+     * Liste des medicaments + quantites + prix
+     * Total
+     * Ordonnance requise: Oui/Non
+     * Bouton "Confirmer la vente" / "Annuler"
+
+E. Loading pendant validation:
+   - ProgressIndicator sur le bouton "Valider"
+   - Desactiver tout le formulaire de vente pendant le traitement
+
+F. Nommer la colonne Actions:
+   - Remplacer text="" par text="Actions" ou un symbole
+
+G. Pagination de l'historique (optionnel avance):
+   - Charger les 50 dernieres ventes par defaut
+   - Bouton "Charger plus" ou scroll infini
+   - Elimine le besoin du cache complet en memoire
+
+FICHIERS A MODIFIER:
+- ventes.fxml (bouton vider, colonne ordonnance, header Actions)
+- VentesController.java (handleViderPanier, recap dialog, loading)
+- MedicamentListCell.java (badge ordonnance)
+- Optionnel: VenteService.java (pagination)
+- dashboard.css (styles badge ordonnance)
+
+PRIORITE: MOYENNE
+EFFORT: MOYEN-ELEVE

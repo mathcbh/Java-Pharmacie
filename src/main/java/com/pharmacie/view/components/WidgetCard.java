@@ -64,13 +64,6 @@ public class WidgetCard extends HBox {
     }
 
     /**
-     * Constructeur de compatibilité (ignore trend).
-     */
-    public WidgetCard(Node icon, String value, String text, Style style, String trend) {
-        this(icon, value, text, style);
-    }
-
-    /**
      * Enum avec couleurs associées.
      */
     public enum Style {
@@ -85,10 +78,6 @@ public class WidgetCard extends HBox {
             this.color = color;
         }
 
-        public String getCssClass() {
-            return name().toLowerCase();
-        }
-
         public String getColor() {
             return color;
         }
@@ -100,10 +89,6 @@ public class WidgetCard extends HBox {
 
     public void setText(String text) {
         textLabel.setText(text);
-    }
-
-    public void setTrend(String trend) {
-        // Non utilise
     }
 
     // ========== Factory methods avec couleurs distinctes ==========

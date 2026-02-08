@@ -5,10 +5,12 @@ import com.pharmacie.util.ValidationUtils;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Insets;
+import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -24,7 +26,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
 
     private TextField nomField;
     private TextField principeField;
-    private TextField formeField;
+    private ComboBox<String> formeCombo;
     private TextField dosageField;
     private TextField prixField;
     private CheckBox ordonnanceCheck;
@@ -58,8 +60,21 @@ public class MedicamentDialog extends Dialog<Medicament> {
         principeField = new TextField();
         principeField.setPromptText("Ex: Paracétamol");
 
-        formeField = new TextField();
-        formeField.setPromptText("Ex: Comprimé, Sirop, Crème...");
+        formeCombo = new ComboBox<String>();
+        formeCombo.setEditable(true);
+        formeCombo.setPromptText("Sélectionner ou saisir...");
+        formeCombo.setPrefWidth(250);
+        formeCombo.getItems().addAll(
+            "Comprimé", "Comprimé effervescent", "Comprimé enrobé",
+            "Gélule", "Sirop", "Solution buvable", "Suspension buvable",
+            "Poudre", "Granulés", "Sachet",
+            "Crème", "Pommade", "Gel", "Lotion",
+            "Collyre", "Solution ophtalmique",
+            "Suppositoire", "Ovule",
+            "Solution injectable", "Ampoule",
+            "Spray nasal", "Spray buccal",
+            "Inhalateur", "Patch transdermique"
+        );
 
         dosageField = new TextField();
         dosageField.setPromptText("Ex: 500mg, 100ml...");
@@ -73,7 +88,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
         if (medicament != null) {
             nomField.setText(medicament.getNomCommercial());
             principeField.setText(medicament.getPrincipeActif());
-            formeField.setText(medicament.getFormeGalenique());
+            formeCombo.setValue(medicament.getFormeGalenique());
             dosageField.setText(medicament.getDosage());
             prixField.setText(String.format("%.2f", medicament.getPrixPublic()));
             ordonnanceCheck.setSelected(medicament.isNecessiteOrdonnance());
@@ -84,7 +99,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
         grid.add(new Label("Principe actif *"), 0, 1);
         grid.add(principeField, 1, 1);
         grid.add(new Label("Forme galénique *"), 0, 2);
-        grid.add(formeField, 1, 2);
+        grid.add(formeCombo, 1, 2);
         grid.add(new Label("Dosage *"), 0, 3);
         grid.add(dosageField, 1, 3);
         grid.add(new Label("Prix public (€) *"), 0, 4);
@@ -107,7 +122,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
 
         nomField.textProperty().addListener(validationListener);
         principeField.textProperty().addListener(validationListener);
-        formeField.textProperty().addListener(validationListener);
+        formeCombo.getEditor().textProperty().addListener(validationListener);
         dosageField.textProperty().addListener(validationListener);
         prixField.textProperty().addListener(validationListener);
 
@@ -123,12 +138,19 @@ public class MedicamentDialog extends Dialog<Medicament> {
                 return null;
             }
         });
+
+        Platform.runLater(new Runnable() {
+            @Override
+            public void run() {
+                nomField.requestFocus();
+            }
+        });
     }
 
     private void validateForm(Button saveButton) {
         boolean valid = !nomField.getText().trim().isEmpty()
             && !principeField.getText().trim().isEmpty()
-            && !formeField.getText().trim().isEmpty()
+            && !(formeCombo.getEditor().getText() == null || formeCombo.getEditor().getText().trim().isEmpty())
             && !dosageField.getText().trim().isEmpty()
             && ValidationUtils.isValidPrice(prixField.getText());
 
@@ -142,7 +164,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
         }
         m.setNomCommercial(nomField.getText().trim());
         m.setPrincipeActif(principeField.getText().trim());
-        m.setFormeGalenique(formeField.getText().trim());
+        m.setFormeGalenique(formeCombo.getEditor().getText().trim());
         m.setDosage(dosageField.getText().trim());
         m.setPrixPublic(ValidationUtils.parsePrice(prixField.getText()));
         m.setNecessiteOrdonnance(ordonnanceCheck.isSelected());

@@ -28,9 +28,9 @@ public class DatePeremptionCell extends TableCell<Stock, String> {
     @Override
     protected void updateItem(String item, boolean empty) {
         super.updateItem(item, empty);
+        getStyleClass().removeAll("peremption-expiree", "peremption-critique");
         if (empty || item == null) {
             setText(null);
-            setStyle("");
         } else {
             setText(item);
             Stock stock = getTableRow().getItem();
@@ -38,13 +38,12 @@ public class DatePeremptionCell extends TableCell<Stock, String> {
                 StatutPeremption statut = DateFormatConstants.evaluerPeremption(stock.getDatePeremption());
                 switch (statut) {
                     case PERIME:
-                        setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
+                        getStyleClass().add("peremption-expiree");
                         break;
                     case CRITIQUE:
-                        setStyle("-fx-text-fill: #f39c12; -fx-font-weight: bold;");
+                        getStyleClass().add("peremption-critique");
                         break;
                     default:
-                        setStyle("");
                         break;
                 }
             }

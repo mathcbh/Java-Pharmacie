@@ -27,8 +27,8 @@ public class LoginController {
     private static final String APP_CSS = "/css/dashboard.css";
     private static final int DASHBOARD_WIDTH = 1200;
     private static final int DASHBOARD_HEIGHT = 800;
-    private static final int DASHBOARD_MIN_WIDTH = 1920;
-    private static final int DASHBOARD_MIN_HEIGHT = 1080;
+    private static final int DASHBOARD_MIN_WIDTH = 1024;
+    private static final int DASHBOARD_MIN_HEIGHT = 700;
 
     @FXML
     private TextField loginField;
@@ -79,6 +79,7 @@ public class LoginController {
 
         loginButton.setDisable(true);
         errorLabel.setVisible(false);
+        loginButton.setText("Connexion...");
 
         executor.execute(new Runnable() {
             public void run() {
@@ -86,12 +87,14 @@ public class LoginController {
                     final Utilisateur utilisateur = authentificationService.connexion(login, password);
                     Platform.runLater(new Runnable() {
                         public void run() {
+                            loginButton.setText("Se connecter");
                             ouvrirDashboard();
                         }
                     });
                 } catch (final AuthentificationException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
+                            loginButton.setText("Se connecter");
                             afficherErreur(e.getMessage());
                             loginButton.setDisable(false);
                         }
@@ -119,14 +122,25 @@ public class LoginController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/dashboard.fxml"));
             Parent root = loader.load();
 
-            Stage stage = (Stage) loginButton.getScene().getWindow();
-            Scene scene = new Scene(root, DASHBOARD_WIDTH, DASHBOARD_HEIGHT);
-            scene.getStylesheets().add(getClass().getResource(APP_CSS).toExternalForm());
-            stage.setScene(scene);
-            stage.setTitle("Dauphine Pharmacie - Dashboard");
-            stage.setMinWidth(DASHBOARD_MIN_WIDTH);
-            stage.setMinHeight(DASHBOARD_MIN_HEIGHT);
-            stage.setMaximized(true);
+            final Stage stage = (Stage) loginButton.getScene().getWindow();
+            final Parent loginRoot = loginButton.getScene().getRoot();
+            final Scene dashScene = new Scene(root, DASHBOARD_WIDTH, DASHBOARD_HEIGHT);
+            dashScene.getStylesheets().add(getClass().getResource(APP_CSS).toExternalForm());
+
+            javafx.animation.FadeTransition fadeOut = new javafx.animation.FadeTransition(
+                    javafx.util.Duration.millis(200), loginRoot);
+            fadeOut.setToValue(0);
+            fadeOut.setOnFinished(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+                @Override
+                public void handle(javafx.event.ActionEvent e) {
+                    stage.setScene(dashScene);
+                    stage.setTitle("Dauphine Pharmacie - Dashboard");
+                    stage.setMinWidth(DASHBOARD_MIN_WIDTH);
+                    stage.setMinHeight(DASHBOARD_MIN_HEIGHT);
+                    stage.setMaximized(true);
+                }
+            });
+            fadeOut.play();
 
         } catch (IOException e) {
             afficherErreur("Erreur lors de l'ouverture du dashboard: " + e.getMessage());

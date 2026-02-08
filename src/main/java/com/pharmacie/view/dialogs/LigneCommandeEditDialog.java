@@ -85,6 +85,15 @@ public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
         quantiteSpinner = new Spinner<Integer>(1, 10000, 1);
         quantiteSpinner.setEditable(true);
         quantiteSpinner.setPrefWidth(120);
+        quantiteSpinner.getEditor().setTextFormatter(new javafx.scene.control.TextFormatter<String>(new java.util.function.UnaryOperator<javafx.scene.control.TextFormatter.Change>() {
+            @Override
+            public javafx.scene.control.TextFormatter.Change apply(javafx.scene.control.TextFormatter.Change change) {
+                if (change.getText().matches("[0-9]*")) {
+                    return change;
+                }
+                return null;
+            }
+        }));
 
         // Prix field
         prixField = new TextField();
@@ -122,6 +131,14 @@ public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
                 validateForm(saveButton);
             }
         });
+        medicamentCombo.valueProperty().addListener(new ChangeListener<Medicament>() {
+            @Override
+            public void changed(ObservableValue<? extends Medicament> obs, Medicament old, Medicament newVal) {
+                if (newVal != null && prixField.getText().isEmpty()) {
+                    prixField.setText(String.format("%.2f", newVal.getPrixPublic()));
+                }
+            }
+        });
         prixField.textProperty().addListener(new ChangeListener<String>() {
             @Override
             public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
@@ -138,6 +155,13 @@ public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
                     return createLigneCommande();
                 }
                 return null;
+            }
+        });
+
+        javafx.application.Platform.runLater(new Runnable() {
+            @Override
+            public void run() {
+                medicamentCombo.requestFocus();
             }
         });
     }

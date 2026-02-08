@@ -1,0 +1,75 @@
+IDEA 18 -- UNIFORMISATION DES TABLES (COLONNES, RESIZE, HEADERS)
+================================================================
+
+PROBLEME:
+Les TableView ont des comportements inconsistants: pas de resize policy,
+headers cryptiques ("N"), largeurs fixes, pas de tri persistent.
+
+CONSTATS DETAILLES:
+
+1. Aucune table ne definit columnResizePolicy:
+   - Par defaut: UNCONSTRAINED_RESIZE_POLICY
+   - Les colonnes ne remplissent pas l'espace disponible
+   - Sur un ecran large, il y a du vide a droite de la table
+   - Fichiers: tous les FXML de vues CRUD
+
+2. Headers inconsistants "N" vs "ID":
+   - medicaments.fxml:50 -> "ID"
+   - stock.fxml:51 -> "ID"
+   - fournisseurs.fxml:49 -> "ID"
+   - utilisateurs.fxml:52 -> "ID"
+   - ventes.fxml:95 -> "N" (cryptique)
+   - commandes.fxml:52 -> "N" (cryptique)
+   -> "N" signifie "Numero" mais est ambigu
+
+3. Colonnes avec largeurs fixes:
+   - Toutes les colonnes utilisent prefWidth + minWidth
+   - Pas de maxWidth ni de proportionnalite
+   - Les totaux de prefWidth varient entre 730px et 890px selon les vues
+   - Sur un ecran 1920px avec sidebar 260px, la table a ~1500px disponibles
+     mais les colonnes n'en utilisent que ~800px
+
+4. Pas de Separator utilise:
+   - ventes.fxml importe Separator (ligne 8) mais ne l'utilise jamais
+   - Aucune vue n'utilise de separateur visuel dans la toolbar
+
+5. Date de peremption absente de la table medicaments:
+   - Le spec definit "Date de Peremption" comme attribut de Medicament
+   - Mais dans medicaments.fxml, cette colonne n'existe pas
+   - Elle est dans stock.fxml (correctement) car c'est un attribut de Stock
+   - OK architecturalement mais peut surprendre l'utilisateur
+
+SOLUTION PROPOSEE:
+
+A. Appliquer CONSTRAINED_RESIZE_POLICY partout:
+   Dans TableViewHelper.configure():
+   table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+   -> Toutes les colonnes se repartissent proportionnellement
+   -> Modification en UN SEUL endroit, appliquee a toutes les tables
+
+B. Uniformiser les headers:
+   - Remplacer "N" par "N deg" dans ventes.fxml et commandes.fxml
+   - OU utiliser "ID" partout pour la coherence
+
+C. Definir des proportions relatives pour les colonnes:
+   Au lieu de prefWidth fixe, utiliser:
+   col.prefWidthProperty().bind(table.widthProperty().multiply(0.15));
+
+   Ou plus simplement, garder prefWidth comme hint et laisser
+   CONSTRAINED_RESIZE_POLICY faire le reste.
+
+D. Ajouter une colonne d'action dans les tables CRUD:
+   - Icone crayon pour modifier, icone poubelle pour supprimer
+   - En plus des boutons toolbar (redundance intentionnelle)
+   - ActionButtonCell existe deja pour le panier de ventes
+
+E. Supprimer l'import inutile de Separator dans ventes.fxml
+
+FICHIERS A MODIFIER:
+- src/main/java/com/pharmacie/util/TableViewHelper.java (resize policy)
+- ventes.fxml (header "N" -> "N deg", supprimer import Separator)
+- commandes.fxml (header "N" -> "N deg")
+- Optionnel: 6 FXML (colonnes d'action)
+
+PRIORITE: MOYENNE-BASSE
+EFFORT: FAIBLE (surtout le resize policy = 1 ligne)

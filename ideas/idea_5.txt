@@ -1,0 +1,97 @@
+IDEA 5 -- VALIDATION INLINE DANS LES DIALOGS
+=============================================
+
+PROBLEME:
+Aucun dialog ne fournit de feedback de validation en temps reel.
+Le seul indicateur est le bouton "Enregistrer" grise/actif -- l'utilisateur
+ne sait pas POURQUOI le bouton est desactive.
+
+CONSTATS DETAILLES:
+
+1. Pattern actuel dans TOUS les dialogs:
+   - ChangeListener sur les champs -> appel validateForm()
+   - validateForm() retourne true/false -> enable/disable du bouton
+   - ZERO message d'erreur inline, ZERO bordure rouge, ZERO tooltip
+
+2. Spinners editables sans TextFormatter:
+   - StockDialog: quantiteSpinner, seuilSpinner
+   - LigneCommandeEditDialog: quantiteSpinner
+   - ReceptionDialog: seuilSpinner (dynamique, par ligne)
+   -> Si l'utilisateur tape "abc" dans un spinner editable,
+      NumberFormatException au commit (crash potentiel!)
+
+3. Champs prix sans restriction de saisie:
+   - MedicamentDialog.prixField: accepte n'importe quel texte
+   - LigneCommandeEditDialog.prixField: idem
+   -> Le bouton reste grise mais aucune explication n'est donnee
+
+4. PasswordResetDialog -- CRITIQUE:
+   - Utilise TextInputDialog (TextField, pas PasswordField!)
+   - Le mot de passe est visible en clair
+   - AUCUNE validation (accepte une chaine vide)
+   - Pas de confirmation (saisir 2 fois)
+   - Pas de longueur minimale
+   - Pas de CSS theme applique (inconsistance visuelle)
+
+5. UtilisateurDialog:
+   - Pas de validation de force du mot de passe
+   - Pas de confirmation (double saisie)
+   - Pas de validation du format du login
+
+6. StockDialog:
+   - DatePicker accepte des dates dans le passe (stock deja expire)
+   - Quantite 0 est acceptee (peu utile)
+
+SOLUTION PROPOSEE:
+
+A. Ajouter des Labels d'erreur sous chaque champ:
+   Label erreurNom = new Label();
+   erreurNom.getStyleClass().add("field-error");
+   erreurNom.setManaged(false);
+   erreurNom.setVisible(false);
+
+   CSS: .field-error {
+       -fx-text-fill: -color-danger;
+       -fx-font-size: 11px;
+       -fx-padding: 2 0 0 0;
+   }
+
+B. Ajouter des bordures rouges sur les champs invalides:
+   CSS: .text-field.invalid, .combo-box.invalid {
+       -fx-border-color: -color-danger;
+       -fx-border-width: 2;
+   }
+
+C. TextFormatter sur les Spinners:
+   spinner.getEditor().setTextFormatter(new TextFormatter<>(change -> {
+       if (change.getText().matches("[0-9]*")) return change;
+       return null;
+   }));
+
+D. TextFormatter sur les champs prix:
+   prixField.setTextFormatter(new TextFormatter<>(change -> {
+       if (change.getText().matches("[0-9.,]*")) return change;
+       return null;
+   }));
+
+E. Refonte de PasswordResetDialog:
+   - Remplacer TextInputDialog par un Dialog<String> custom
+   - Utiliser PasswordField (pas TextField!)
+   - Ajouter un champ de confirmation
+   - Validation: minimum 6 caracteres
+   - Indicateur de force du mot de passe
+   - Appliquer dashboard.css
+
+F. StockDialog -- validation de date:
+   - Avertir si la date est dans le passe
+   - Avertir si la date est dans moins de 3 mois (peremption proche)
+
+FICHIERS A MODIFIER:
+- PasswordResetDialog.java (refonte complete)
+- FournisseurDialog.java, MedicamentDialog.java, StockDialog.java
+- UtilisateurDialog.java, LigneCommandeEditDialog.java
+- ReceptionDialog.java
+- dashboard.css (classes .field-error, .text-field.invalid)
+
+PRIORITE: HAUTE (securite pour PasswordResetDialog, UX pour le reste)
+EFFORT: ELEVE

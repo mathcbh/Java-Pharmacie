@@ -135,6 +135,13 @@ public class StockDialog extends Dialog<Stock> {
                 return null;
             }
         });
+
+        javafx.application.Platform.runLater(new Runnable() {
+            @Override
+            public void run() {
+                medicamentCombo.requestFocus();
+            }
+        });
     }
 
     private void validateForm(Button saveButton) {

@@ -28,19 +28,17 @@ public class StatutCommandeCell<S> extends TableCell<S, String> {
     @Override
     protected void updateItem(String item, boolean empty) {
         super.updateItem(item, empty);
+        getStyleClass().removeAll("statut-en-cours", "statut-recue", "statut-annulee");
         if (empty || item == null) {
             setText(null);
-            setStyle("");
         } else {
             setText(item);
             if (StatutCommande.EN_COURS.name().equals(item)) {
-                setStyle("-fx-text-fill: #3498db; -fx-font-weight: bold;");
+                getStyleClass().add("statut-en-cours");
             } else if (StatutCommande.RECUE.name().equals(item)) {
-                setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold;");
+                getStyleClass().add("statut-recue");
             } else if (StatutCommande.ANNULEE.name().equals(item)) {
-                setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
-            } else {
-                setStyle("");
+                getStyleClass().add("statut-annulee");
             }
         }
     }

@@ -1,0 +1,95 @@
+IDEA 14 -- SIDEBAR COLLAPSIBLE ET RESPONSIVE
+=============================================
+
+PROBLEME:
+La sidebar est fixe a 260px sans possibilite de la replier.
+Les dimensions minimales (1920x1080) empechent l'usage sur des ecrans < Full HD.
+
+CONSTATS DETAILLES:
+
+1. Sidebar fixe:
+   - CSS: #drawer { -fx-min-width: 260; -fx-pref-width: 260; }
+   - Pas de bouton hamburger pour replier/deplier
+   - Icons.menu() existe mais n'est utilise nulle part
+   - Sur un ecran 1366x768 (laptop standard), 260px = 19% de l'ecran
+
+2. Dimensions minimales excessives:
+   - LoginController.java:30-31:
+     DASHBOARD_MIN_WIDTH = 1920
+     DASHBOARD_MIN_HEIGHT = 1080
+   - Cela signifie que l'app ne peut PAS etre utilisee sur un ecran < Full HD
+   - DASHBOARD_WIDTH = 1200, DASHBOARD_HEIGHT = 800 mais les min overrident
+   - L'app se maximise toujours (setMaximized(true)) donc on ne le voit pas
+     sur grand ecran, mais sur laptop la fenetre deborde
+
+3. Content area cappee:
+   - contentArea maxWidth="1160" (dashboard.fxml:118)
+   - Sur un ecran 1920px, contenu centre avec ~380px de marge de chaque cote
+   - Acceptable mais pourrait etre plus adaptable
+
+4. Dashboard charts non responsive:
+   - GridPane avec 2 colonnes fixes
+   - Pas de re-layout en vertical sur ecran etroit
+   - Pas de ColumnConstraints avec percentages
+
+5. Tables et colonnes:
+   - Aucune table ne definit columnResizePolicy
+   - Par defaut UNCONSTRAINED_RESIZE_POLICY: colonnes ne remplissent pas l'espace
+   - Colonnes ont prefWidth fixe sans proportionnalite
+
+SOLUTION PROPOSEE:
+
+A. Sidebar collapsible:
+
+   Etat ouvert (260px):
+   +--------------------+
+   | + Dauphine Pharma  |
+   | [search field]     |
+   | > Dashboard        |
+   | > Medicaments      |
+   | > Ventes           |
+   +--------------------+
+
+   Etat replie (64px):
+   +------+
+   | [+]  |
+   | [Q]  |  <- icones seules
+   | [D]  |
+   | [M]  |
+   | [V]  |
+   +------+
+
+   Implementation:
+   - Bouton toggle dans le header du drawer
+   - Animation: PrefWidth 260 <-> 64 en 200ms
+   - En mode replie: masquer labels, garder icones
+   - Tooltip sur les icones en mode replie
+
+B. Reduire les dimensions minimales:
+   DASHBOARD_MIN_WIDTH = 1024 (au lieu de 1920)
+   DASHBOARD_MIN_HEIGHT = 700 (au lieu de 1080)
+
+C. Column resize policy sur toutes les tables:
+   table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+   -> Les colonnes se repartissent proportionnellement dans l'espace
+
+D. Charts responsive:
+   - Ecouter la largeur de la scene
+   - Si largeur < 1200px: empiler les charts verticalement (1 colonne)
+   - Si largeur >= 1200px: garder 2 colonnes
+
+E. Content area adaptive:
+   - Retirer maxWidth="1160"
+   - Utiliser des paddings responsifs
+
+FICHIERS A MODIFIER:
+- LoginController.java (reduire DASHBOARD_MIN_WIDTH/HEIGHT)
+- dashboard.fxml (bouton toggle sidebar)
+- dashboard.css (styles sidebar collapsed/expanded, animation)
+- DashboardController.java (logique toggle)
+- DashboardContentBuilder.java (charts responsive)
+- TableViewHelper.java (ajouter CONSTRAINED_RESIZE_POLICY)
+- 6 FXML de vues (retirer maxWidth fixe si applicable)
+
+PRIORITE: MOYENNE
+EFFORT: ELEVE (sidebar collapsible est la partie la plus complexe)

@@ -1,0 +1,82 @@
+IDEA 25 -- LIENS ENTRE VUES (NAVIGATION CONTEXTUELLE)
+=====================================================
+
+PROBLEME:
+Les vues sont isolees les unes des autres. Il n'y a pas de navigation
+contextuelle entre entites liees (ex: voir les commandes d'un fournisseur,
+voir le stock d'un medicament).
+
+CONSTATS DETAILLES:
+
+1. Fournisseurs -> Commandes:
+   - Quand on regarde un fournisseur, pas de lien vers ses commandes
+   - L'utilisateur doit naviguer manuellement vers Commandes et filtrer
+
+2. Medicaments -> Stock:
+   - Pas de lien "Voir le stock" depuis un medicament
+   - L'utilisateur doit aller dans Stock et chercher le medicament
+
+3. Stock -> Medicament:
+   - La table stock affiche le nom du medicament mais pas de lien cliquable
+
+4. Commandes -> Fournisseur:
+   - La table commandes affiche le fournisseur mais pas de lien
+
+5. Ventes -> Medicaments:
+   - VenteDetailsDialog affiche les medicaments sans lien
+
+6. Dashboard -> Vues detaillees:
+   - Les WidgetCards affichent des chiffres sans lien pour "voir tout"
+   - "42 medicaments" devrait pouvoir cliquer pour aller dans la vue Medicaments
+   - Les alertes du dashboard ne renvoient pas vers la vue Stock
+
+SOLUTION PROPOSEE:
+
+A. WidgetCards cliquables sur le dashboard:
+   widgetMedicaments.setOnMouseClicked(e -> afficherMedicaments());
+   widgetVentes.setOnMouseClicked(e -> afficherVentes());
+   widgetStock.setOnMouseClicked(e -> afficherStock());
+   widgetCommandes.setOnMouseClicked(e -> afficherCommandes());
+
+B. Bouton "Voir les commandes" dans la vue Fournisseurs:
+   - Ajouter un bouton dans le toolbar
+   - Au clic: naviguer vers Commandes avec le fournisseur pre-filtre
+
+   Necessite un mecanisme de passage de contexte entre vues:
+   loadView("/fxml/commandes.fxml", btnCommandes, "Commandes",
+            Map.of("fournisseur", selectedFournisseur));
+
+C. Hyperlinks dans les TableView:
+   - Le nom du fournisseur dans la table Commandes est un lien cliquable
+   - Au clic, ouvre un popup ou navigue vers Fournisseurs avec ce fournisseur
+
+D. Bouton "Nouveau commande" depuis Fournisseurs:
+   - Shortcut pour creer une commande pour le fournisseur selectionne
+   - Pre-remplit le fournisseur dans CommandeDialog
+
+E. Implementation du passage de contexte:
+
+   // Dans DashboardController:
+   private Object navigationContext;
+
+   public void loadView(String fxml, Button btn, String breadcrumb, Object context) {
+       this.navigationContext = context;
+       // ... load FXML ...
+       // Le controller charge peut acceder au contexte via:
+       // ((DashboardController) parent).getNavigationContext()
+   }
+
+   Alternative plus propre: interface NavigationAware
+   interface NavigationAware {
+       void onNavigatedTo(Map<String, Object> params);
+   }
+
+FICHIERS A MODIFIER:
+- DashboardController.java (navigation contextuelle, WidgetCards cliquables)
+- DashboardContentBuilder.java (callbacks sur les WidgetCards)
+- FournisseursController.java (bouton vers commandes)
+- CommandesController.java (accepter filtre fournisseur)
+- Optionnel: tous les controllers (interface NavigationAware)
+
+PRIORITE: BASSE
+EFFORT: ELEVE (architecture de navigation contextuelle)

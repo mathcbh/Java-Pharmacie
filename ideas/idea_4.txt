@@ -1,0 +1,91 @@
+IDEA 4 -- MIGRATION DES STYLES INLINE VERS CSS
+================================================
+
+PROBLEME:
+Environ 40 appels setStyle() dans le code Java definissent du styling
+directement en code au lieu d'utiliser des classes CSS. Cela rend le theming
+impossible, complique la maintenance, et contredit le design system CSS existant.
+
+CONSTATS DETAILLES:
+
+A. Cell renderers (15 setStyle() -- PRIORITE 1):
+   - StatutCommandeCell.java:33,37,39,41,43
+   - StatutStockCell.java:33,37,39,41
+   - DatePeremptionCell.java:33,41,44,47
+   - RoleCell.java:33,37,39
+   -> Devraient utiliser getStyleClass().add/remove()
+   -> Le CSS definit DEJA .order-status-en_cours, .order-status-recue,
+      .order-status-annulee (dashboard.css:1292-1305) qui sont INUTILISEES
+
+B. AlertBanner.java (~8 setStyle()):
+   - Lignes 51-55: couleur de fond par type
+   - Ligne 77: style du message
+   - Lignes 85-92: style du bouton close
+   -> Le CSS definit .alert-tile avec .info/.success/.warning/.danger
+      (dashboard.css:805-824)
+
+C. LignesCommandeDialog.java (~15 setStyle()):
+   - Lignes 90-96: barre d'info (background, border-radius, border)
+   - Lignes 101-114: labels avec tokens CSS inline
+   - Lignes 120-122: label total
+   - Lignes 130-137: label warning
+   - Lignes 257-263: getStatutStyle() retourne du CSS inline
+   -> Creer des classes .dialog-info-bar, .dialog-total, .dialog-warning
+
+D. Widget.java (entierement inline):
+   - Lignes 38, 42, 48-54: tout le styling est en setStyle()
+   -> Widget.java est probablement du code mort (remplace par WidgetCard)
+
+E. ProgressItem.java (entierement inline):
+   - Lignes 29, 37, 45-49: couleurs hardcodees (#333333, #666666, #f0f0f0)
+   - new Font(13) / new Font(12) ignorent la police Inter de l'app
+   -> Creer .progress-title, .progress-percent, .progress-track
+
+F. Drawer.java:
+   - Ligne 116: style du ScrollPane transparent
+   - Ligne 227: style du bouton deconnexion
+   -> Utiliser des classes CSS
+
+G. WidgetCard.java:
+   - Ligne 33: iconBox.setStyle("-fx-background-color: " + color + "15;")
+   -> Astuce alpha CSS, acceptable mais pourrait etre une classe parametree
+
+H. TableViewHelper.java:
+   - Ligne 124: col.setStyle("-fx-alignment: CENTER-RIGHT;")
+   -> Creer .col-currency ou .col-right-align
+
+I. FXML inline:
+   - ventes.fxml:35 -- style="-fx-min-height: 460;"
+   -> Creer .vente-tile ou ajouter min-height dans .tile-ventes
+
+SOLUTION PROPOSEE:
+
+Pour chaque groupe, creer les classes CSS manquantes et remplacer
+setStyle() par getStyleClass().add().
+
+Exemple pour StatutCommandeCell:
+  AVANT:  setStyle("-fx-text-fill: #3498db; -fx-font-weight: bold;");
+  APRES:  getStyleClass().removeAll("statut-en-cours","statut-recue","statut-annulee");
+          getStyleClass().add("statut-en-cours");
+
+CSS a ajouter dans dashboard.css:
+  .statut-en-cours { -fx-text-fill: -color-indigo; -fx-font-weight: bold; }
+  .statut-recue    { -fx-text-fill: -color-success; -fx-font-weight: bold; }
+  .statut-annulee  { -fx-text-fill: -color-danger; -fx-font-weight: bold; }
+
+CLASSES CSS MANQUANTES (14 classes referees en Java sans definition CSS):
+  - data-table, widgets-row, drawer-search, drawer-separator,
+    drawer-separator-text, drawer-footer-title, drawer-footer-button,
+    btn-table-action, navbar-badge-count, navbar-user-avatar,
+    navbar-user-avatar-text, navbar-user-name, navbar-user-role, status-info
+
+FICHIERS A MODIFIER:
+- src/main/resources/css/dashboard.css (ajouter ~20 nouvelles classes)
+- Tous les cell renderers (4 fichiers)
+- AlertBanner.java, ProgressItem.java, Widget.java
+- LignesCommandeDialog.java
+- Drawer.java, TableViewHelper.java
+- ventes.fxml
+
+PRIORITE: HAUTE
+EFFORT: ELEVE (nombreux fichiers, mais modifications mecaniques)

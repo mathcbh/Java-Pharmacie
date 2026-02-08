@@ -6,6 +6,7 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Priority?>
@@ -29,10 +30,18 @@
                 <ComboBox fx:id="filterCombo" prefWidth="200" promptText="Filtrer par statut"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <HBox alignment="CENTER_RIGHT" spacing="10" styleClass="toolbar-actions">
-                    <Button fx:id="refreshBtn" text="Actualiser" onAction="#handleActualiser"/>
-                    <Button fx:id="editBtn" text="Modifier" onAction="#handleModifier"/>
-                    <Button fx:id="deleteBtn" text="Supprimer" styleClass="danger" onAction="#handleSupprimer"/>
-                    <Button fx:id="addBtn" text="+ Ajouter Stock" styleClass="accent" onAction="#handleAjouter"/>
+                    <Button fx:id="refreshBtn" text="Actualiser" onAction="#handleActualiser">
+                        <tooltip><Tooltip text="Recharger les données"/></tooltip>
+                    </Button>
+                    <Button fx:id="editBtn" text="Modifier" onAction="#handleModifier">
+                        <tooltip><Tooltip text="Modifier le stock sélectionné"/></tooltip>
+                    </Button>
+                    <Button fx:id="deleteBtn" text="Supprimer" styleClass="danger" onAction="#handleSupprimer">
+                        <tooltip><Tooltip text="Supprimer le stock sélectionné"/></tooltip>
+                    </Button>
+                    <Button fx:id="addBtn" text="+ Ajouter Stock" styleClass="accent" onAction="#handleAjouter">
+                        <tooltip><Tooltip text="Ajouter un nouveau lot de stock"/></tooltip>
+                    </Button>
                 </HBox>
             </HBox>
         </VBox>

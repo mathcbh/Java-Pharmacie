@@ -57,6 +57,7 @@ public class UtilisateursController {
     private ObservableList<Utilisateur> utilisateursList;
     private FilteredList<Utilisateur> filteredList;
     private IUtilisateurService utilisateurService;
+    private com.pharmacie.view.components.StatusBar statusBar;
 
     private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 
@@ -69,6 +70,14 @@ public class UtilisateursController {
         setupRoleFilter();
         setupTable();
         setupSearch();
+        setupExport();
+        com.pharmacie.view.components.SearchField.wrap(searchField);
+
+        statusBar = new com.pharmacie.view.components.StatusBar();
+        if (tableView.getParent() instanceof javafx.scene.layout.VBox) {
+            ((javafx.scene.layout.VBox) tableView.getParent()).getChildren().add(statusBar);
+        }
+
         loadData();
     }
 
@@ -104,6 +113,45 @@ public class UtilisateursController {
                 handleModifier();
             }
         }));
+
+        final javafx.scene.control.ContextMenu contextMenu = new javafx.scene.control.ContextMenu();
+        javafx.scene.control.MenuItem editItem = new javafx.scene.control.MenuItem("Modifier");
+        editItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleModifier();
+            }
+        });
+        javafx.scene.control.MenuItem deleteItem = new javafx.scene.control.MenuItem("Supprimer");
+        deleteItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleSupprimer();
+            }
+        });
+        javafx.scene.control.MenuItem refreshItem = new javafx.scene.control.MenuItem("Actualiser");
+        refreshItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleActualiser();
+            }
+        });
+        javafx.scene.control.MenuItem exportItem = new javafx.scene.control.MenuItem("Exporter PDF");
+        exportItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleExportPDF();
+            }
+        });
+        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) {
+            exportItem.setVisible(false);
+        }
+        contextMenu.getItems().addAll(editItem, deleteItem, new javafx.scene.control.SeparatorMenuItem(), exportItem, refreshItem);
+        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) {
+            editItem.setVisible(false);
+            deleteItem.setVisible(false);
+        }
+        tableView.setContextMenu(contextMenu);
     }
 
     private void setupSearch() {
@@ -116,6 +164,7 @@ public class UtilisateursController {
     }
 
     private void loadData() {
+        tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.loading());
         executor.execute(new Runnable() {
             public void run() {
                 try {
@@ -131,6 +180,12 @@ public class UtilisateursController {
                                 }
                             });
                             tableView.setItems(filteredList);
+                            if (utilisateursList.isEmpty()) {
+                                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.noData("utilisateur"));
+                            }
+                            if (statusBar != null) {
+                                statusBar.updateCount(utilisateursList.size(), utilisateursList.size());
+                            }
                             applyFilters();
                         }
                     });
@@ -178,6 +233,18 @@ public class UtilisateursController {
                 return matchesSearch && matchesRole;
             }
         });
+
+        if (statusBar != null && filteredList != null) {
+            statusBar.updateCount(filteredList.size(), utilisateursList.size());
+        }
+    }
+
+    private void setToolbarDisabled(boolean disabled) {
+        addBtn.setDisable(disabled);
+        editBtn.setDisable(disabled);
+        resetPwdBtn.setDisable(disabled);
+        deleteBtn.setDisable(disabled);
+        refreshBtn.setDisable(disabled);
     }
 
     @FXML
@@ -187,14 +254,14 @@ public class UtilisateursController {
 
         if (result.isPresent()) {
             final Utilisateur utilisateur = result.get();
-            addBtn.setDisable(true);
+            setToolbarDisabled(true);
             executor.execute(new Runnable() {
                 public void run() {
                     try {
                         utilisateurService.creerUtilisateur(utilisateur);
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                addBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 loadData();
                                 AlertUtils.showSuccess("Utilisateur créé avec succès!");
                             }
@@ -202,14 +269,14 @@ public class UtilisateursController {
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                addBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showWarning("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                addBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showError("Erreur", "Impossible de créer l'utilisateur: " + e.getMessage());
                             }
                         });
@@ -232,14 +299,14 @@ public class UtilisateursController {
 
         if (result.isPresent()) {
             final Utilisateur utilisateur = result.get();
-            editBtn.setDisable(true);
+            setToolbarDisabled(true);
             executor.execute(new Runnable() {
                 public void run() {
                     try {
                         utilisateurService.modifierUtilisateur(utilisateur);
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                editBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 loadData();
                                 AlertUtils.showSuccess("Utilisateur modifié avec succès!");
                             }
@@ -247,14 +314,14 @@ public class UtilisateursController {
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                editBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showWarning("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                editBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showError("Erreur", "Impossible de modifier l'utilisateur: " + e.getMessage());
                             }
                         });
@@ -283,28 +350,28 @@ public class UtilisateursController {
             }
 
             final int utilisateurId = selected.getId();
-            resetPwdBtn.setDisable(true);
+            setToolbarDisabled(true);
             executor.execute(new Runnable() {
                 public void run() {
                     try {
                         utilisateurService.reinitialiserMotDePasse(utilisateurId, newPassword);
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                resetPwdBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showSuccess("Mot de passe réinitialisé avec succès!");
                             }
                         });
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                resetPwdBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showWarning("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                resetPwdBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showError("Erreur", "Impossible de réinitialiser le mot de passe: " + e.getMessage());
                             }
                         });
@@ -327,14 +394,14 @@ public class UtilisateursController {
         );
         if (confirm) {
             final int utilisateurId = selected.getId();
-            deleteBtn.setDisable(true);
+            setToolbarDisabled(true);
             executor.execute(new Runnable() {
                 public void run() {
                     try {
                         utilisateurService.supprimerUtilisateur(utilisateurId);
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                deleteBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 loadData();
                                 AlertUtils.showSuccess("Utilisateur supprimé!");
                             }
@@ -342,21 +409,21 @@ public class UtilisateursController {
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                deleteBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showWarning("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final IllegalArgumentException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                deleteBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showWarning("Suppression impossible", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                deleteBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showError("Erreur", "Impossible de supprimer l'utilisateur: " + e.getMessage());
                             }
                         });
@@ -369,5 +436,58 @@ public class UtilisateursController {
     @FXML
     private void handleActualiser() {
         loadData();
+    }
+
+    /**
+     * Configure le bouton d'export PDF dans la barre d'outils (Pharmacien uniquement).
+     */
+    private void setupExport() {
+        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) return;
+
+        Button exportBtn = new Button("Exporter PDF");
+        exportBtn.setGraphic(Icons.download());
+        exportBtn.getStyleClass().add("btn-compact");
+        exportBtn.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleExportPDF();
+            }
+        });
+
+        // Ajouter a la barre d'outils (le HBox parent du champ de recherche)
+        if (searchField.getParent() instanceof javafx.scene.layout.HBox) {
+            javafx.scene.layout.HBox toolbar = (javafx.scene.layout.HBox) searchField.getParent();
+            toolbar.getChildren().add(exportBtn);
+        }
+    }
+
+    /**
+     * Exporte les utilisateurs visibles en PDF.
+     */
+    private void handleExportPDF() {
+        javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+        fc.setTitle("Exporter les utilisateurs en PDF");
+        fc.setInitialFileName("utilisateurs.pdf");
+        fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("PDF", "*.pdf"));
+        java.io.File fichier = fc.showSaveDialog(tableView.getScene().getWindow());
+        if (fichier == null) return;
+
+        java.util.List<String> colonnes = java.util.Arrays.asList("ID", "Nom", "Pr\u00e9nom", "Login", "R\u00f4le");
+        java.util.List<String[]> lignes = new java.util.ArrayList<String[]>();
+        for (Utilisateur u : tableView.getItems()) {
+            lignes.add(new String[]{
+                String.valueOf(u.getId()),
+                u.getNom(),
+                u.getPrenom(),
+                u.getLogin(),
+                u.getRole()
+            });
+        }
+        try {
+            com.pharmacie.util.PdfExporter.exporterTable("Utilisateurs", colonnes, lignes, fichier, utilisateursList.size());
+            AlertUtils.showSuccess("Export PDF g\u00e9n\u00e9r\u00e9 : " + fichier.getName());
+        } catch (Exception ex) {
+            AlertUtils.showError("Erreur d'export", ex.getMessage());
+        }
     }
 }

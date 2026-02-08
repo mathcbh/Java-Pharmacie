@@ -1,0 +1,99 @@
+IDEA 16 -- ACCESSIBILITE (TOOLTIPS, LABELS, FOCUS)
+===================================================
+
+PROBLEME:
+L'application manque d'attributs d'accessibilite: pas de tooltips sur les
+boutons d'action, pas de labelFor sur les champs de formulaire, pas de
+focus initial dans les dialogs, pas de accessibleText.
+
+CONSTATS DETAILLES:
+
+1. Tooltips:
+   - Les boutons du sidebar ont des tooltips (dashboard.fxml:41-69) -- OK
+   - AUCUN bouton d'action dans les vues CRUD n'a de tooltip:
+     * "Supprimer" n'explique pas que ca supprime l'element selectionne
+     * "Reinit. MDP" est une abbreviation sans explication
+     * "Voir Lignes" est du jargon metier sans clarification
+     * "Annuler" dans commandes peut etre confondu avec "annuler mon action"
+       alors que ca annule la commande selectionnee
+
+2. Labels de formulaire:
+   - Aucun Label n'a d'attribut labelFor dans les FXML
+   - Les labels "Identifiant" et "Mot de passe" ne sont pas lies
+     programmatiquement a loginField et passwordField
+   - Les screen readers ne peuvent pas associer labels et champs
+
+3. Focus initial dans les dialogs:
+   - Aucun dialog n'appelle requestFocus() sur le premier champ
+   - L'utilisateur doit cliquer sur le premier champ a chaque ouverture
+   - Platform.runLater(() -> nomField.requestFocus()) manque partout
+
+4. accessibleText manquant:
+   - Badge de notification (dashboard.fxml:97) -- pas d'accessibleText
+   - Avatar utilisateur -- "U" sans contexte
+   - Colonnes de table "N" -- cryptique
+   - Checkbox "Vente sur ordonnance" -- pas d'explication
+
+5. Section ADMINISTRATION visible sans contenu:
+   - Pour les Preparateurs, le titre "ADMINISTRATION" reste visible
+     alors que tous ses elements sont caches
+   - PermissionHelper masque les boutons mais pas les separateurs/titres
+
+6. Role affiche en majuscules brutes:
+   - "PHARMACIEN" au lieu de "Pharmacien"
+   - "PREPARATEUR" au lieu de "Preparateur"
+   -> Non convivial
+
+SOLUTION PROPOSEE:
+
+A. Ajouter des tooltips sur tous les boutons d'action:
+   <Button text="Supprimer" styleClass="danger">
+       <tooltip><Tooltip text="Supprimer l'element selectionne"/></tooltip>
+   </Button>
+
+   Specifiquement:
+   - "Actualiser" -> "Recharger les donnees"
+   - "Modifier"   -> "Modifier l'element selectionne"
+   - "Supprimer"  -> "Supprimer l'element selectionne"
+   - "+ Ajouter"   -> "Creer un nouvel element"
+   - "Reinit. MDP" -> "Reinitialiser le mot de passe de l'utilisateur selectionne"
+   - "Voir Lignes" -> "Afficher les lignes de la commande selectionnee"
+   - "Annuler" (commandes) -> "Annuler la commande selectionnee"
+   - "Receptionner" -> "Marquer la commande comme recue et mettre a jour le stock"
+
+B. Focus initial dans les dialogs:
+   Ajouter dans chaque dialog apres le GridPane:
+   Platform.runLater(() -> nomField.requestFocus());
+
+C. labelFor dans les FXML:
+   <Label text="Identifiant" labelFor="$loginField"/>
+
+   A faire dans login.fxml et dans tous les dialogs programmatiques
+   (pour les dialogs: label.setLabelFor(field))
+
+D. accessibleText:
+   notificationBadge.setAccessibleText("Notifications: " + count);
+   userAvatar.setAccessibleText("Utilisateur connecte: " + nom);
+
+E. Masquer "ADMINISTRATION" pour Preparateur:
+   PermissionHelper.masquerSiNonAutorise(
+       SecurityUtils.isPharmacien(),
+       btnUtilisateurs, btnFournisseurs, separateurAdmin, labelAdmin);
+
+F. Role avec casse correcte:
+   userRoleLabel.setText(utilisateur.getRole().substring(0, 1) +
+       utilisateur.getRole().substring(1).toLowerCase());
+
+G. Renommer "N" en "N deg" ou "Numero":
+   Dans ventes.fxml et commandes.fxml, renommer la colonne "N" en "N deg"
+
+FICHIERS A MODIFIER:
+- 6 FXML de vues CRUD (tooltips, labelFor)
+- login.fxml (labelFor)
+- dashboard.fxml (accessibleText, masquer section admin)
+- DashboardController.java (casse du role, section admin)
+- Tous les dialogs Java (requestFocus)
+- ventes.fxml, commandes.fxml (renommer colonne "N")
+
+PRIORITE: MOYENNE
+EFFORT: MOYEN (beaucoup de petites modifications)

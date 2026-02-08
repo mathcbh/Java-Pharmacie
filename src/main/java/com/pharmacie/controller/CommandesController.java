@@ -78,6 +78,7 @@ public class CommandesController {
     private IFournisseurService fournisseurService;
     private ICommandeService commandeService;
     private IMedicamentService medicamentService;
+    private com.pharmacie.view.components.StatusBar statusBar;
 
     private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 
@@ -93,6 +94,14 @@ public class CommandesController {
         setupTable();
         setupSearch();
         setupPermissions();
+        setupExport();
+        com.pharmacie.view.components.SearchField.wrap(searchField);
+
+        statusBar = new com.pharmacie.view.components.StatusBar();
+        if (tableView.getParent() instanceof javafx.scene.layout.VBox) {
+            ((javafx.scene.layout.VBox) tableView.getParent()).getChildren().add(statusBar);
+        }
+
         loadData();
     }
 
@@ -168,6 +177,44 @@ public class CommandesController {
                 showCommandeDetails(item);
             }
         }));
+
+        final javafx.scene.control.ContextMenu contextMenu = new javafx.scene.control.ContextMenu();
+        javafx.scene.control.MenuItem lignesItem = new javafx.scene.control.MenuItem("Voir Lignes");
+        lignesItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) { handleLignes(); }
+        });
+        javafx.scene.control.MenuItem receiveItem = new javafx.scene.control.MenuItem("Réceptionner");
+        receiveItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) { handleReceptionner(); }
+        });
+        javafx.scene.control.MenuItem cancelItem = new javafx.scene.control.MenuItem("Annuler");
+        cancelItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) { handleAnnuler(); }
+        });
+        javafx.scene.control.MenuItem refreshItem = new javafx.scene.control.MenuItem("Actualiser");
+        refreshItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) { handleActualiser(); }
+        });
+        javafx.scene.control.MenuItem exportItem = new javafx.scene.control.MenuItem("Exporter PDF");
+        exportItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleExportPDF();
+            }
+        });
+        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) {
+            exportItem.setVisible(false);
+        }
+        contextMenu.getItems().addAll(lignesItem, receiveItem, cancelItem, new javafx.scene.control.SeparatorMenuItem(), exportItem, refreshItem);
+        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) {
+            receiveItem.setVisible(false);
+            cancelItem.setVisible(false);
+        }
+        tableView.setContextMenu(contextMenu);
     }
 
     private void setupSearch() {
@@ -180,6 +227,7 @@ public class CommandesController {
     }
 
     private void loadData() {
+        tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.loading());
         executor.execute(new Runnable() {
             public void run() {
                 try {
@@ -195,6 +243,12 @@ public class CommandesController {
                                 }
                             });
                             tableView.setItems(filteredList);
+                            if (commandesList.isEmpty()) {
+                                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.noData("commande"));
+                            }
+                            if (statusBar != null) {
+                                statusBar.updateCount(commandesList.size(), commandesList.size());
+                            }
                             applyFilters();
                         }
                     });
@@ -242,11 +296,23 @@ public class CommandesController {
                 return matchesSearch && matchesFilter;
             }
         });
+
+        if (statusBar != null && filteredList != null) {
+            statusBar.updateCount(filteredList.size(), commandesList.size());
+        }
+    }
+
+    private void setToolbarDisabled(boolean disabled) {
+        newBtn.setDisable(disabled);
+        lignesBtn.setDisable(disabled);
+        cancelBtn.setDisable(disabled);
+        receiveBtn.setDisable(disabled);
+        refreshBtn.setDisable(disabled);
     }
 
     @FXML
     private void handleNouvelle() {
-        newBtn.setDisable(true);
+        setToolbarDisabled(true);
 
         // Phase 1 : charger les fournisseurs en background
         executor.execute(new Runnable() {
@@ -257,13 +323,13 @@ public class CommandesController {
                     // Phase 2 : afficher le dialog sur le thread FX
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            newBtn.setDisable(false);
+                            setToolbarDisabled(false);
                             CommandeDialog dialog = new CommandeDialog(fournisseurs);
                             Optional<Commande> result = dialog.showAndWait();
 
                             if (result.isPresent()) {
                                 final Commande commande = result.get();
-                                newBtn.setDisable(true);
+                                setToolbarDisabled(true);
 
                                 // Phase 3 : créer la commande en background
                                 executor.execute(new Runnable() {
@@ -272,7 +338,7 @@ public class CommandesController {
                                             commandeService.creerCommande(commande);
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
-                                                    newBtn.setDisable(false);
+                                                    setToolbarDisabled(false);
                                                     loadData();
                                                     AlertUtils.showSuccess("Commande créée avec succès! (N° " + commande.getId() + ")");
                                                 }
@@ -280,14 +346,14 @@ public class CommandesController {
                                         } catch (final DroitsInsuffisantsException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
-                                                    newBtn.setDisable(false);
+                                                    setToolbarDisabled(false);
                                                     AlertUtils.showWarning("Droits insuffisants", e.getMessage());
                                                 }
                                             });
                                         } catch (final SQLException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
-                                                    newBtn.setDisable(false);
+                                                    setToolbarDisabled(false);
                                                     AlertUtils.showError("Erreur", "Impossible de créer la commande: " + e.getMessage());
                                                 }
                                             });
@@ -300,7 +366,7 @@ public class CommandesController {
                 } catch (final SQLException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            newBtn.setDisable(false);
+                            setToolbarDisabled(false);
                             AlertUtils.showError("Erreur", "Impossible de charger les fournisseurs: " + e.getMessage());
                         }
                     });
@@ -332,7 +398,7 @@ public class CommandesController {
             return;
         }
 
-        receiveBtn.setDisable(true);
+        setToolbarDisabled(true);
 
         // Phase 1 : charger les lignes en background
         executor.execute(new Runnable() {
@@ -342,7 +408,7 @@ public class CommandesController {
                     if (lignes.isEmpty()) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                receiveBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showWarning("Commande vide", "Cette commande n'a pas de lignes. Ajoutez des lignes avant de réceptionner.");
                             }
                         });
@@ -365,7 +431,7 @@ public class CommandesController {
                                             commandeService.receptionnerCommande(selected.getId(), lignesDto);
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
-                                                    receiveBtn.setDisable(false);
+                                                    setToolbarDisabled(false);
                                                     loadData();
                                                     AlertUtils.showSuccess("Commande réceptionnée et stock mis à jour!");
                                                 }
@@ -373,21 +439,21 @@ public class CommandesController {
                                         } catch (final DroitsInsuffisantsException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
-                                                    receiveBtn.setDisable(false);
+                                                    setToolbarDisabled(false);
                                                     AlertUtils.showWarning("Droits insuffisants", e.getMessage());
                                                 }
                                             });
                                         } catch (final SQLException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
-                                                    receiveBtn.setDisable(false);
+                                                    setToolbarDisabled(false);
                                                     AlertUtils.showError("Erreur", "Erreur lors de la réception: " + e.getMessage());
                                                 }
                                             });
                                         } catch (final IllegalArgumentException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
-                                                    receiveBtn.setDisable(false);
+                                                    setToolbarDisabled(false);
                                                     AlertUtils.showWarning("Erreur de validation", e.getMessage());
                                                 }
                                             });
@@ -395,14 +461,14 @@ public class CommandesController {
                                     }
                                 });
                             } else {
-                                receiveBtn.setDisable(false);
+                                setToolbarDisabled(false);
                             }
                         }
                     });
                 } catch (final SQLException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            receiveBtn.setDisable(false);
+                            setToolbarDisabled(false);
                             AlertUtils.showError("Erreur", "Impossible de charger les lignes: " + e.getMessage());
                         }
                     });
@@ -429,14 +495,14 @@ public class CommandesController {
         );
         if (confirm) {
             selected.setStatut(StatutCommande.ANNULEE.name());
-            cancelBtn.setDisable(true);
+            setToolbarDisabled(true);
             executor.execute(new Runnable() {
                 public void run() {
                     try {
                         commandeService.modifierCommande(selected);
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                cancelBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 loadData();
                                 AlertUtils.showSuccess("Commande annulée.");
                             }
@@ -444,14 +510,14 @@ public class CommandesController {
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                cancelBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showWarning("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                cancelBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showError("Erreur", "Impossible d'annuler la commande: " + e.getMessage());
                             }
                         });
@@ -464,6 +530,59 @@ public class CommandesController {
     @FXML
     private void handleActualiser() {
         loadData();
+    }
+
+    /**
+     * Configure le bouton d'export PDF dans la barre d'outils (Pharmacien uniquement).
+     */
+    private void setupExport() {
+        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) return;
+
+        Button exportBtn = new Button("Exporter PDF");
+        exportBtn.setGraphic(Icons.download());
+        exportBtn.getStyleClass().add("btn-compact");
+        exportBtn.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleExportPDF();
+            }
+        });
+
+        // Ajouter a la barre d'outils (le HBox parent du champ de recherche)
+        if (searchField.getParent() instanceof javafx.scene.layout.HBox) {
+            javafx.scene.layout.HBox toolbar = (javafx.scene.layout.HBox) searchField.getParent();
+            toolbar.getChildren().add(exportBtn);
+        }
+    }
+
+    /**
+     * Exporte les commandes visibles en PDF.
+     */
+    private void handleExportPDF() {
+        javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+        fc.setTitle("Exporter les commandes en PDF");
+        fc.setInitialFileName("commandes.pdf");
+        fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("PDF", "*.pdf"));
+        java.io.File fichier = fc.showSaveDialog(tableView.getScene().getWindow());
+        if (fichier == null) return;
+
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
+        java.util.List<String> colonnes = java.util.Arrays.asList("ID", "Fournisseur", "Date", "Statut");
+        java.util.List<String[]> lignes = new java.util.ArrayList<String[]>();
+        for (Commande c : tableView.getItems()) {
+            lignes.add(new String[]{
+                String.valueOf(c.getId()),
+                c.getFournisseur().getNom(),
+                c.getDateCommande() != null ? sdf.format(c.getDateCommande()) : "",
+                c.getStatut()
+            });
+        }
+        try {
+            com.pharmacie.util.PdfExporter.exporterTable("Commandes", colonnes, lignes, fichier, commandesList.size());
+            AlertUtils.showSuccess("Export PDF g\u00e9n\u00e9r\u00e9 : " + fichier.getName());
+        } catch (Exception ex) {
+            AlertUtils.showError("Erreur d'export", ex.getMessage());
+        }
     }
 
     private void showCommandeDetails(final Commande commande) {

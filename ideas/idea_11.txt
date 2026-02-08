@@ -1,0 +1,95 @@
+IDEA 11 -- MENUS CONTEXTUELS (CLIC DROIT) SUR LES TABLES
+=========================================================
+
+PROBLEME:
+Il n'existe aucun menu contextuel (clic droit) dans l'application.
+Toutes les actions necessitent d'utiliser les boutons de la toolbar,
+ce qui est moins intuitif et plus lent.
+
+CONSTATS DETAILLES:
+
+1. Aucun ContextMenu dans aucun controller:
+   - Recherche de "ContextMenu" dans tout le projet: 0 resultat
+   - Recherche de "setContextMenu" : 0 resultat
+   - Recherche de "setOnContextMenuRequested" : 0 resultat
+
+2. Double-clic existe mais inconsistant:
+   - MedicamentsController: double-clic -> Modifier (oui)
+   - FournisseursController: double-clic -> Modifier (oui)
+   - UtilisateursController: double-clic -> Modifier (oui)
+   - VentesController: double-clic -> Voir details (oui)
+   - CommandesController: double-clic -> Voir lignes (oui)
+   - StockController: double-clic -> ABSENT (inconsistance!)
+
+3. Utilisateurs habitues a:
+   - Clic droit -> Modifier, Supprimer, Copier, etc.
+   - C'est un pattern standard dans toutes les applications de bureau
+
+SOLUTION PROPOSEE:
+
+A. ContextMenu generique pour les tables CRUD:
+
+   Pour Medicaments, Fournisseurs, Utilisateurs:
+   +-------------------+
+   | Modifier          |
+   | Supprimer         |
+   |-------------------|
+   | Copier le nom     |
+   | Actualiser        |
+   +-------------------+
+
+   Pour Stock:
+   +-------------------+
+   | Modifier          |
+   | Supprimer         |
+   |-------------------|
+   | Voir medicament   |
+   | Copier            |
+   | Actualiser        |
+   +-------------------+
+
+   Pour Commandes:
+   +-------------------+
+   | Voir lignes       |
+   | Receptionner      |
+   | Annuler           |
+   |-------------------|
+   | Copier N deg       |
+   | Actualiser        |
+   +-------------------+
+
+   Pour Ventes (historique):
+   +-------------------+
+   | Voir details      |
+   |-------------------|
+   | Copier N deg       |
+   | Actualiser        |
+   +-------------------+
+
+B. Implementation dans DoubleClickRowFactory ou en parallele:
+
+   ContextMenu contextMenu = new ContextMenu();
+   MenuItem editItem = new MenuItem("Modifier");
+   editItem.setOnAction(e -> handleModifier());
+   MenuItem deleteItem = new MenuItem("Supprimer");
+   deleteItem.setOnAction(e -> handleSupprimer());
+   contextMenu.getItems().addAll(editItem, new SeparatorMenuItem(), deleteItem);
+   table.setContextMenu(contextMenu);
+
+C. Gestion des permissions dans le menu contextuel:
+   if (!SecurityUtils.isPharmacien()) {
+       contextMenu.getItems().removeAll(editItem, deleteItem);
+   }
+
+D. Ajouter double-clic a StockController pour corriger l'inconsistance
+
+FICHIERS A MODIFIER:
+- MedicamentsController.java
+- FournisseursController.java
+- UtilisateursController.java
+- StockController.java (+ ajouter double-clic manquant)
+- CommandesController.java
+- VentesController.java
+
+PRIORITE: MOYENNE
+EFFORT: MOYEN (6 controllers, pattern repetitif)

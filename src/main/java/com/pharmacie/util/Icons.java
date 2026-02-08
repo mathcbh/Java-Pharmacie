@@ -78,6 +78,10 @@ public class Icons {
         return createIcon("M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z", 24);
     }
 
+    public static Node download() {
+        return createIcon("M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z", 24);
+    }
+
     // ==================== STATUS ====================
 
     public static Node notification() {
@@ -215,8 +219,6 @@ public class Icons {
      * Crée une icône avec une taille personnalisée.
      */
     public static Node withSize(Node icon, double size) {
-        double currentScale = icon.getScaleX();
-        double factor = size / (DEFAULT_SIZE * currentScale / currentScale);
         icon.setScaleX(size / DEFAULT_SIZE);
         icon.setScaleY(size / DEFAULT_SIZE);
         return icon;

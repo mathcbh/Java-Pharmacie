@@ -1303,3 +1303,411 @@
     -fx-background-color: -color-danger-light;
     -fx-text-fill: -color-danger;
 }
+
+/* ========== CELL RENDERER STATUS CLASSES (Idea 3+4) ========== */
+
+.statut-en-cours {
+    -fx-text-fill: -color-indigo;
+    -fx-font-weight: bold;
+}
+
+.statut-recue {
+    -fx-text-fill: -color-success;
+    -fx-font-weight: bold;
+}
+
+.statut-annulee {
+    -fx-text-fill: -color-danger;
+    -fx-font-weight: bold;
+}
+
+.statut-rupture {
+    -fx-text-fill: -color-danger;
+    -fx-font-weight: bold;
+}
+
+.statut-bas {
+    -fx-text-fill: -color-warning;
+    -fx-font-weight: bold;
+}
+
+.statut-ok {
+    -fx-text-fill: -color-success;
+}
+
+.peremption-expiree {
+    -fx-text-fill: -color-danger;
+    -fx-font-weight: bold;
+}
+
+.peremption-critique {
+    -fx-text-fill: -color-warning;
+    -fx-font-weight: bold;
+}
+
+.role-pharmacien {
+    -fx-text-fill: -color-indigo;
+    -fx-font-weight: bold;
+}
+
+.role-preparateur {
+    -fx-text-fill: -color-success;
+}
+
+/* ========== ALERT BANNER (Idea 4) ========== */
+
+.alert-banner-message {
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+}
+
+.alert-banner-close {
+    -fx-background-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-padding: 0 4 0 4;
+}
+
+.alert-banner-close:hover {
+    -fx-opacity: 0.8;
+}
+
+/* ========== PROGRESS ITEM (Idea 4) ========== */
+
+.progress-title {
+    -fx-text-fill: -color-text-primary;
+    -fx-font-size: 13px;
+}
+
+.progress-percent {
+    -fx-text-fill: -color-text-secondary;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.progress-track {
+    -fx-background-color: -color-bg-tertiary;
+    -fx-background-radius: 4;
+    -fx-padding: 0;
+}
+
+.progress-track .bar {
+    -fx-background-radius: 4;
+    -fx-background-insets: 0;
+}
+
+.progress-track .track {
+    -fx-background-color: -color-bg-tertiary;
+    -fx-background-radius: 4;
+    -fx-background-insets: 0;
+}
+
+/* ========== DISABLED STATES (Idea 22) ========== */
+
+.button:disabled {
+    -fx-opacity: 0.5;
+    -fx-cursor: default;
+}
+
+.button.accent:disabled {
+    -fx-background-color: derive(-color-accent, 40%);
+}
+
+.button.danger:disabled {
+    -fx-background-color: derive(-color-danger, 40%);
+}
+
+.text-field:disabled,
+.combo-box:disabled,
+.spinner:disabled,
+.date-picker:disabled {
+    -fx-background-color: -color-bg-tertiary;
+    -fx-opacity: 0.7;
+    -fx-cursor: default;
+}
+
+/* ========== FOCUS RINGS (Idea 22) ========== */
+
+.button:focused {
+    -fx-border-color: -color-accent;
+    -fx-border-width: 2;
+    -fx-border-radius: 8;
+    -fx-effect: dropshadow(gaussian, -color-focus-ring, 4, 0, 0, 0);
+}
+
+.spinner:focused,
+.date-picker:focused {
+    -fx-border-color: -color-accent;
+    -fx-border-width: 1.5;
+}
+
+/* ========== VALIDATION (Idea 5) ========== */
+
+.field-error {
+    -fx-text-fill: -color-danger;
+    -fx-font-size: 11px;
+    -fx-padding: 2 0 0 0;
+}
+
+.text-field.invalid,
+.combo-box.invalid,
+.spinner.invalid {
+    -fx-border-color: -color-danger;
+    -fx-border-width: 2;
+}
+
+/* ========== TOAST / SNACKBAR (Idea 2) ========== */
+
+.toast {
+    -fx-background-color: -color-text-primary;
+    -fx-background-radius: 8;
+    -fx-padding: 12 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 12, 0, 0, 4);
+}
+
+.toast-success {
+    -fx-background-color: -color-success;
+}
+
+.toast-info {
+    -fx-background-color: -color-indigo;
+}
+
+.toast-warning {
+    -fx-background-color: -color-warning;
+}
+
+.toast-message {
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+}
+
+.toast-close {
+    -fx-background-color: transparent;
+    -fx-text-fill: rgba(255,255,255,0.8);
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+    -fx-padding: 0 0 0 8;
+}
+
+.toast-close:hover {
+    -fx-text-fill: white;
+}
+
+/* ========== EMPTY STATE (Idea 7) ========== */
+
+.empty-state {
+    -fx-alignment: center;
+    -fx-padding: 32;
+    -fx-spacing: 8;
+}
+
+.empty-state-icon {
+    -fx-opacity: 0.4;
+}
+
+.empty-state-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.empty-state-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text-muted;
+}
+
+/* ========== STATUS BAR (Idea 12) ========== */
+
+.status-bar {
+    -fx-padding: 6 12;
+    -fx-background-color: -color-bg-secondary;
+    -fx-border-color: -color-border;
+    -fx-border-width: 1 0 0 0;
+}
+
+.status-bar .label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-text-muted;
+}
+
+/* ========== COLUMN ALIGNMENT (Idea 4) ========== */
+
+.col-right-align {
+    -fx-alignment: CENTER-RIGHT;
+}
+
+/* ========== CLICKABLE WIDGET CARDS (Idea 25) ========== */
+
+.widget-card-clickable {
+    -fx-cursor: hand;
+}
+
+.widget-card-clickable:hover {
+    -fx-effect: -shadow-md;
+    -fx-border-color: -color-accent;
+}
+
+/* ========== LIGNES COMMANDE DIALOG (Idea 4) ========== */
+
+.commande-info-bar {
+    -fx-background-color: -color-bg-secondary;
+    -fx-background-radius: 12;
+    -fx-border-color: -color-border;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+}
+
+.commande-fournisseur {
+    -fx-font-size: 14px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -color-text-primary;
+}
+
+.commande-separator {
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 16px;
+}
+
+.commande-date {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-text-secondary;
+}
+
+.commande-total {
+    -fx-font-size: 18px;
+    -fx-font-weight: 700;
+    -fx-text-fill: -color-accent;
+}
+
+.commande-statut-badge {
+    -fx-padding: 4 10;
+    -fx-background-radius: 12;
+    -fx-font-size: 11px;
+    -fx-font-weight: 600;
+}
+
+.commande-statut-en-cours {
+    -fx-background-color: -color-warning-light;
+    -fx-text-fill: #B45309;
+}
+
+.commande-statut-recue {
+    -fx-background-color: -color-success-light;
+    -fx-text-fill: -color-success;
+}
+
+.commande-statut-annulee {
+    -fx-background-color: -color-danger-light;
+    -fx-text-fill: -color-danger;
+}
+
+.commande-warning {
+    -fx-text-fill: -color-danger;
+    -fx-font-size: 12px;
+    -fx-font-weight: 500;
+    -fx-padding: 8 12;
+    -fx-background-color: -color-danger-light;
+    -fx-background-radius: 8;
+}
+
+/* ========== CONTEXT MENU (Idea 11) ========== */
+
+.context-menu {
+    -fx-background-color: -color-bg-primary;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-effect: -shadow-lg;
+    -fx-padding: 4;
+}
+
+.context-menu .menu-item {
+    -fx-padding: 8 16;
+    -fx-background-radius: 6;
+}
+
+.context-menu .menu-item:hover,
+.context-menu .menu-item:focused {
+    -fx-background-color: -color-accent-light;
+}
+
+.context-menu .menu-item .label {
+    -fx-font-size: 13px;
+}
+
+.context-menu .separator {
+    -fx-padding: 4 8;
+}
+
+.context-menu .separator .line {
+    -fx-border-color: -color-separator;
+}
+
+/* ========== SIDEBAR TOGGLE (Idea 14) ========== */
+
+.sidebar-toggle-btn {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 6;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.sidebar-toggle-btn:hover {
+    -fx-background-color: -color-bg-secondary;
+}
+
+/* ========== SEARCH FIELD COMPONENT (Idea 8) ========== */
+
+.search-field-wrapper {
+    -fx-background-color: -color-bg-secondary;
+    -fx-background-radius: 10;
+    -fx-border-color: transparent;
+    -fx-border-radius: 10;
+    -fx-padding: 0;
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
+    -fx-min-width: 280;
+    -fx-max-width: 500;
+}
+
+.search-field-wrapper:focused-within {
+    -fx-background-color: -color-bg-primary;
+    -fx-border-color: -color-accent;
+    -fx-border-width: 2;
+}
+
+.search-icon-pane {
+    -fx-padding: 0 4 0 10;
+    -fx-alignment: center;
+}
+
+.search-field-inner {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 8 4;
+    -fx-font-size: 13px;
+}
+
+.search-field-inner:focused {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-effect: none;
+}
+
+.search-clear-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-text-muted;
+    -fx-font-size: 12px;
+    -fx-padding: 4 10 4 4;
+    -fx-cursor: hand;
+    -fx-border-color: transparent;
+}
+
+.search-clear-btn:hover {
+    -fx-text-fill: -color-text-primary;
+}

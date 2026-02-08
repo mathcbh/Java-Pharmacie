@@ -5,7 +5,6 @@
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.Spinner?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
@@ -14,6 +13,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
@@ -47,7 +47,9 @@
                         <Spinner fx:id="quantiteSpinner" prefWidth="120"/>
                     </VBox>
                     <Button fx:id="addToCartBtn" text="+ Ajouter au panier" styleClass="accent"
-                            onAction="#handleAddToCart"/>
+                            onAction="#handleAddToCart">
+                        <tooltip><Tooltip text="Ajouter le médicament au panier"/></tooltip>
+                    </Button>
                 </HBox>
 
                 <TableView fx:id="cartTable" prefHeight="180" styleClass="cart-table">
@@ -59,7 +61,7 @@
                         <TableColumn fx:id="cartQteCol" text="Qte" prefWidth="70" minWidth="60"/>
                         <TableColumn fx:id="cartPrixUnitCol" text="Prix Unit." prefWidth="110" minWidth="90"/>
                         <TableColumn fx:id="cartSousTotalCol" text="Sous-total" prefWidth="120" minWidth="100"/>
-                        <TableColumn fx:id="cartActionCol" text="" prefWidth="80" minWidth="70"/>
+                        <TableColumn fx:id="cartActionCol" text="Actions" prefWidth="80" minWidth="70"/>
                     </columns>
                 </TableView>
 
@@ -70,8 +72,12 @@
                         <Label text="Total" styleClass="field-label"/>
                         <Label fx:id="totalLabel" text="0.00 EUR" styleClass="total-label"/>
                     </VBox>
+                    <Button fx:id="clearCartBtn" text="Vider" styleClass="danger" onAction="#handleViderPanier">
+                        <tooltip><Tooltip text="Vider tout le panier"/></tooltip>
+                    </Button>
                     <Button fx:id="validateBtn" text="Valider la vente" styleClass="success button-lg"
                             onAction="#handleValidateSale">
+                        <tooltip><Tooltip text="Valider et enregistrer la vente"/></tooltip>
                         <HBox.margin><Insets left="16"/></HBox.margin>
                     </Button>
                 </HBox>
@@ -84,7 +90,9 @@
                     <Region HBox.hgrow="ALWAYS"/>
                     <TextField fx:id="searchField" promptText="Rechercher par date, montant, médicament..."
                                prefWidth="320" styleClass="search-field"/>
-                    <Button fx:id="refreshBtn" text="Actualiser" onAction="#handleActualiser"/>
+                    <Button fx:id="refreshBtn" text="Actualiser" onAction="#handleActualiser">
+                        <tooltip><Tooltip text="Recharger l'historique"/></tooltip>
+                    </Button>
                 </HBox>
 
                 <TableView fx:id="historyTable" VBox.vgrow="ALWAYS">
@@ -92,7 +100,7 @@
                         <Label text="Aucune vente enregistrée" styleClass="text-muted"/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="histIdCol" text="N" prefWidth="70" minWidth="60"/>
+                        <TableColumn fx:id="histIdCol" text="N\u00BA" prefWidth="70" minWidth="60"/>
                         <TableColumn fx:id="histDateCol" text="Date / Heure" prefWidth="180" minWidth="150"/>
                         <TableColumn fx:id="histMontantCol" text="Montant Total" prefWidth="140" minWidth="120"/>
                         <TableColumn fx:id="histOrdonnanceCol" text="Ordonnance" prefWidth="120" minWidth="100"/>

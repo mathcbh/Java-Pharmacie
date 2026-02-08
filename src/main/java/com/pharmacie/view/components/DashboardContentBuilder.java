@@ -27,10 +27,9 @@ import java.util.List;
  */
 public class DashboardContentBuilder {
 
-    private static final String ACCENT_COLOR = "#5856D6";
-    private static final String GRAY_COLOR = "#6E6E73";
-    private static final String DANGER_COLOR = "#FF3B30";
-    private static final String[] STOCK_PALETTE = { "#5856D6", "#34C759", "#FF9500", "#AF52DE", "#5AC8FA" };
+    private static final String GRAY_COLOR = "#94A3B8";
+    private static final String DANGER_COLOR = "#EF4444";
+    private static final String[] STOCK_PALETTE = { "#6366F1", "#10B981", "#F59E0B", "#8B5CF6", "#059669" };
 
     private WidgetCard medicamentsWidget;
     private WidgetCard ventesWidget;
@@ -164,14 +163,14 @@ public class DashboardContentBuilder {
 
         HBox alerteStockBox = new HBox(8);
         alerteStockBox.getStyleClass().add("alert-row");
-        alerteStockBox.getChildren().add(Icons.withColor(Icons.warning(), "#f39c12"));
+        alerteStockBox.getChildren().add(Icons.withColor(Icons.warning(), "#F59E0B"));
         alerteStockLabel = new Label("Stock bas: Chargement...");
         alerteStockLabel.getStyleClass().add("alert-text");
         alerteStockBox.getChildren().add(alerteStockLabel);
 
         HBox alertePeremptionBox = new HBox(8);
         alertePeremptionBox.getStyleClass().add("alert-row");
-        alertePeremptionBox.getChildren().add(Icons.withColor(Icons.calendar(), "#e74c3c"));
+        alertePeremptionBox.getChildren().add(Icons.withColor(Icons.calendar(), "#EF4444"));
         alertePeremptionLabel = new Label("Péremption proche: Chargement...");
         alertePeremptionLabel.getStyleClass().add("alert-text");
         alertePeremptionBox.getChildren().add(alertePeremptionLabel);

@@ -1,0 +1,79 @@
+IDEA 20 -- EXPORT PDF/EXCEL DEPUIS LES VUES
+============================================
+
+PROBLEME:
+Le spec mentionne l'export PDF/Excel comme bonus. OpenPDF 1.3.30 est
+dans les dependances mais seul un "Rapport PDF" basique existe sur le
+dashboard. Les autres vues n'ont aucune fonctionnalite d'export.
+
+CONSTATS DETAILLES:
+
+1. Seul export existant:
+   - DashboardController:371-393 -- handleRapportPDF()
+   - Genere un rapport PDF global (via RapportService)
+   - Accessible uniquement aux Pharmaciens
+   - Le bouton est conditionnellement ajoute dans DashboardContentBuilder
+
+2. VenteDetailsDialog:
+   - Affiche le detail d'une vente en dialog read-only
+   - Pas de bouton "Imprimer" ni "Exporter PDF"
+   - Le composant OpenPDF est disponible mais non utilise
+
+3. Tables CRUD:
+   - Aucune vue n'a de bouton "Exporter"
+   - Les donnees filtrees ne peuvent pas etre exportees
+
+4. Dependance OpenPDF dans pom.xml:
+   - com.github.librepdf:openpdf:1.3.30
+   - Deja disponible, sous-utilisee
+
+SOLUTION PROPOSEE:
+
+A. Bouton "Exporter PDF" sur chaque table CRUD:
+   - Exporte les donnees ACTUELLEMENT AFFICHEES (respecte les filtres)
+   - Format: tableau avec en-tetes de colonnes
+   - Header: titre de la vue + date + filtres actifs + nombre de resultats
+
+B. Bouton "Imprimer" dans VenteDetailsDialog:
+   - Genere un recu/facture PDF avec:
+     * Logo + nom pharmacie
+     * Date/heure de la vente
+     * Liste des medicaments + quantites + prix
+     * Total
+     * Mention ordonnance si applicable
+
+C. Export specifique pour Stock:
+   - Rapport des alertes (stock bas + peremption proche)
+   - Format: liste priorisee avec codes couleur
+
+D. Implementation technique:
+
+   class PdfExporter {
+       static void exporterTable(String titre, List<String> colonnes,
+                                  List<List<String>> lignes, File fichier)
+       static void exporterRecu(Vente vente, List<LigneVente> lignes, File fichier)
+       static void exporterAlertes(List<Stock> alertes, File fichier)
+   }
+
+   Avec OpenPDF:
+   Document doc = new Document(PageSize.A4);
+   PdfWriter.getInstance(doc, new FileOutputStream(fichier));
+   doc.open();
+   PdfPTable table = new PdfPTable(colonnes.size());
+   // ... remplir
+   doc.close();
+
+E. Placement des boutons:
+   - A droite dans la toolbar, avec une icone "download"
+   - Visible uniquement pour les Pharmaciens
+
+FICHIERS A MODIFIER:
+- Nouveau: src/main/java/com/pharmacie/util/PdfExporter.java
+- 5 controllers CRUD (ajouter bouton export + handler)
+- 5 FXML (ajouter bouton dans toolbar)
+- VenteDetailsDialog.java (bouton Imprimer)
+- dashboard.css (style bouton export)
+- Icons.java (ajouter icone download)
+
+PRIORITE: BASSE (bonus spec)
+EFFORT: ELEVE

@@ -98,6 +98,13 @@ public class FournisseurDialog extends Dialog<Fournisseur> {
                 return null;
             }
         });
+
+        javafx.application.Platform.runLater(new Runnable() {
+            @Override
+            public void run() {
+                nomField.requestFocus();
+            }
+        });
     }
 
     private void validateForm(Button saveButton) {

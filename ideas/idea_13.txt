@@ -1,0 +1,95 @@
+IDEA 13 -- NETTOYAGE DU CODE MORT ET COMPOSANTS DUPLIQUES
+==========================================================
+
+PROBLEME:
+Plusieurs composants existent en double (version FXML + version Java),
+des methodes ne sont jamais appelees, et des constantes ne sont pas utilisees.
+
+CONSTATS DETAILLES:
+
+1. Composants dupliques (FXML vs Java):
+
+   a) NavBar.java (192 lignes) -- DEAD CODE:
+      - Jamais instancie par aucun controller
+      - Le navbar est defini dans dashboard.fxml (lignes 86-112)
+      - Contient un messageCount qui n'est jamais initialise (NPE potentiel)
+      - Contient un dropdown arrow et un onUserClick jamais branches
+
+   b) Drawer.java (246 lignes) -- DEAD CODE:
+      - Jamais instancie par aucun controller
+      - Le sidebar est defini dans dashboard.fxml (lignes 20-79)
+      - Contient 9 menu items dont "Rapports" et "Parametres" qui n'existent pas
+      - Utilise #007aff (iOS blue) pour le logo au lieu de l'emeraude du design system
+      - CSS classes sans definition: drawer-search, drawer-separator,
+        drawer-separator-text, drawer-footer-title, drawer-footer-button
+
+2. Widget.java vs WidgetCard.java:
+   - Widget (123 lignes): GridPane, couleurs flat-UI, tout en inline CSS
+   - WidgetCard (170 lignes): HBox, couleurs design system, factory methods modernes
+   - Les deux affichent un "nombre + label" avec une icone
+   - DashboardContentBuilder utilise WidgetCard (ligne 103+)
+   - Widget semble n'etre utilise nulle part dans le code actuel
+
+3. Methodes/constantes mortes:
+
+   a) WidgetCard.setTrend(String) -- lignes 105-107:
+      Methode no-op avec corps vide, jamais appelee
+
+   b) WidgetCard.Style.getCssClass() -- ligne 88:
+      Retourne une classe CSS jamais utilisee
+
+   c) DashboardContentBuilder.ACCENT_COLOR (#5856D6) -- ligne 30:
+      Constante declaree mais jamais referencee dans le fichier
+
+   d) Icons.withSize() contient une variable 'factor' calculee mais jamais utilisee:
+      double factor = size / DEFAULT_SIZE; // ligne 219, jamais referencee
+
+   e) NavBar.messageCount field -- NPE car jamais initialise:
+      setMessageCount() appellerait setText() sur null
+
+4. StatCard.java vs WidgetCard.java:
+   - StatCard (43 lignes): VBox simple, valeur + label, pas d'icone
+   - WidgetCard: HBox avec icone, meme fonction mais plus complet
+   - StatCard semble utilise dans certains contextes du dashboard
+     MAIS pourrait etre remplace par WidgetCard sans perte de fonctionnalite
+
+5. Fournisseurs utilise la meme icone que Commandes:
+   - Drawer.java:102 -> Icons.orders() pour Fournisseurs
+   - Drawer.java:101 -> Icons.orders() pour Commandes
+   (Ceci est dans le code mort Drawer, mais a verifier dans dashboard.fxml aussi)
+
+SOLUTION PROPOSEE:
+
+A. Supprimer les composants morts:
+   - Supprimer NavBar.java (0 reference)
+   - Supprimer Drawer.java (0 reference)
+   - Supprimer Widget.java si confirme inutilise
+   - Evaluer StatCard.java: remplacer par WidgetCard ou garder si utilise
+
+B. Nettoyer les methodes mortes:
+   - Supprimer WidgetCard.setTrend()
+   - Supprimer WidgetCard.Style.getCssClass()
+   - Supprimer DashboardContentBuilder.ACCENT_COLOR
+   - Corriger Icons.withSize() (supprimer la variable factor inutile)
+
+C. Supprimer les 14 classes CSS orphelines (si les composants sont supprimes):
+   - Les classes sans definition CSS listees dans l'idea 4 sont principalement
+     dans NavBar.java et Drawer.java -- disparaissent avec la suppression
+
+D. Verifier Icons -- icone Fournisseurs:
+   - Dans DashboardContentBuilder.setupMenuIcons(), s'assurer que
+     Fournisseurs a une icone distincte de Commandes
+
+FICHIERS A SUPPRIMER:
+- src/main/java/com/pharmacie/view/components/NavBar.java
+- src/main/java/com/pharmacie/view/components/Drawer.java
+- src/main/java/com/pharmacie/view/components/Widget.java (si confirme inutilise)
+
+FICHIERS A MODIFIER:
+- WidgetCard.java (supprimer setTrend, getCssClass)
+- DashboardContentBuilder.java (supprimer ACCENT_COLOR)
+- Icons.java (supprimer variable factor)
+- DashboardContentBuilder.java (verifier icone Fournisseurs)
+
+PRIORITE: MOYENNE
+EFFORT: FAIBLE (suppressions mecaniques)

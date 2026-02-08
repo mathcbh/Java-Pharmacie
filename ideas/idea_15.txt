@@ -1,0 +1,64 @@
+IDEA 15 -- SCROLL ET PAGINATION DANS RECEPTIONDIALOG
+=====================================================
+
+PROBLEME:
+ReceptionDialog genere dynamiquement une ligne par medicament de la commande
+sans ScrollPane. Pour les commandes avec de nombreux articles, le dialog
+devient inutilisable (depasse l'ecran).
+
+CONSTATS DETAILLES:
+
+1. ReceptionDialog.java:
+   - Cree un GridPane avec une ligne par LigneCommande (lignes 86-104)
+   - Chaque ligne: Label + Label + DatePicker + Spinner
+   - Pas de ScrollPane autour du GridPane
+   - setPrefWidth(550) pour le dialog (ligne 124) mais pas de hauteur max
+   - Pour une commande avec 20+ articles: dialog > hauteur ecran
+
+2. Probleme similaire dans LignesCommandeDialog:
+   - Utilise un TableView (scrollable nativement) -> OK
+   - MAIS les operations CRUD dans ce dialog sont SYNCHRONES sur le FX thread
+     (refreshLignes() appelle actions.chargerLignes() sans background thread)
+   - CommandesController.showCommandeDetails():469-552 cree un LignesCommandeActions
+     dont les methodes font des appels DB synchrones
+
+3. Aucun dialog n'a de hauteur max definie:
+   - FournisseurDialog, MedicamentDialog, StockDialog, UtilisateurDialog,
+     CommandeDialog, LigneCommandeEditDialog: tous sans prefHeight/maxHeight
+   - Ils sont petits (3-6 champs) donc pas de probleme
+   - MAIS si un dialog grandit (ajout de champs), pas de garde-fou
+
+SOLUTION PROPOSEE:
+
+A. ReceptionDialog -- ajouter ScrollPane:
+   ScrollPane scroll = new ScrollPane(grid);
+   scroll.setFitToWidth(true);
+   scroll.setPrefHeight(400);
+   scroll.setMaxHeight(500);
+   scroll.setStyle("-fx-background-color: transparent;");
+
+   dialogContent.getChildren().add(scroll); // au lieu de grid directement
+
+B. ReceptionDialog -- boutons de masse:
+   "Definir toutes les dates" -> ouvre un DatePicker et applique a toutes les lignes
+   "Definir tous les seuils" -> ouvre un Spinner et applique a toutes les lignes
+
+   Gain de temps considerable pour les commandes avec beaucoup d'articles
+
+C. LignesCommandeDialog -- operations asynchrones:
+   - refreshLignes() devrait utiliser un ExecutorService
+   - creerLigne(), modifierLigne(), supprimerLigne() aussi
+   - Pattern: desactiver les boutons, background task, Platform.runLater()
+
+D. Definir maxHeight sur tous les dialogs:
+   getDialogPane().setMaxHeight(700);
+   -> Garantit que le dialog ne depasse jamais l'ecran
+
+FICHIERS A MODIFIER:
+- ReceptionDialog.java (ScrollPane + boutons de masse)
+- LignesCommandeDialog.java (operations async)
+- CommandesController.java (LignesCommandeActions async)
+- Optionnel: tous les dialogs (maxHeight garde-fou)
+
+PRIORITE: MOYENNE
+EFFORT: MOYEN

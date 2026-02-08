@@ -130,6 +130,13 @@ public class UtilisateurDialog extends Dialog<Utilisateur> {
                 return null;
             }
         });
+
+        javafx.application.Platform.runLater(new Runnable() {
+            @Override
+            public void run() {
+                loginField.requestFocus();
+            }
+        });
     }
 
     private void validateForm(Button saveButton) {

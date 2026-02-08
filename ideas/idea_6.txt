@@ -1,0 +1,98 @@
+IDEA 6 -- AMELIORATION DE LA NAVIGATION ET TRANSITIONS
+=======================================================
+
+PROBLEME:
+La navigation est fonctionnelle mais manque de polish: pas d'animation
+login->dashboard, pas de cross-fade entre vues, pas de raccourcis clavier,
+etat initial de selection non marque, breadcrumb statique.
+
+CONSTATS DETAILLES:
+
+1. Transition Login -> Dashboard:
+   - LoginController.ouvrirDashboard(): remplacement brut de Scene
+   - Fenetre passe de 900x600 a setMaximized(true) instantanement
+   - Aucune animation de transition
+
+2. Transition entre vues:
+   - DashboardController.loadView(): contentArea.getChildren().clear()
+     PUIS fade-in 160ms de la nouvelle vue
+   - L'ancien contenu disparait instantanement (flash blanc)
+   - Pas de fade-out prealable
+
+3. Retour au Dashboard:
+   - afficherDashboardContent() ne appelle PAS animateContentIn()
+   - Le dashboard apparait sans aucune animation
+
+4. Selection initiale du menu:
+   - setupMenuSelection() definit currentSelectedMenu = btnDashboard
+   - MAIS n'appelle PAS selectionnerBouton() -> pas de classe CSS "selected"
+   - Au premier affichage, aucun item du menu n'est visuellement selectionne
+
+5. Breadcrumb:
+   - Un simple Label avec le nom de la page courante
+   - Pas de hierarchie, pas de navigation, pas cliquable
+   - Le titre de la fenetre reste "Dashboard" quel que soit la vue active
+
+6. Raccourcis clavier:
+   - AUCUN raccourci dans toute l'application
+   - Pas de Ctrl+F pour focus search, pas de Ctrl+N pour ajouter
+   - Pas de navigation au clavier entre les sections
+
+7. Badge de notification:
+   - Affiche le nombre d'alertes mais cliquer dessus ne fait RIEN
+   - Le CSS met cursor:hand mais aucun handler n'est branche
+
+SOLUTION PROPOSEE:
+
+A. Animation Login -> Dashboard:
+   - Fade-out du login (200ms)
+   - Scene swap
+   - Fade-in du dashboard (300ms)
+
+   Code:
+   FadeTransition fadeOut = new FadeTransition(Duration.millis(200), loginRoot);
+   fadeOut.setToValue(0);
+   fadeOut.setOnFinished(e -> { swapScene(); fadeInDashboard(); });
+
+B. Cross-fade entre vues:
+   - Fade-out ancien contenu (100ms)
+   - Swap contenu
+   - Fade-in nouveau contenu (160ms -- deja existant)
+
+C. Animation retour Dashboard:
+   - Appeler animateContentIn() dans afficherDashboardContent()
+
+D. Fix selection initiale:
+   - Dans setupMenuSelection(), ajouter:
+     MenuHelper.selectionnerBouton(null, btnDashboard);
+
+E. Titre fenetre dynamique:
+   - Dans selectMenu(), ajouter:
+     contentArea.getScene().getWindow().setTitle("Dauphine Pharmacie - " + breadcrumb);
+
+F. Raccourcis clavier globaux:
+   scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+       if (e.isControlDown()) {
+           switch(e.getCode()) {
+               case D: afficherDashboard(); break;
+               case F: searchField.requestFocus(); break;
+               case N: handleAjouter(); break;  // contextuel
+           }
+       }
+       if (e.getCode() == KeyCode.ESCAPE) {
+           searchField.clear();
+       }
+   });
+
+G. Notification badge -> click navigue vers Stock:
+   notificationBadge.setOnMouseClicked(e -> afficherStock());
+
+FICHIERS A MODIFIER:
+- LoginController.java (animation fade-out)
+- DashboardController.java (raccourcis, selection initiale, titre fenetre,
+  notification badge, animation retour dashboard, cross-fade)
+- DashboardContentBuilder.java (animation)
+- MenuHelper.java (si besoin)
+
+PRIORITE: MOYENNE-HAUTE
+EFFORT: MOYEN

@@ -28,17 +28,17 @@ public class StatutStockCell<S> extends TableCell<S, String> {
     @Override
     protected void updateItem(String item, boolean empty) {
         super.updateItem(item, empty);
+        getStyleClass().removeAll("statut-rupture", "statut-bas", "statut-ok");
         if (empty || item == null) {
             setText(null);
-            setStyle("");
         } else {
             setText(item);
             if (StatutStock.RUPTURE.name().equals(item)) {
-                setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
+                getStyleClass().add("statut-rupture");
             } else if (StatutStock.BAS.name().equals(item)) {
-                setStyle("-fx-text-fill: #f39c12; -fx-font-weight: bold;");
+                getStyleClass().add("statut-bas");
             } else {
-                setStyle("-fx-text-fill: #27ae60;");
+                getStyleClass().add("statut-ok");
             }
         }
     }

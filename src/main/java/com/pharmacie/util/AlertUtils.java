@@ -27,12 +27,7 @@ public class AlertUtils {
      * @param message Le message à afficher
      */
     public static void showSuccess(String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Succès");
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        applyTheme(alert);
-        alert.showAndWait();
+        com.pharmacie.view.components.Toast.success(message);
     }
 
     /**

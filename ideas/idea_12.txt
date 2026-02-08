@@ -1,0 +1,89 @@
+IDEA 12 -- COMPTEUR DE RESULTATS ET RESUME STATISTIQUE
+======================================================
+
+PROBLEME:
+Aucune vue n'affiche le nombre de resultats dans la table ni de resume
+statistique. L'utilisateur ne sait pas combien d'elements sont affiches
+ni si un filtre est actif.
+
+CONSTATS DETAILLES:
+
+1. Absence universelle de compteur:
+   - Aucune des 6 vues CRUD n'affiche "X resultats" ou "X / Y affiches"
+   - Quand un filtre de recherche est actif, rien n'indique combien
+     de resultats correspondent
+
+2. Absence de resume statistique dans les vues dediees:
+   - Stock: pas de "X en rupture, Y stock bas, Z OK"
+     (ces stats existent sur le dashboard mais pas dans la vue Stock)
+   - Commandes: pas de "X EN_COURS, Y RECUE, Z ANNULEE"
+   - Ventes: pas de "Total du jour: XXX EUR"
+
+3. Dashboard a les stats mais elles ne sont pas sur les vues specialisees:
+   - DashboardContentBuilder cree des WidgetCards avec les totaux
+   - Mais quand l'utilisateur va dans la vue Stock, ces stats disparaissent
+
+SOLUTION PROPOSEE:
+
+A. Barre de statut en bas de chaque table:
+
+   +------------------------------------------+
+   | [table content]                          |
+   +------------------------------------------+
+   | 42 medicaments | Filtre: "dolip..." [X]  |
+   +------------------------------------------+
+
+   Implementation:
+   Label countLabel = new Label();
+   filteredList.addListener((ListChangeListener<T>) c -> {
+       int filtered = filteredList.size();
+       int total = masterList.size();
+       if (filtered == total) {
+           countLabel.setText(total + " elements");
+       } else {
+           countLabel.setText(filtered + " / " + total + " elements");
+       }
+   });
+
+B. Bandeau de resume statistique pour Stock:
+
+   +------+------+------+------+
+   | 120  |  15  |   8  |   3  |
+   | Total| Bas  |Crit. | Rupt.|
+   +------+------+------+------+
+
+   Mini-version des WidgetCards (plus compacts, sans icones)
+   Places entre le toolbar et la table
+
+C. Bandeau pour Commandes:
+   +------+------+------+
+   |  12  |   5  |   2  |
+   |E.Cours|Recue|Annul.|
+   +------+------+------+
+
+D. Resume journalier pour Ventes:
+   En haut de la section historique:
+   "Aujourd'hui: 15 ventes | Total: 1,234.50 EUR"
+
+E. Composant StatusBar reutilisable:
+   class StatusBar extends HBox {
+       Label countLabel;
+       Label filterLabel;
+
+       void updateCount(int filtered, int total)
+       void setFilterText(String filter)
+       void clearFilter()
+   }
+
+FICHIERS A MODIFIER:
+- Nouveau: src/main/java/com/pharmacie/view/components/StatusBar.java
+- 6 FXML (ajouter un HBox en bas de la BorderPane pour la StatusBar)
+  OU ajouter programmatiquement dans les controllers
+- 6 controllers (brancher le listener sur FilteredList)
+- dashboard.css (styles .status-bar)
+- StockController.java (bandeau resume)
+- CommandesController.java (bandeau resume)
+- VentesController.java (resume journalier)
+
+PRIORITE: MOYENNE
+EFFORT: MOYEN

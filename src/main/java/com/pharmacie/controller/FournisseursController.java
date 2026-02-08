@@ -51,6 +51,7 @@ public class FournisseursController {
     private ObservableList<Fournisseur> fournisseursList;
     private FilteredList<Fournisseur> filteredList;
     private IFournisseurService fournisseurService;
+    private com.pharmacie.view.components.StatusBar statusBar;
 
     private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 
@@ -63,6 +64,14 @@ public class FournisseursController {
         setupTable();
         setupSearch();
         setupPermissions();
+        setupExport();
+        com.pharmacie.view.components.SearchField.wrap(searchField);
+
+        statusBar = new com.pharmacie.view.components.StatusBar();
+        if (tableView.getParent() instanceof javafx.scene.layout.VBox) {
+            ((javafx.scene.layout.VBox) tableView.getParent()).getChildren().add(statusBar);
+        }
+
         loadData();
     }
 
@@ -88,6 +97,45 @@ public class FournisseursController {
                 handleModifier();
             }
         }));
+
+        final javafx.scene.control.ContextMenu contextMenu = new javafx.scene.control.ContextMenu();
+        javafx.scene.control.MenuItem editItem = new javafx.scene.control.MenuItem("Modifier");
+        editItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleModifier();
+            }
+        });
+        javafx.scene.control.MenuItem deleteItem = new javafx.scene.control.MenuItem("Supprimer");
+        deleteItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleSupprimer();
+            }
+        });
+        javafx.scene.control.MenuItem refreshItem = new javafx.scene.control.MenuItem("Actualiser");
+        refreshItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleActualiser();
+            }
+        });
+        javafx.scene.control.MenuItem exportItem = new javafx.scene.control.MenuItem("Exporter PDF");
+        exportItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleExportPDF();
+            }
+        });
+        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) {
+            exportItem.setVisible(false);
+        }
+        contextMenu.getItems().addAll(editItem, deleteItem, new javafx.scene.control.SeparatorMenuItem(), exportItem, refreshItem);
+        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) {
+            editItem.setVisible(false);
+            deleteItem.setVisible(false);
+        }
+        tableView.setContextMenu(contextMenu);
     }
 
     private void setupSearch() {
@@ -100,6 +148,7 @@ public class FournisseursController {
     }
 
     private void loadData() {
+        tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.loading());
         executor.execute(new Runnable() {
             public void run() {
                 try {
@@ -115,6 +164,12 @@ public class FournisseursController {
                                 }
                             });
                             tableView.setItems(filteredList);
+                            if (fournisseursList.isEmpty()) {
+                                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.noData("fournisseur"));
+                            }
+                            if (statusBar != null) {
+                                statusBar.updateCount(fournisseursList.size(), fournisseursList.size());
+                            }
                         }
                     });
                 } catch (final SQLException e) {
@@ -146,6 +201,17 @@ public class FournisseursController {
                     || fournisseur.getAdresse().toLowerCase().contains(lowerSearch);
             }
         });
+
+        if (statusBar != null && filteredList != null) {
+            statusBar.updateCount(filteredList.size(), fournisseursList.size());
+        }
+    }
+
+    private void setToolbarDisabled(boolean disabled) {
+        addBtn.setDisable(disabled);
+        editBtn.setDisable(disabled);
+        deleteBtn.setDisable(disabled);
+        refreshBtn.setDisable(disabled);
     }
 
     @FXML
@@ -155,14 +221,14 @@ public class FournisseursController {
 
         if (result.isPresent()) {
             final Fournisseur fournisseur = result.get();
-            addBtn.setDisable(true);
+            setToolbarDisabled(true);
             executor.execute(new Runnable() {
                 public void run() {
                     try {
                         fournisseurService.creerFournisseur(fournisseur);
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                addBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 loadData();
                                 AlertUtils.showSuccess("Fournisseur ajouté avec succès!");
                             }
@@ -170,14 +236,14 @@ public class FournisseursController {
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                addBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showWarning("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                addBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showError("Erreur", "Impossible d'ajouter le fournisseur: " + e.getMessage());
                             }
                         });
@@ -200,14 +266,14 @@ public class FournisseursController {
 
         if (result.isPresent()) {
             final Fournisseur fournisseur = result.get();
-            editBtn.setDisable(true);
+            setToolbarDisabled(true);
             executor.execute(new Runnable() {
                 public void run() {
                     try {
                         fournisseurService.modifierFournisseur(fournisseur);
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                editBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 loadData();
                                 AlertUtils.showSuccess("Fournisseur modifié avec succès!");
                             }
@@ -215,14 +281,14 @@ public class FournisseursController {
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                editBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showWarning("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                editBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showError("Erreur", "Impossible de modifier le fournisseur: " + e.getMessage());
                             }
                         });
@@ -245,14 +311,14 @@ public class FournisseursController {
         );
         if (confirm) {
             final int fournisseurId = selected.getId();
-            deleteBtn.setDisable(true);
+            setToolbarDisabled(true);
             executor.execute(new Runnable() {
                 public void run() {
                     try {
                         fournisseurService.supprimerFournisseur(fournisseurId);
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                deleteBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 loadData();
                                 AlertUtils.showSuccess("Fournisseur supprimé!");
                             }
@@ -260,21 +326,21 @@ public class FournisseursController {
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                deleteBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showWarning("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final EnregistrementsLiesException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                deleteBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showWarning("Suppression impossible", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
-                                deleteBtn.setDisable(false);
+                                setToolbarDisabled(false);
                                 AlertUtils.showError("Erreur", "Impossible de supprimer le fournisseur: " + e.getMessage());
                             }
                         });
@@ -287,5 +353,57 @@ public class FournisseursController {
     @FXML
     private void handleActualiser() {
         loadData();
+    }
+
+    /**
+     * Configure le bouton d'export PDF dans la barre d'outils (Pharmacien uniquement).
+     */
+    private void setupExport() {
+        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) return;
+
+        Button exportBtn = new Button("Exporter PDF");
+        exportBtn.setGraphic(Icons.download());
+        exportBtn.getStyleClass().add("btn-compact");
+        exportBtn.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+            @Override
+            public void handle(javafx.event.ActionEvent e) {
+                handleExportPDF();
+            }
+        });
+
+        // Ajouter a la barre d'outils (le HBox parent du champ de recherche)
+        if (searchField.getParent() instanceof javafx.scene.layout.HBox) {
+            javafx.scene.layout.HBox toolbar = (javafx.scene.layout.HBox) searchField.getParent();
+            toolbar.getChildren().add(exportBtn);
+        }
+    }
+
+    /**
+     * Exporte les fournisseurs visibles en PDF.
+     */
+    private void handleExportPDF() {
+        javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
+        fc.setTitle("Exporter les fournisseurs en PDF");
+        fc.setInitialFileName("fournisseurs.pdf");
+        fc.getExtensionFilters().add(new javafx.stage.FileChooser.ExtensionFilter("PDF", "*.pdf"));
+        java.io.File fichier = fc.showSaveDialog(tableView.getScene().getWindow());
+        if (fichier == null) return;
+
+        java.util.List<String> colonnes = java.util.Arrays.asList("ID", "Nom", "Contact", "Adresse");
+        java.util.List<String[]> lignes = new java.util.ArrayList<String[]>();
+        for (Fournisseur f : tableView.getItems()) {
+            lignes.add(new String[]{
+                String.valueOf(f.getId()),
+                f.getNom(),
+                f.getContact(),
+                f.getAdresse()
+            });
+        }
+        try {
+            com.pharmacie.util.PdfExporter.exporterTable("Fournisseurs", colonnes, lignes, fichier, fournisseursList.size());
+            AlertUtils.showSuccess("Export PDF g\u00e9n\u00e9r\u00e9 : " + fichier.getName());
+        } catch (Exception ex) {
+            AlertUtils.showError("Erreur d'export", ex.getMessage());
+        }
     }
 }

@@ -1,0 +1,81 @@
+IDEA 9 -- CONFIRMATION LOGOUT + GESTION DES RESSOURCES
+=======================================================
+
+PROBLEME:
+Le bouton "Deconnexion" deconnecte immediatement sans confirmation,
+potentiellement perdant des donnees (panier vente en cours).
+Les ExecutorService ne sont jamais shutdown.
+
+CONSTATS DETAILLES:
+
+1. DashboardController.handleDeconnexion() (lignes 400-418):
+   - Appel direct a authentificationService.deconnexion()
+   - Remplacement de la scene sans aucun dialog de confirmation
+   - Si VentesController a un panier non valide, les items sont perdus
+   - Scene swap instant: fenetre passe de maximise a 900x600 (saut visuel)
+
+2. Pas de confirmation pour les actions semi-destructrices:
+   - Retrait d'item du panier de vente (ActionButtonCell:48-49) -- suppression directe
+   - Reset mot de passe -- pas de "etes-vous sur?" apres la saisie
+
+3. ExecutorService jamais shutdown:
+   - DashboardController: ExecutorService(3 threads)
+   - Chaque sous-controller cree son propre ExecutorService (1-2 threads)
+   - loadView() detruit l'ancien controller FXML mais pas son executor
+   - handleDeconnexion() ne shutdown pas l'executor principal
+   - Les threads sont daemon=true donc meurent avec le JVM, mais des taches
+     en cours pourraient continuer brievement apres le logout
+
+4. Etat des vues non preserve:
+   - Chaque loadView() recree le FXML from scratch
+   - Le texte de recherche, le scroll, la selection sont perdus
+   - Si l'utilisateur filtre les medicaments, navigue vers stock,
+     puis revient aux medicaments, le filtre est perdu
+
+SOLUTION PROPOSEE:
+
+A. Dialog de confirmation avant deconnexion:
+   boolean confirm = AlertUtils.showConfirm(
+       "Deconnexion",
+       "Etes-vous sur de vouloir vous deconnecter ?\n" +
+       "Toute donnee non sauvegardee sera perdue."
+   );
+   if (!confirm) return;
+
+B. Confirmation pour reset mot de passe:
+   Ajouter un AlertUtils.showConfirm() apres que le dialog retourne
+   et avant l'appel au service.
+
+C. Shutdown graceful des executors:
+   - Ajouter une methode cleanup() dans chaque controller
+   - Appeler executor.shutdownNow() dans cleanup()
+   - DashboardController.handleDeconnexion() appelle cleanup()
+
+   Alternative: utiliser un ExecutorService partage (singleton)
+   avec shutdown au logout.
+
+D. Cache des vues chargees (optionnel, plus complexe):
+   Map<String, Parent> viewCache = new HashMap<>();
+
+   private void loadView(String fxml, ...) {
+       Parent cached = viewCache.get(fxml);
+       if (cached != null) {
+           contentArea.getChildren().setAll(cached);
+       } else {
+           Parent view = new FXMLLoader(...).load();
+           viewCache.put(fxml, view);
+           contentArea.getChildren().setAll(view);
+       }
+   }
+
+   Note: le cache preserve l'etat (recherche, scroll, selection)
+   mais augmente la consommation memoire.
+
+FICHIERS A MODIFIER:
+- DashboardController.java (confirmation logout, shutdown executor, cache vues)
+- UtilisateursController.java (confirmation reset MDP)
+- ActionButtonCell.java (optionnel: confirmation suppression panier)
+- Tous les controllers (ajouter methode cleanup avec executor.shutdownNow)
+
+PRIORITE: MOYENNE-HAUTE (securite donnees utilisateur)
+EFFORT: FAIBLE-MOYEN

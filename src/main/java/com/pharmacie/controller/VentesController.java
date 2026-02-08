@@ -74,6 +74,7 @@ public class VentesController {
     @FXML private TableColumn<LigneVenteTemp, Void> cartActionCol;
     @FXML private CheckBox ordonnanceCheck;
     @FXML private Label totalLabel;
+    @FXML private Button clearCartBtn;
     @FXML private Button validateBtn;
 
     // Historique
@@ -108,6 +109,7 @@ public class VentesController {
         setupCartTable();
         setupHistoryTable();
         setupSearch();
+        com.pharmacie.view.components.SearchField.wrap(searchField);
         loadData();
     }
 
@@ -217,6 +219,24 @@ public class VentesController {
                 showVenteDetails(item);
             }
         }));
+
+        javafx.scene.control.ContextMenu histContextMenu = new javafx.scene.control.ContextMenu();
+        javafx.scene.control.MenuItem detailsItem = new javafx.scene.control.MenuItem("Voir détails");
+        detailsItem.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                showVenteDetails(historyTable.getSelectionModel().getSelectedItem());
+            }
+        });
+        javafx.scene.control.MenuItem histRefreshItem = new javafx.scene.control.MenuItem("Actualiser");
+        histRefreshItem.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                handleActualiser();
+            }
+        });
+        histContextMenu.getItems().addAll(detailsItem, new javafx.scene.control.SeparatorMenuItem(), histRefreshItem);
+        historyTable.setContextMenu(histContextMenu);
 
     }
 
@@ -437,6 +457,16 @@ public class VentesController {
     @FXML
     private void handleActualiser() {
         loadData();
+    }
+
+    @FXML
+    private void handleViderPanier() {
+        if (cartItems.isEmpty()) return;
+        boolean confirm = AlertUtils.showConfirm("Vider le panier", "Voulez-vous vraiment vider tout le panier ?");
+        if (confirm) {
+            cartItems.clear();
+            updateTotal();
+        }
     }
 
     // Temporary class for cart items (UI only)

@@ -1,0 +1,74 @@
+IDEA 19 -- SECTION UTILISATEUR CLICKABLE + PROFIL
+==================================================
+
+PROBLEME:
+La section utilisateur dans la navbar a un curseur "main" au hover mais
+cliquer dessus ne fait rien. Le role est affiche en majuscules brutes.
+
+CONSTATS DETAILLES:
+
+1. Section utilisateur non fonctionnelle:
+   - dashboard.css:983 definit .navbar-user:hover avec cursor: hand
+   - MAIS aucun handler onMouseClicked n'est branche dans DashboardController
+   - L'utilisateur s'attend a un menu/dropdown au clic
+   - Le composant NavBar.java (code mort) avait prevu un onUserClick callback
+
+2. Role en majuscules:
+   - DashboardController.setupUser():139 ->
+     userRoleLabel.setText(utilisateur.getRole())
+   - Affiche "PHARMACIEN" ou "PREPARATEUR" tel quel
+   - Pas convivial visuellement
+
+3. Pas de moyen de changer son propre mot de passe:
+   - Le reset MDP n'est accessible que depuis la vue Utilisateurs (admin)
+   - Un utilisateur non-admin ne peut pas changer son propre mot de passe
+
+4. Pas d'info sur la session:
+   - Pas de "Connecte depuis: 14:30"
+   - Pas de "Derniere connexion: ..."
+
+SOLUTION PROPOSEE:
+
+A. Menu popup au clic sur la section utilisateur:
+
+   +------------------------+
+   | Jean Dupont            |
+   | Pharmacien             |
+   |------------------------|
+   | Changer mot de passe   |
+   | Deconnexion            |
+   +------------------------+
+
+   Implementation avec Popup ou ContextMenu:
+   userSection.setOnMouseClicked(e -> {
+       ContextMenu menu = new ContextMenu();
+       MenuItem changeMdp = new MenuItem("Changer mon mot de passe");
+       changeMdp.setOnAction(ev -> handleChangerMotDePasse());
+       MenuItem decoItem = new MenuItem("Deconnexion");
+       decoItem.setOnAction(ev -> handleDeconnexion());
+       menu.getItems().addAll(changeMdp, new SeparatorMenuItem(), decoItem);
+       menu.show(userSection, e.getScreenX(), e.getScreenY());
+   });
+
+B. Formater le role proprement:
+   String role = utilisateur.getRole();
+   String roleFormate = role.charAt(0) + role.substring(1).toLowerCase();
+   // "PHARMACIEN" -> "Pharmacien"
+
+C. "Changer mon mot de passe":
+   - Ouvrir un dialog avec: ancien MDP, nouveau MDP, confirmation
+   - Valider l'ancien MDP avant d'accepter le changement
+   - Accessible a tous les roles (pas besoin d'etre admin)
+
+D. Retirer cursor:hand si pas de click, ou brancher le click:
+   - Si on implemente le menu: garder cursor:hand
+   - Si on n'implemente pas: retirer cursor:hand du CSS
+
+FICHIERS A MODIFIER:
+- DashboardController.java (menu popup, formatage role, handler changeMDP)
+- Nouveau: src/main/java/com/pharmacie/view/dialogs/ChangerMotDePasseDialog.java
+- AuthentificationService.java (methode changerMotDePasse)
+- dashboard.css (styles menu popup si besoin)
+
+PRIORITE: BASSE-MOYENNE
+EFFORT: MOYEN

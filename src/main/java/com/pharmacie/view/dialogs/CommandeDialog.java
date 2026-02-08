@@ -101,5 +101,12 @@ public class CommandeDialog extends Dialog<Commande> {
                 return null;
             }
         });
+
+        javafx.application.Platform.runLater(new Runnable() {
+            @Override
+            public void run() {
+                fournisseurCombo.requestFocus();
+            }
+        });
     }
 }

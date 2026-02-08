@@ -12,9 +12,14 @@ import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.FormatUtils;
 import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.SessionManager;
+import com.pharmacie.util.Icons;
 import com.pharmacie.view.components.DashboardContentBuilder;
 import com.pharmacie.view.components.MenuHelper;
 import com.pharmacie.view.components.PermissionHelper;
+import com.pharmacie.view.dialogs.ChangerMotDePasseDialog;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -33,10 +38,14 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -53,6 +62,7 @@ public class DashboardController {
 
     // Drawer elements
     @FXML private VBox drawer;
+    @FXML private Button sidebarToggleBtn;
     @FXML private Label logoIcon;
     @FXML private VBox logoTextContainer;
     @FXML private TextField searchField;
@@ -92,6 +102,12 @@ public class DashboardController {
 
     private Button currentSelectedMenu;
 
+    // Sidebar toggle (Idea 14)
+    private boolean sidebarCollapsed = false;
+    private static final double SIDEBAR_EXPANDED_WIDTH = 260;
+    private static final double SIDEBAR_COLLAPSED_WIDTH = 64;
+    private Map<Button, String> originalButtonTexts = new HashMap<Button, String>();
+
     private final ExecutorService executor = ExecutorFactory.creerExecutor(3);
 
     public DashboardController() {
@@ -105,11 +121,70 @@ public class DashboardController {
     @FXML
     public void initialize() {
         setupIcons();
+        setupSidebarToggle();
         setupUser();
         setupMenuSelection();
         setupSearch();
         afficherDashboardContent();
         chargerAlertes();
+
+        // Setup toast container - wrap root in StackPane if needed
+        Platform.runLater(new Runnable() {
+            public void run() {
+                if (contentArea.getScene() != null) {
+                    javafx.scene.Parent root = contentArea.getScene().getRoot();
+                    if (root instanceof StackPane) {
+                        com.pharmacie.view.components.Toast.setDefaultContainer((StackPane) root);
+                    } else {
+                        // Wrap root in StackPane for toast support
+                        StackPane wrapper = new StackPane(root);
+                        contentArea.getScene().setRoot(wrapper);
+                        com.pharmacie.view.components.Toast.setDefaultContainer(wrapper);
+                    }
+                }
+            }
+        });
+
+        // Notification badge click -> navigate to Stock
+        if (notificationCount != null && notificationCount.getParent() != null) {
+            notificationCount.getParent().setOnMouseClicked(new javafx.event.EventHandler<javafx.scene.input.MouseEvent>() {
+                @Override
+                public void handle(javafx.scene.input.MouseEvent e) {
+                    afficherStock();
+                }
+            });
+        }
+
+        // User section click -> popup menu avec changement de mot de passe
+        HBox userSection = (HBox) userNameLabel.getParent().getParent();
+        userSection.setOnMouseClicked(new javafx.event.EventHandler<javafx.scene.input.MouseEvent>() {
+            @Override
+            public void handle(javafx.scene.input.MouseEvent e) {
+                javafx.scene.control.ContextMenu menu = new javafx.scene.control.ContextMenu();
+
+                javafx.scene.control.MenuItem changeMdpItem =
+                        new javafx.scene.control.MenuItem("Changer mon mot de passe");
+                changeMdpItem.setOnAction(new EventHandler<ActionEvent>() {
+                    @Override
+                    public void handle(ActionEvent ev) {
+                        handleChangerMotDePasse();
+                    }
+                });
+
+                javafx.scene.control.MenuItem decoItem =
+                        new javafx.scene.control.MenuItem("Deconnexion");
+                decoItem.setOnAction(new EventHandler<ActionEvent>() {
+                    @Override
+                    public void handle(ActionEvent ev) {
+                        handleDeconnexion();
+                    }
+                });
+
+                menu.getItems().addAll(changeMdpItem,
+                        new javafx.scene.control.SeparatorMenuItem(), decoItem);
+                menu.show(userSection, e.getScreenX(), e.getScreenY());
+            }
+        });
     }
 
     private void setupIcons() {
@@ -127,7 +202,8 @@ public class DashboardController {
             // Update user info in navbar
             String fullName = utilisateur.getPrenom() + " " + utilisateur.getNom();
             userNameLabel.setText(fullName);
-            userRoleLabel.setText(utilisateur.getRole());
+            String role = utilisateur.getRole();
+            userRoleLabel.setText(role.charAt(0) + role.substring(1).toLowerCase());
 
             // Avatar initials
             String initials = "";
@@ -141,18 +217,22 @@ public class DashboardController {
 
             // Hide admin menus for non-pharmaciens
             PermissionHelper.masquerSiNonAutorise(
-                    SecurityUtils.isPharmacien(), btnUtilisateurs, btnFournisseurs);
+                    SecurityUtils.isPharmacien(), btnUtilisateurs, btnFournisseurs, sectionAdmin);
         }
     }
 
     private void setupMenuSelection() {
         currentSelectedMenu = btnDashboard;
+        MenuHelper.selectionnerBouton(null, btnDashboard);
     }
 
     private void selectMenu(Button btn, String breadcrumb) {
         MenuHelper.selectionnerBouton(currentSelectedMenu, btn);
         currentSelectedMenu = btn;
         breadcrumbLabel.setText(breadcrumb);
+        if (contentArea.getScene() != null && contentArea.getScene().getWindow() != null) {
+            ((Stage) contentArea.getScene().getWindow()).setTitle("Dauphine Pharmacie - " + breadcrumb);
+        }
     }
 
     private void setupSearch() {
@@ -166,6 +246,7 @@ public class DashboardController {
                     MenuHelper.filtrerBoutons(menuContainer, newVal, boutonsRestreints);
                 }
             });
+            com.pharmacie.view.components.SearchField.wrap(searchField);
         }
     }
 
@@ -183,7 +264,48 @@ public class DashboardController {
             };
         }
         dashboardBuilder.build(contentArea, onRapportPDF);
+        setupWidgetClicks();
         chargerDashboardDonnees();
+        DashboardContentBuilder.animateContentIn(contentArea);
+    }
+
+    private void setupWidgetClicks() {
+        if (dashboardBuilder.getMedicamentsWidget() != null) {
+            dashboardBuilder.getMedicamentsWidget().getStyleClass().add("widget-card-clickable");
+            dashboardBuilder.getMedicamentsWidget().setOnMouseClicked(new javafx.event.EventHandler<javafx.scene.input.MouseEvent>() {
+                @Override
+                public void handle(javafx.scene.input.MouseEvent e) {
+                    afficherMedicaments();
+                }
+            });
+        }
+        if (dashboardBuilder.getVentesWidget() != null) {
+            dashboardBuilder.getVentesWidget().getStyleClass().add("widget-card-clickable");
+            dashboardBuilder.getVentesWidget().setOnMouseClicked(new javafx.event.EventHandler<javafx.scene.input.MouseEvent>() {
+                @Override
+                public void handle(javafx.scene.input.MouseEvent e) {
+                    afficherVentes();
+                }
+            });
+        }
+        if (dashboardBuilder.getStockWidget() != null) {
+            dashboardBuilder.getStockWidget().getStyleClass().add("widget-card-clickable");
+            dashboardBuilder.getStockWidget().setOnMouseClicked(new javafx.event.EventHandler<javafx.scene.input.MouseEvent>() {
+                @Override
+                public void handle(javafx.scene.input.MouseEvent e) {
+                    afficherStock();
+                }
+            });
+        }
+        if (dashboardBuilder.getPeremptionWidget() != null) {
+            dashboardBuilder.getPeremptionWidget().getStyleClass().add("widget-card-clickable");
+            dashboardBuilder.getPeremptionWidget().setOnMouseClicked(new javafx.event.EventHandler<javafx.scene.input.MouseEvent>() {
+                @Override
+                public void handle(javafx.scene.input.MouseEvent e) {
+                    afficherStock();
+                }
+            });
+        }
     }
 
     private void chargerDashboardDonnees() {
@@ -301,6 +423,26 @@ public class DashboardController {
      */
     private void loadView(String fxmlPath, Button menuBtn, String breadcrumb) {
         selectMenu(menuBtn, breadcrumb);
+        // Fade out current content then load new view
+        if (!contentArea.getChildren().isEmpty()) {
+            final javafx.scene.Node oldContent = contentArea.getChildren().get(0);
+            javafx.animation.FadeTransition fadeOut = new javafx.animation.FadeTransition(
+                    javafx.util.Duration.millis(80), oldContent);
+            fadeOut.setToValue(0);
+            final String path = fxmlPath;
+            fadeOut.setOnFinished(new EventHandler<ActionEvent>() {
+                @Override
+                public void handle(ActionEvent e) {
+                    loadViewContent(path);
+                }
+            });
+            fadeOut.play();
+            return;
+        }
+        loadViewContent(fxmlPath);
+    }
+
+    private void loadViewContent(String fxmlPath) {
         contentArea.getChildren().clear();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
@@ -351,6 +493,139 @@ public class DashboardController {
         loadView("/fxml/utilisateurs.fxml", btnUtilisateurs, "Utilisateurs");
     }
 
+    // ========== SIDEBAR TOGGLE (Idea 14) ==========
+
+    /**
+     * Configure le bouton de toggle de la sidebar.
+     * Sauvegarde les textes originaux des boutons pour la restauration.
+     */
+    private void setupSidebarToggle() {
+        if (sidebarToggleBtn != null) {
+            sidebarToggleBtn.setGraphic(Icons.menu());
+
+            // Sauvegarder les textes originaux des boutons du menu
+            originalButtonTexts.put(btnDashboard, btnDashboard.getText());
+            originalButtonTexts.put(btnMedicaments, btnMedicaments.getText());
+            originalButtonTexts.put(btnVentes, btnVentes.getText());
+            originalButtonTexts.put(btnStock, btnStock.getText());
+            originalButtonTexts.put(btnCommandes, btnCommandes.getText());
+            originalButtonTexts.put(btnFournisseurs, btnFournisseurs.getText());
+            originalButtonTexts.put(btnUtilisateurs, btnUtilisateurs.getText());
+            originalButtonTexts.put(logoutBtn, logoutBtn.getText());
+
+            sidebarToggleBtn.setOnAction(new EventHandler<ActionEvent>() {
+                @Override
+                public void handle(ActionEvent event) {
+                    toggleSidebar();
+                }
+            });
+        }
+    }
+
+    /**
+     * Bascule l'état de la sidebar entre replié (64px) et déplié (260px)
+     * avec une animation de transition.
+     */
+    private void toggleSidebar() {
+        sidebarCollapsed = !sidebarCollapsed;
+
+        double targetWidth = sidebarCollapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_EXPANDED_WIDTH;
+
+        // Animation de la largeur
+        Timeline timeline = new Timeline(
+                new KeyFrame(Duration.millis(200),
+                        new KeyValue(drawer.prefWidthProperty(), targetWidth),
+                        new KeyValue(drawer.minWidthProperty(), targetWidth)
+                )
+        );
+
+        if (sidebarCollapsed) {
+            // Masquer les éléments textuels immédiatement
+            logoTextContainer.setVisible(false);
+            logoTextContainer.setManaged(false);
+            searchField.setVisible(false);
+            searchField.setManaged(false);
+            sectionPrincipal.setVisible(false);
+            sectionPrincipal.setManaged(false);
+            sectionGestion.setVisible(false);
+            sectionGestion.setManaged(false);
+            sectionAdmin.setVisible(false);
+            sectionAdmin.setManaged(false);
+
+            // Vider les textes des boutons (garder les icônes)
+            btnDashboard.setText("");
+            btnMedicaments.setText("");
+            btnVentes.setText("");
+            btnStock.setText("");
+            btnCommandes.setText("");
+            btnFournisseurs.setText("");
+            btnUtilisateurs.setText("");
+            logoutBtn.setText("");
+        } else {
+            // Restaurer après l'animation
+            timeline.setOnFinished(new EventHandler<ActionEvent>() {
+                @Override
+                public void handle(ActionEvent event) {
+                    logoTextContainer.setVisible(true);
+                    logoTextContainer.setManaged(true);
+                    searchField.setVisible(true);
+                    searchField.setManaged(true);
+                    sectionPrincipal.setVisible(true);
+                    sectionPrincipal.setManaged(true);
+                    sectionGestion.setVisible(true);
+                    sectionGestion.setManaged(true);
+                    sectionAdmin.setVisible(true);
+                    sectionAdmin.setManaged(true);
+
+                    // Restaurer les textes des boutons
+                    for (Map.Entry<Button, String> entry : originalButtonTexts.entrySet()) {
+                        entry.getKey().setText(entry.getValue());
+                    }
+                }
+            });
+        }
+
+        timeline.play();
+    }
+
+    // ========== CHANGEMENT MOT DE PASSE (Idea 19) ==========
+
+    /**
+     * Ouvre le dialog de changement de mot de passe et traite le résultat
+     * en arrière-plan.
+     */
+    private void handleChangerMotDePasse() {
+        ChangerMotDePasseDialog dialog = new ChangerMotDePasseDialog();
+        Optional<String[]> result = dialog.showAndWait();
+        if (result.isPresent()) {
+            String[] mdps = result.get();
+            final String ancien = mdps[0];
+            final String nouveau = mdps[1];
+            final int userId = sessionManager.getUtilisateur().getId();
+            executor.execute(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        authentificationService.changerMotDePasse(userId, ancien, nouveau);
+                        Platform.runLater(new Runnable() {
+                            @Override
+                            public void run() {
+                                AlertUtils.showSuccess("Mot de passe modifié avec succès !");
+                            }
+                        });
+                    } catch (final Exception e) {
+                        Platform.runLater(new Runnable() {
+                            @Override
+                            public void run() {
+                                AlertUtils.showError("Erreur", e.getMessage());
+                            }
+                        });
+                    }
+                }
+            });
+        }
+    }
+
     // ========== RAPPORT PDF ==========
 
     /**
@@ -398,6 +673,12 @@ public class DashboardController {
 
     @FXML
     private void handleDeconnexion() {
+        boolean confirm = AlertUtils.showConfirm(
+                "Deconnexion",
+                "Etes-vous sur de vouloir vous deconnecter ?\nToute donnee non sauvegardee sera perdue.");
+        if (!confirm) return;
+
+        executor.shutdownNow();
         authentificationService.deconnexion();
 
         try {

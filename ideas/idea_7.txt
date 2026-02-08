@@ -1,0 +1,95 @@
+IDEA 7 -- EMPTY STATES DIFFERENCIES ET CONTEXTUELS
+===================================================
+
+PROBLEME:
+Toutes les tables affichent le meme "Aucune donnee" quel que soit le contexte
+(chargement en cours, recherche sans resultat, ou base de donnees vide).
+
+CONSTATS DETAILLES:
+
+1. TableViewHelper.configure() ligne 36:
+   table.setPlaceholder(new Label("Aucune donnee"));
+   -> Ce message unique couvre 3 cas differents
+
+2. Etat vide du panier (ventes.fxml:55):
+   - Un seul Label "Le panier est vide" sans hint-label
+   - Les autres vues utilisent 2 labels (titre + description)
+   - INCONSISTANCE avec les autres vues
+
+3. Historique ventes (ventes.fxml:92):
+   - Un seul Label "Aucune vente enregistree" sans hint-label
+   - INCONSISTANCE avec les 5 autres tables CRUD
+
+4. Dialogs (LignesCommandeDialog:197, VenteDetailsDialog:144):
+   - Placeholder sans aucune classe CSS: new Label("Aucune ligne...")
+   - Style different des placeholders FXML
+
+5. Dashboard stock levels (DashboardContentBuilder:376):
+   - "Aucune donnee de stock" -- le seul placeholder contextuel
+
+SOLUTION PROPOSEE:
+
+A. Trois etats distincts pour chaque table:
+
+   ETAT 1 -- Chargement:
+   +----------------------------------+
+   |         [ProgressIndicator]      |
+   |       Chargement en cours...     |
+   +----------------------------------+
+
+   ETAT 2 -- Recherche sans resultat:
+   +----------------------------------+
+   |          [Icone recherche]       |
+   |    Aucun resultat pour "xyz"     |
+   |  Essayez avec d'autres termes   |
+   +----------------------------------+
+
+   ETAT 3 -- Base vide:
+   +----------------------------------+
+   |        [Icone contextuel]        |
+   |     Aucun medicament enregistre  |
+   | Cliquez sur "Ajouter" pour creer |
+   |       le premier medicament      |
+   +----------------------------------+
+
+B. Creer un composant EmptyState reutilisable:
+   class EmptyState extends VBox {
+       EmptyState(Node icon, String title, String subtitle)
+       static EmptyState loading()
+       static EmptyState noResults(String query)
+       static EmptyState noData(String entityName, String action)
+   }
+
+C. Uniformiser ventes.fxml:
+   - Panier: 2 labels comme les autres vues
+   - Historique: 2 labels comme les autres vues
+
+D. Logique dans chaque controller:
+   void loadData() {
+       table.setPlaceholder(EmptyState.loading());
+       executor.execute(() -> {
+           List<T> data = service.lister();
+           Platform.runLater(() -> {
+               if (data.isEmpty()) {
+                   table.setPlaceholder(EmptyState.noData("medicament", "Ajouter"));
+               }
+               table.setItems(FXCollections.observableList(data));
+           });
+       });
+   }
+
+   // Dans le listener de recherche:
+   if (filteredList.isEmpty()) {
+       table.setPlaceholder(EmptyState.noResults(searchField.getText()));
+   }
+
+FICHIERS A MODIFIER:
+- Nouveau: src/main/java/com/pharmacie/view/components/EmptyState.java
+- src/main/java/com/pharmacie/util/TableViewHelper.java
+- src/main/resources/css/dashboard.css (styles empty-state ameliores)
+- 6 controllers CRUD (MedicamentsController, etc.)
+- src/main/resources/fxml/ventes.fxml (uniformiser placeholders)
+- LignesCommandeDialog.java, VenteDetailsDialog.java
+
+PRIORITE: MOYENNE
+EFFORT: MOYEN

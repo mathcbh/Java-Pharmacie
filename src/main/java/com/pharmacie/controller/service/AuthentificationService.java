@@ -81,4 +81,29 @@ public class AuthentificationService implements IAuthentificationService {
     public boolean estConnecte() {
         return sessionManager.estConnecte();
     }
+
+    /**
+     * Change le mot de passe d'un utilisateur après vérification de l'ancien.
+     *
+     * @param userId l'identifiant de l'utilisateur
+     * @param ancienMdp l'ancien mot de passe en clair
+     * @param nouveauMdp le nouveau mot de passe en clair
+     * @throws AuthentificationException si l'ancien mot de passe est incorrect ou erreur technique
+     */
+    public void changerMotDePasse(int userId, String ancienMdp, String nouveauMdp)
+            throws AuthentificationException {
+        try {
+            Utilisateur user = utilisateurDao.findById(userId);
+            if (user == null) {
+                throw new AuthentificationException("Utilisateur introuvable");
+            }
+            if (!BCrypt.checkpw(ancienMdp, user.getPasswordHash())) {
+                throw new AuthentificationException("Ancien mot de passe incorrect");
+            }
+            String newHash = BCrypt.hashpw(nouveauMdp, BCrypt.gensalt());
+            utilisateurDao.updatePassword(userId, newHash);
+        } catch (SQLException e) {
+            throw new AuthentificationException("Erreur lors du changement de mot de passe", e);
+        }
+    }
 }

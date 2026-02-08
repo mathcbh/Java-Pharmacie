@@ -1,0 +1,95 @@
+IDEA 22 -- ETATS DISABLED CSS + FOCUS RINGS
+============================================
+
+PROBLEME:
+Aucun style CSS n'est defini pour les boutons et champs desactives.
+Pas de focus ring visible sur les boutons (uniquement sur les champs texte).
+L'application repose entierement sur les defaults d'AtlantaFX pour ces etats.
+
+CONSTATS DETAILLES:
+
+1. Boutons desactives:
+   - Aucune regle .button:disabled dans dashboard.css
+   - Tous les controllers font setDisable(true) pendant les operations async
+   - Le rendu depend entierement du theme AtlantaFX CupertinoLight
+   - Le theme base peut ne pas matcher le design custom (border-radius,
+     couleurs, ombres) des boutons personnalises
+
+2. Champs desactives:
+   - Pas de .text-field:disabled, .combo-box:disabled, .spinner:disabled
+   - ComboBox medicament dans StockDialog est disable en mode edit
+   - Pas de style visuel clair pour "champ non modifiable"
+
+3. Focus rings:
+   - .text-field:focused existe (dashboard.css:564-568)
+     avec border emeraude et ombre
+   - .combo-box:focused existe aussi (dashboard.css:589-591)
+   - MAIS .button:focused N'EXISTE PAS
+   - L'utilisateur naviguant au clavier ne voit pas quel bouton a le focus
+
+4. Tab order dans les dialogs:
+   - Pas de focusTraversable customise
+   - Le focus initial n'est jamais place sur le premier champ
+   - L'utilisateur doit Tab plusieurs fois pour atteindre le premier champ
+
+5. CSS manquant pour etats des composants:
+   - .spinner:focused -- pas de style
+   - .date-picker:focused -- pas de style
+   - .check-box:focused -- pas de style
+   - .button:hover quand disabled -- pourrait afficher un cursor "not-allowed"
+
+SOLUTION PROPOSEE:
+
+A. Styles disabled dans dashboard.css:
+
+   .button:disabled {
+       -fx-opacity: 0.5;
+       -fx-cursor: default;
+   }
+
+   .button.accent:disabled {
+       -fx-background-color: derive(-color-accent, 40%);
+   }
+
+   .button.danger:disabled {
+       -fx-background-color: derive(-color-danger, 40%);
+   }
+
+   .text-field:disabled,
+   .combo-box:disabled,
+   .spinner:disabled {
+       -fx-background-color: -color-bg-tertiary;
+       -fx-opacity: 0.7;
+       -fx-cursor: default;
+   }
+
+B. Focus rings pour les boutons:
+
+   .button:focused {
+       -fx-border-color: -color-accent;
+       -fx-border-width: 2;
+       -fx-effect: dropshadow(gaussian, derive(-color-accent, 60%), 4, 0, 0, 0);
+   }
+
+C. Focus rings pour spinner et date-picker:
+
+   .spinner:focused,
+   .date-picker:focused {
+       -fx-border-color: -color-accent;
+       -fx-border-width: 1.5;
+   }
+
+D. Focus initial dans les dialogs:
+   Platform.runLater(() -> firstField.requestFocus());
+   -> A ajouter dans chaque constructeur de dialog
+
+E. Cursor not-allowed sur disabled (si supporte par JavaFX):
+   Note: JavaFX ne supporte pas cursor: not-allowed nativement.
+   Alternative: afficher un tooltip "Action desactivee" au hover.
+
+FICHIERS A MODIFIER:
+- src/main/resources/css/dashboard.css (styles disabled + focus rings)
+- Tous les dialogs Java (ajouter requestFocus sur le premier champ)
+
+PRIORITE: BASSE-MOYENNE
+EFFORT: FAIBLE (CSS principalement)

@@ -1,0 +1,91 @@
+IDEA 24 -- SYSTEME DE SPACING COHERENT (GRILLE 4PX)
+====================================================
+
+PROBLEME:
+Les valeurs de padding et spacing utilisees dans le CSS et le code Java
+ne suivent pas une grille coherente. On trouve des valeurs comme 3, 5, 14, 15
+qui ne sont multiples d'aucune base standard.
+
+CONSTATS DETAILLES:
+
+1. Valeurs de padding dans dashboard.css:
+   .content-area      -> 32 40
+   .drawer-header     -> 24 20
+   .drawer-menu       -> 12
+   .drawer-section    -> 20 14 8 14    <- 14 n'est pas sur une grille 4/8
+   .drawer-item       -> 12 16
+   .drawer-footer     -> 20
+   #navbar            -> 16 28         <- 28 n'est pas standard
+   .page-header       -> 0 0 24 0
+   .widget-card       -> 20 24
+   .tile              -> 20 20 30 20   <- 30 n'est pas standard
+   .button            -> 10 20         <- 10 n'est pas standard
+   .text-field        -> 12 16
+   .login-input       -> 16 20
+   .dialog-pane       -> 24
+
+2. Valeurs de padding dans le code Java (Insets):
+   Drawer.java:126      -> new Insets(15)       <- 15 n'est pas standard
+   Drawer.java:138      -> new Insets(10, 15, 15, 15)
+   LignesCommandeDialog -> new Insets(4, 0, 0, 0) et (12, 16, 12, 16)
+
+3. Valeurs de spacing:
+   Dashboard FXML spacing: 0, 2, 4, 6, 8, 10, 12, 15, 16, 20
+   CSS spacing: 1, 2, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24
+
+4. Grille recommandee (4px base):
+   4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 48, 56, 64
+
+   Avec les valeurs rondes (multiples de 4):
+   - 3 -> 4
+   - 5 -> 4 ou 8
+   - 10 -> 8 ou 12
+   - 14 -> 12 ou 16
+   - 15 -> 16
+   - 28 -> 28 (OK si on accepte les multiples de 4)
+   - 30 -> 32
+
+SOLUTION PROPOSEE:
+
+A. Definir des variables CSS de spacing:
+   .root {
+       --spacing-1: 4px;
+       --spacing-2: 8px;
+       --spacing-3: 12px;
+       --spacing-4: 16px;
+       --spacing-5: 20px;
+       --spacing-6: 24px;
+       --spacing-8: 32px;
+       --spacing-10: 40px;
+       --spacing-12: 48px;
+       --spacing-16: 64px;
+   }
+
+   Note: JavaFX CSS ne supporte pas les custom properties avec var(),
+   mais on peut utiliser des commentaires de reference et des valeurs numeriques
+   coherentes.
+
+B. Migrer progressivement les valeurs hors grille:
+   - Priorite aux changements les plus visibles
+   - Tester chaque changement visuellement
+   - Les petites differences (10->12, 14->16) sont souvent imperceptibles
+
+C. Pour le code Java, definir des constantes:
+   class Spacing {
+       static final double XS = 4;
+       static final double SM = 8;
+       static final double MD = 12;
+       static final double LG = 16;
+       static final double XL = 20;
+       static final double XXL = 24;
+       static final double XXXL = 32;
+   }
+
+FICHIERS A MODIFIER:
+- src/main/resources/css/dashboard.css (ajuster ~15 valeurs)
+- Drawer.java (si non supprime -- cf idea_13)
+- LignesCommandeDialog.java
+- Optionnel: constantes de spacing dans un utilitaire
+
+PRIORITE: BASSE (cosmetique, subtil)
+EFFORT: FAIBLE-MOYEN

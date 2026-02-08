@@ -7,7 +7,7 @@ import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Font;
+
 
 /**
  * Item avec label, barre de progression et pourcentage.
@@ -26,28 +26,22 @@ public class ProgressItem extends VBox {
         topRow.setSpacing(10);
 
         titleLabel = new Label(title);
-        titleLabel.setStyle("-fx-text-fill: #333333;");
-        titleLabel.setFont(new Font(13));
+        titleLabel.getStyleClass().add("progress-title");
         titleLabel.setWrapText(true);
 
         HBox spacer = new HBox();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         percentLabel = new Label(String.format("%.0f%%", progress * 100));
-        percentLabel.setStyle("-fx-text-fill: #666666; -fx-font-weight: bold;");
-        percentLabel.setFont(new Font(12));
+        percentLabel.getStyleClass().add("progress-percent");
 
         topRow.getChildren().addAll(titleLabel, spacer, percentLabel);
 
         progressBar = new ProgressBar(progress);
         progressBar.setMaxWidth(Double.MAX_VALUE);
         progressBar.setPrefHeight(8);
-        progressBar.setStyle(
-            "-fx-accent: " + color + "; " +
-            "-fx-background-color: #f0f0f0; " +
-            "-fx-background-radius: 4; " +
-            "-fx-padding: 0;"
-        );
+        progressBar.getStyleClass().add("progress-track");
+        progressBar.setStyle("-fx-accent: " + color + ";");
 
         getChildren().addAll(topRow, progressBar);
     }

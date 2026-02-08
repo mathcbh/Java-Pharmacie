@@ -1,0 +1,62 @@
+IDEA 21 -- FORME GALENIQUE EN COMBOBOX AU LIEU DE TEXTFIELD
+============================================================
+
+PROBLEME:
+Le champ "Forme galenique" dans MedicamentDialog est un TextField libre.
+L'utilisateur peut saisir n'importe quoi, creant des inconsistances dans
+les donnees (ex: "Comprime", "comprime", "comprimé", "COMPRIME", "Cp").
+
+CONSTATS DETAILLES:
+
+1. MedicamentDialog.java:
+   - formeField = new TextField() (type libre)
+   - promptText: "Ex: Comprime, Sirop, Creme..." (ligne ~63)
+   - Aucune restriction ni suggestion
+
+2. Les formes galeniques sont un ensemble FINI et standardise:
+   - Comprime, Gelule, Sirop, Solution buvable, Suspension buvable
+   - Poudre, Granules, Creme, Pommade, Gel
+   - Collyre, Suppositoire, Ovule, Injectable, Patch
+   - Spray nasal, Inhalateur, Sachet, Ampoule
+
+3. Impact sur les donnees:
+   - Pas de normalisation -> statistiques faussees
+   - Recherche difficile ("Sirop" != "sirop" != "SIROP")
+   - Pas de filtrage possible par forme dans la vue Medicaments
+
+SOLUTION PROPOSEE:
+
+A. Remplacer TextField par ComboBox editable:
+   ComboBox<String> formeCombo = new ComboBox<>();
+   formeCombo.setEditable(true); // permet les formes non listees
+   formeCombo.getItems().addAll(
+       "Comprime", "Comprime effervescent", "Comprime enrobe",
+       "Gelule", "Sirop", "Solution buvable", "Suspension buvable",
+       "Poudre", "Granules", "Sachet",
+       "Creme", "Pommade", "Gel", "Lotion",
+       "Collyre", "Solution ophtalmique",
+       "Suppositoire", "Ovule",
+       "Solution injectable", "Ampoule",
+       "Spray nasal", "Spray buccal",
+       "Inhalateur", "Patch transdermique"
+   );
+
+B. Auto-completion dans le ComboBox:
+   - Filtrer les items au fur et a mesure de la saisie
+   - L'utilisateur tape "Comp" -> affiche "Comprime", "Comprime effervescent", etc.
+
+C. Ajouter un filtre par forme dans la vue Medicaments:
+   - Comme le filtre par statut dans stock.fxml et commandes.fxml
+   - ComboBox dans le toolbar avec les formes existantes en base
+
+D. Optionnel: stocker les formes dans la base ou une enum:
+   - Pour l'instant, une liste hardcodee suffit
+   - A terme, table `forme_galenique` pour maintenir la liste
+
+FICHIERS A MODIFIER:
+- MedicamentDialog.java (TextField -> ComboBox editable)
+- Optionnel: medicaments.fxml (ajouter filtre par forme)
+- Optionnel: MedicamentsController.java (logique du filtre)
+
+PRIORITE: BASSE
+EFFORT: FAIBLE

@@ -19,10 +19,10 @@ import javafx.scene.layout.Region;
 public class AlertBanner extends HBox {
 
     public enum AlertType {
-        INFO("#3498db"),
-        SUCCESS("#2ecc71"),
-        WARNING("#f39c12"),
-        DANGER("#e74c3c");
+        INFO("#6366F1"),
+        SUCCESS("#10B981"),
+        WARNING("#F59E0B"),
+        DANGER("#EF4444");
 
         private final String color;
 
@@ -50,7 +50,7 @@ public class AlertBanner extends HBox {
         // Style based on type
         setStyle(
             "-fx-background-color: " + type.getColor() + ";" +
-            "-fx-background-radius: 8px;" +
+            "-fx-background-radius: 8;" +
             "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);"
         );
 
@@ -74,7 +74,7 @@ public class AlertBanner extends HBox {
 
         // Message
         messageLabel = new Label(message);
-        messageLabel.setStyle("-fx-text-fill: white; -fx-font-size: 13px; -fx-wrap-text: true;");
+        messageLabel.getStyleClass().add("alert-banner-message");
         messageLabel.setWrapText(true);
 
         Region spacer = new Region();
@@ -82,14 +82,7 @@ public class AlertBanner extends HBox {
 
         // Close button
         closeButton = new Button("×");
-        closeButton.setStyle(
-            "-fx-background-color: transparent;" +
-            "-fx-text-fill: white;" +
-            "-fx-font-size: 20px;" +
-            "-fx-font-weight: bold;" +
-            "-fx-cursor: hand;" +
-            "-fx-padding: 0 5 0 5;"
-        );
+        closeButton.getStyleClass().add("alert-banner-close");
         closeButton.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {

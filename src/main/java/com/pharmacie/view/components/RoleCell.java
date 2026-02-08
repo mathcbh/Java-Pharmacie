@@ -28,15 +28,15 @@ public class RoleCell<S> extends TableCell<S, String> {
     @Override
     protected void updateItem(String item, boolean empty) {
         super.updateItem(item, empty);
+        getStyleClass().removeAll("role-pharmacien", "role-preparateur");
         if (empty || item == null) {
             setText(null);
-            setStyle("");
         } else {
             setText(item);
             if (Role.PHARMACIEN.name().equals(item)) {
-                setStyle("-fx-text-fill: #667eea; -fx-font-weight: bold;");
+                getStyleClass().add("role-pharmacien");
             } else {
-                setStyle("-fx-text-fill: #27ae60;");
+                getStyleClass().add("role-preparateur");
             }
         }
     }

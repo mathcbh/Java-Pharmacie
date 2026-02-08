@@ -104,7 +104,12 @@ public class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
             row++;
         }
 
-        content.getChildren().add(grid);
+        javafx.scene.control.ScrollPane scrollPane = new javafx.scene.control.ScrollPane(grid);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setPrefHeight(400);
+        scrollPane.setMaxHeight(500);
+        scrollPane.setStyle("-fx-background-color: transparent;");
+        content.getChildren().add(scrollPane);
 
         // Validation
         Button receiveButton = (Button) getDialogPane().lookupButton(receiveButtonType);
@@ -132,6 +137,15 @@ public class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
                 return null;
             }
         });
+
+        if (!datePickers.isEmpty()) {
+            javafx.application.Platform.runLater(new Runnable() {
+                @Override
+                public void run() {
+                    datePickers.get(0).requestFocus();
+                }
+            });
+        }
     }
 
     private void validateDates(Button receiveButton) {
