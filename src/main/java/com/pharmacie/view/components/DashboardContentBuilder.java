@@ -43,6 +43,8 @@ public class DashboardContentBuilder {
     private VBox stockLevelsBox;
     private CategoryAxis ventesXAxis;
     private CategoryAxis topMedicamentsXAxis;
+    private Label alerteStockLabel;
+    private Label alertePeremptionLabel;
 
     /**
      * Construit le contenu complet du dashboard dans le contentArea.
@@ -163,18 +165,16 @@ public class DashboardContentBuilder {
         HBox alerteStockBox = new HBox(8);
         alerteStockBox.getStyleClass().add("alert-row");
         alerteStockBox.getChildren().add(Icons.withColor(Icons.warning(), "#f39c12"));
-        Label alerteStock = new Label("Stock bas: Chargement...");
-        alerteStock.getStyleClass().add("alert-text");
-        alerteStock.setId("alerteStockLabel");
-        alerteStockBox.getChildren().add(alerteStock);
+        alerteStockLabel = new Label("Stock bas: Chargement...");
+        alerteStockLabel.getStyleClass().add("alert-text");
+        alerteStockBox.getChildren().add(alerteStockLabel);
 
         HBox alertePeremptionBox = new HBox(8);
         alertePeremptionBox.getStyleClass().add("alert-row");
         alertePeremptionBox.getChildren().add(Icons.withColor(Icons.calendar(), "#e74c3c"));
-        Label alertePeremption = new Label("Péremption proche: Chargement...");
-        alertePeremption.getStyleClass().add("alert-text");
-        alertePeremption.setId("alertePeremptionLabel");
-        alertePeremptionBox.getChildren().add(alertePeremption);
+        alertePeremptionLabel = new Label("Péremption proche: Chargement...");
+        alertePeremptionLabel.getStyleClass().add("alert-text");
+        alertePeremptionBox.getChildren().add(alertePeremptionLabel);
 
         alertesContent.getChildren().addAll(alerteStockBox, alertePeremptionBox);
         DashboardTile alertesTile = new DashboardTile("Alertes Système", alertesContent);
@@ -269,6 +269,78 @@ public class DashboardContentBuilder {
     }
 
     /**
+     * Met à jour le graphique des ventes (7 jours).
+     *
+     * @param data liste de paires label/valeur pour chaque jour
+     */
+    public void updateVentesChart(List<DayValue> data) {
+        if (ventesSeries == null || ventesXAxis == null) {
+            return;
+        }
+        ventesSeries.getData().clear();
+        java.util.ArrayList<String> labels = new java.util.ArrayList<String>();
+        for (DayValue dv : data) {
+            labels.add(dv.getLabel());
+        }
+        ventesXAxis.setCategories(FXCollections.observableArrayList(labels));
+        for (DayValue dv : data) {
+            ventesSeries.getData().add(new XYChart.Data<String, Number>(dv.getLabel(), dv.getValue()));
+        }
+    }
+
+    /**
+     * Met à jour le graphique des top médicaments vendus.
+     *
+     * @param data liste de paires nom/valeur
+     */
+    public void updateTopMedicamentsChart(List<NameValue> data) {
+        if (topMedicamentsSeries == null || topMedicamentsXAxis == null) {
+            return;
+        }
+        topMedicamentsSeries.getData().clear();
+        java.util.ArrayList<String> labels = new java.util.ArrayList<String>();
+        for (NameValue nv : data) {
+            labels.add(shortenLabel(nv.getName(), 14));
+        }
+        topMedicamentsXAxis.setCategories(FXCollections.observableArrayList(labels));
+        for (NameValue nv : data) {
+            topMedicamentsSeries.getData().add(
+                    new XYChart.Data<String, Number>(shortenLabel(nv.getName(), 14), nv.getValue())
+            );
+        }
+    }
+
+    /**
+     * Met à jour le graphique de distribution du stock par forme galénique.
+     *
+     * @param data liste de paires nom/valeur
+     */
+    public void updateDistributionChart(List<NameValue> data) {
+        if (distributionStockChart == null) {
+            return;
+        }
+        distributionStockChart.getData().clear();
+        for (NameValue nv : data) {
+            distributionStockChart.getData().add(new PieChart.Data(nv.getName(), nv.getValue()));
+        }
+    }
+
+    /**
+     * Met à jour les textes des labels d'alertes.
+     *
+     * @param stocksBas nombre de produits en stock bas
+     * @param peremptionProche nombre de produits en péremption proche
+     */
+    public void updateAlertes(int stocksBas, int peremptionProche) {
+        if (alerteStockLabel != null) {
+            alerteStockLabel.setText("Stock bas: " + stocksBas + " produit(s)");
+        }
+        if (alertePeremptionLabel != null) {
+            alertePeremptionLabel.setText("Péremption proche: " + peremptionProche + " produit(s)");
+        }
+    }
+
+    /**
      * Applique les niveaux de stock dans la section correspondante.
      */
     public void applyStockLevels(List<NameValue> topStock) {
@@ -348,6 +420,24 @@ public class DashboardContentBuilder {
     // ========== UTILITAIRES ==========
 
     /**
+     * Anime un fondu d'apparition sur un nœud.
+     *
+     * @param view le nœud à animer
+     */
+    public static void animateContentIn(javafx.scene.Parent view) {
+        try {
+            view.setOpacity(0.0);
+            javafx.animation.FadeTransition ft = new javafx.animation.FadeTransition(
+                    javafx.util.Duration.millis(160), view);
+            ft.setFromValue(0.0);
+            ft.setToValue(1.0);
+            ft.play();
+        } catch (Exception e) {
+            // Ignore
+        }
+    }
+
+    /**
      * Tronque un label à la longueur maximale spécifiée.
      */
     public static String shortenLabel(String label, int max) {
@@ -380,29 +470,5 @@ public class DashboardContentBuilder {
 
     public WidgetCard getPeremptionWidget() {
         return peremptionWidget;
-    }
-
-    public XYChart.Series<String, Number> getVentesSeries() {
-        return ventesSeries;
-    }
-
-    public XYChart.Series<String, Number> getTopMedicamentsSeries() {
-        return topMedicamentsSeries;
-    }
-
-    public PieChart getDistributionStockChart() {
-        return distributionStockChart;
-    }
-
-    public VBox getStockLevelsBox() {
-        return stockLevelsBox;
-    }
-
-    public CategoryAxis getVentesXAxis() {
-        return ventesXAxis;
-    }
-
-    public CategoryAxis getTopMedicamentsXAxis() {
-        return topMedicamentsXAxis;
     }
 }

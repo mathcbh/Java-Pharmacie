@@ -11,7 +11,6 @@ import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.SessionManager;
 import com.pharmacie.view.components.DashboardContentBuilder;
-import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -21,9 +20,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.chart.PieChart;
-import javafx.scene.chart.XYChart;
-import javafx.collections.FXCollections;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -33,7 +29,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 
 import java.io.File;
 import java.io.IOException;
@@ -46,6 +41,8 @@ import java.util.concurrent.ExecutorService;
 public class DashboardController {
 
     private static final String APP_CSS = "/css/dashboard.css";
+    private static final int LOGIN_WIDTH = 900;
+    private static final int LOGIN_HEIGHT = 600;
 
     // Drawer elements
     @FXML private VBox drawer;
@@ -244,43 +241,24 @@ public class DashboardController {
             dashboardBuilder.getVentesWidget().setValue(String.format("%.0f €", caJour));
         }
 
-        XYChart.Series<String, Number> ventesSeries = dashboardBuilder.getVentesSeries();
-        javafx.scene.chart.CategoryAxis ventesXAxis = dashboardBuilder.getVentesXAxis();
-        if (ventesSeries != null && ventesXAxis != null) {
-            ventesSeries.getData().clear();
-            java.util.List<String> ventesLabels = new java.util.ArrayList<String>();
-            for (DashboardService.DayValue dv : ca7j) {
-                ventesLabels.add(dv.getLabel());
-            }
-            ventesXAxis.setCategories(FXCollections.observableArrayList(ventesLabels));
-            for (DashboardService.DayValue dv : ca7j) {
-                ventesSeries.getData().add(new XYChart.Data<String, Number>(dv.getLabel(), dv.getValue()));
-            }
+        // Convertir les données service en types builder
+        java.util.List<DashboardContentBuilder.DayValue> ventesData = new java.util.ArrayList<DashboardContentBuilder.DayValue>();
+        for (DashboardService.DayValue dv : ca7j) {
+            ventesData.add(new DashboardContentBuilder.DayValue(dv.getLabel(), dv.getValue()));
         }
+        dashboardBuilder.updateVentesChart(ventesData);
 
-        XYChart.Series<String, Number> topMedicamentsSeries = dashboardBuilder.getTopMedicamentsSeries();
-        javafx.scene.chart.CategoryAxis topMedicamentsXAxis = dashboardBuilder.getTopMedicamentsXAxis();
-        if (topMedicamentsSeries != null && topMedicamentsXAxis != null) {
-            topMedicamentsSeries.getData().clear();
-            java.util.List<String> medsLabels = new java.util.ArrayList<String>();
-            for (DashboardService.NameValue nv : topVentes) {
-                medsLabels.add(DashboardContentBuilder.shortenLabel(nv.getName(), 14));
-            }
-            topMedicamentsXAxis.setCategories(FXCollections.observableArrayList(medsLabels));
-            for (DashboardService.NameValue nv : topVentes) {
-                topMedicamentsSeries.getData().add(
-                        new XYChart.Data<String, Number>(DashboardContentBuilder.shortenLabel(nv.getName(), 14), nv.getValue())
-                );
-            }
+        java.util.List<DashboardContentBuilder.NameValue> topData = new java.util.ArrayList<DashboardContentBuilder.NameValue>();
+        for (DashboardService.NameValue nv : topVentes) {
+            topData.add(new DashboardContentBuilder.NameValue(nv.getName(), nv.getValue()));
         }
+        dashboardBuilder.updateTopMedicamentsChart(topData);
 
-        PieChart distributionStockChart = dashboardBuilder.getDistributionStockChart();
-        if (distributionStockChart != null) {
-            distributionStockChart.getData().clear();
-            for (DashboardService.NameValue nv : stockFormes) {
-                distributionStockChart.getData().add(new PieChart.Data(nv.getName(), nv.getValue()));
-            }
+        java.util.List<DashboardContentBuilder.NameValue> stockFormesData = new java.util.ArrayList<DashboardContentBuilder.NameValue>();
+        for (DashboardService.NameValue nv : stockFormes) {
+            stockFormesData.add(new DashboardContentBuilder.NameValue(nv.getName(), nv.getValue()));
         }
+        dashboardBuilder.updateDistributionChart(stockFormesData);
 
         java.util.List<DashboardContentBuilder.NameValue> stockLevelsData = new java.util.ArrayList<DashboardContentBuilder.NameValue>();
         for (DashboardService.NameValue nv : topStock) {
@@ -321,15 +299,9 @@ public class DashboardController {
         int totalAlertes = stocksBas.size() + peremptionProche.size();
         notificationCount.setText(String.valueOf(totalAlertes));
 
-        // Update alert labels in content area
-        Label alerteStockLabel = (Label) contentArea.lookup("#alerteStockLabel");
-        Label alertePeremptionLabel = (Label) contentArea.lookup("#alertePeremptionLabel");
-
-        if (alerteStockLabel != null) {
-            alerteStockLabel.setText("Stock bas: " + stocksBas.size() + " produit(s)");
-        }
-        if (alertePeremptionLabel != null) {
-            alertePeremptionLabel.setText("Péremption proche: " + peremptionProche.size() + " produit(s)");
+        // Update alert labels via builder
+        if (dashboardBuilder != null) {
+            dashboardBuilder.updateAlertes(stocksBas.size(), peremptionProche.size());
         }
     }
 
@@ -350,21 +322,9 @@ public class DashboardController {
             Parent view = loader.load();
             VBox.setVgrow(view, Priority.ALWAYS);
             contentArea.getChildren().add(view);
-            animateContentIn(view);
+            DashboardContentBuilder.animateContentIn(view);
         } catch (IOException e) {
             System.err.println("Erreur lors du chargement de " + fxmlPath + ": " + e.getMessage());
-        }
-    }
-
-    private void animateContentIn(Parent view) {
-        try {
-            view.setOpacity(0.0);
-            FadeTransition ft = new FadeTransition(Duration.millis(160), view);
-            ft.setFromValue(0.0);
-            ft.setToValue(1.0);
-            ft.play();
-        } catch (Exception e) {
-            // Ignore
         }
     }
 
@@ -460,7 +420,7 @@ public class DashboardController {
             Parent root = loader.load();
 
             Stage stage = (Stage) contentArea.getScene().getWindow();
-            Scene scene = new Scene(root, 900, 600);
+            Scene scene = new Scene(root, LOGIN_WIDTH, LOGIN_HEIGHT);
             scene.getStylesheets().add(getClass().getResource(APP_CSS).toExternalForm());
             stage.setScene(scene);
             stage.setTitle("SGPA - Connexion");

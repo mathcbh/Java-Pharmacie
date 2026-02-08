@@ -24,4 +24,44 @@ public class DateFormatConstants {
 
     /** Seuil d'alerte péremption critique dans l'UI : 30 jours */
     public static final int SEUIL_PEREMPTION_CRITIQUE_JOURS = 30;
+
+    /**
+     * Calcule le nombre de jours restants avant la date donnée.
+     * Retourne un nombre négatif si la date est dépassée.
+     *
+     * @param date la date cible
+     * @return le nombre de jours restants
+     */
+    public static long joursAvantDate(java.util.Date date) {
+        long diffInMillis = date.getTime() - System.currentTimeMillis();
+        return java.util.concurrent.TimeUnit.DAYS.convert(diffInMillis, java.util.concurrent.TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * Statut de péremption d'un produit.
+     */
+    public enum StatutPeremption {
+        /** Produit périmé (date dépassée) */
+        PERIME,
+        /** Péremption proche (moins de SEUIL_PEREMPTION_CRITIQUE_JOURS jours) */
+        CRITIQUE,
+        /** Péremption dans les limites normales */
+        OK
+    }
+
+    /**
+     * Détermine le statut de péremption d'une date.
+     *
+     * @param datePeremption la date de péremption à évaluer
+     * @return le statut de péremption
+     */
+    public static StatutPeremption evaluerPeremption(java.util.Date datePeremption) {
+        long jours = joursAvantDate(datePeremption);
+        if (jours < 0) {
+            return StatutPeremption.PERIME;
+        } else if (jours < SEUIL_PEREMPTION_CRITIQUE_JOURS) {
+            return StatutPeremption.CRITIQUE;
+        }
+        return StatutPeremption.OK;
+    }
 }

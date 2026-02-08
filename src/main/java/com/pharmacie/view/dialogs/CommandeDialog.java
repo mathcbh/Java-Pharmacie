@@ -2,7 +2,6 @@ package com.pharmacie.view.dialogs;
 
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.Fournisseur;
-import com.pharmacie.model.StatutCommande;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -17,7 +16,6 @@ import javafx.scene.layout.GridPane;
 import javafx.util.Callback;
 import javafx.geometry.Insets;
 
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -98,8 +96,6 @@ public class CommandeDialog extends Dialog<Commande> {
                 if (dialogButton == saveButtonType) {
                     Commande commande = new Commande();
                     commande.setFournisseur(fournisseurCombo.getValue());
-                    commande.setDateCommande(new Date());
-                    commande.setStatut(StatutCommande.EN_COURS.name());
                     return commande;
                 }
                 return null;

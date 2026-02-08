@@ -1,5 +1,6 @@
 package com.pharmacie.view.components;
 
+import com.pharmacie.model.StatutStock;
 import javafx.scene.control.TableCell;
 
 /**
@@ -18,9 +19,9 @@ public class StatutStockCell<S> extends TableCell<S, String> {
             setStyle("");
         } else {
             setText(item);
-            if ("RUPTURE".equals(item)) {
+            if (StatutStock.RUPTURE.name().equals(item)) {
                 setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
-            } else if ("BAS".equals(item)) {
+            } else if (StatutStock.BAS.name().equals(item)) {
                 setStyle("-fx-text-fill: #f39c12; -fx-font-weight: bold;");
             } else {
                 setStyle("-fx-text-fill: #27ae60;");

@@ -55,6 +55,14 @@ public class CommandeService {
             throws SQLException, DroitsInsuffisantsException {
 
         SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
+
+        if (commande.getDateCommande() == null) {
+            commande.setDateCommande(new Date());
+        }
+        if (commande.getStatut() == null) {
+            commande.setStatut(StatutCommande.EN_COURS.name());
+        }
+
         return commandeDao.create(commande);
     }
 

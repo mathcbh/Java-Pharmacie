@@ -2,10 +2,8 @@ package com.pharmacie.view.components;
 
 import com.pharmacie.model.Stock;
 import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.DateFormatConstants.StatutPeremption;
 import javafx.scene.control.TableCell;
-
-import java.util.Date;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Cellule de tableau pour afficher la date de péremption avec coloration.
@@ -23,20 +21,19 @@ public class DatePeremptionCell extends TableCell<Stock, String> {
             setText(item);
             Stock stock = getTableRow().getItem();
             if (stock != null) {
-                long daysUntilExpiry = getDaysUntilExpiry(stock.getDatePeremption());
-                if (daysUntilExpiry < 0) {
-                    setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
-                } else if (daysUntilExpiry < DateFormatConstants.SEUIL_PEREMPTION_CRITIQUE_JOURS) {
-                    setStyle("-fx-text-fill: #f39c12; -fx-font-weight: bold;");
-                } else {
-                    setStyle("");
+                StatutPeremption statut = DateFormatConstants.evaluerPeremption(stock.getDatePeremption());
+                switch (statut) {
+                    case PERIME:
+                        setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
+                        break;
+                    case CRITIQUE:
+                        setStyle("-fx-text-fill: #f39c12; -fx-font-weight: bold;");
+                        break;
+                    default:
+                        setStyle("");
+                        break;
                 }
             }
         }
-    }
-
-    private long getDaysUntilExpiry(Date expiryDate) {
-        long diffInMillies = expiryDate.getTime() - new Date().getTime();
-        return TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS);
     }
 }

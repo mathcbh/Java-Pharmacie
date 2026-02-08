@@ -24,6 +24,10 @@ import java.util.concurrent.ExecutorService;
 public class LoginController {
 
     private static final String APP_CSS = "/css/dashboard.css";
+    private static final int DASHBOARD_WIDTH = 1200;
+    private static final int DASHBOARD_HEIGHT = 800;
+    private static final int DASHBOARD_MIN_WIDTH = 1920;
+    private static final int DASHBOARD_MIN_HEIGHT = 1080;
 
     @FXML
     private TextField loginField;
@@ -115,12 +119,12 @@ public class LoginController {
             Parent root = loader.load();
 
             Stage stage = (Stage) loginButton.getScene().getWindow();
-            Scene scene = new Scene(root, 1200, 800);
+            Scene scene = new Scene(root, DASHBOARD_WIDTH, DASHBOARD_HEIGHT);
             scene.getStylesheets().add(getClass().getResource(APP_CSS).toExternalForm());
             stage.setScene(scene);
             stage.setTitle("Dauphine Pharmacie - Dashboard");
-            stage.setMinWidth(1920);
-            stage.setMinHeight(1080);
+            stage.setMinWidth(DASHBOARD_MIN_WIDTH);
+            stage.setMinHeight(DASHBOARD_MIN_HEIGHT);
             stage.setMaximized(true);
 
         } catch (IOException e) {

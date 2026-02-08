@@ -5,6 +5,7 @@ import com.pharmacie.controller.service.StockService;
 import com.pharmacie.view.dialogs.StockDialog;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Medicament;
+import com.pharmacie.model.StatutStock;
 import com.pharmacie.model.Stock;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
@@ -138,11 +139,11 @@ public class StockController {
             public ObservableValue<String> call(TableColumn.CellDataFeatures<Stock, String> cellData) {
                 Stock stock = cellData.getValue();
                 if (stock.getQuantite() == 0) {
-                    return new SimpleStringProperty("RUPTURE");
+                    return new SimpleStringProperty(StatutStock.RUPTURE.name());
                 } else if (stock.estEnAlerte()) {
-                    return new SimpleStringProperty("BAS");
+                    return new SimpleStringProperty(StatutStock.BAS.name());
                 } else {
-                    return new SimpleStringProperty("OK");
+                    return new SimpleStringProperty(StatutStock.OK.name());
                 }
             }
         });

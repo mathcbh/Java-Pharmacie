@@ -8,7 +8,6 @@ import com.pharmacie.model.Fournisseur;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
 import com.pharmacie.view.dialogs.CommandeDialog;
-import com.pharmacie.view.dialogs.LignesCommandeActions;
 import com.pharmacie.view.dialogs.LignesCommandeDialog;
 import com.pharmacie.view.dialogs.ReceptionDialog;
 import com.pharmacie.exception.DroitsInsuffisantsException;
@@ -503,31 +502,66 @@ public class CommandesController {
                     // Phase 2 : afficher le dialog sur le thread FX
                     Platform.runLater(new Runnable() {
                         public void run() {
+                            boolean editable = StatutCommande.EN_COURS.name().equals(commande.getStatut());
+
                             LignesCommandeActions actions = new LignesCommandeActions() {
-                                public List<LigneCommande> chargerLignes() throws SQLException {
-                                    return commandeService.listerLignesCommande(commande.getId());
+                                public List<LigneCommande> chargerLignes() {
+                                    try {
+                                        return commandeService.listerLignesCommande(commande.getId());
+                                    } catch (SQLException e) {
+                                        AlertUtils.showError("Erreur", "Impossible de charger les lignes: " + e.getMessage());
+                                        return new java.util.ArrayList<LigneCommande>();
+                                    }
                                 }
-                                public boolean creerLigne(LigneCommande ligne) throws DroitsInsuffisantsException, SQLException {
-                                    return commandeService.creerLigneCommande(ligne);
+                                public boolean creerLigne(LigneCommande ligne) {
+                                    try {
+                                        return commandeService.creerLigneCommande(ligne);
+                                    } catch (DroitsInsuffisantsException e) {
+                                        AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                                        return false;
+                                    } catch (SQLException e) {
+                                        AlertUtils.showError("Erreur", "Impossible d'ajouter la ligne: " + e.getMessage());
+                                        return false;
+                                    }
                                 }
-                                public boolean modifierLigne(LigneCommande ligne) throws DroitsInsuffisantsException, SQLException {
-                                    return commandeService.modifierLigneCommande(ligne);
+                                public boolean modifierLigne(LigneCommande ligne) {
+                                    try {
+                                        return commandeService.modifierLigneCommande(ligne);
+                                    } catch (DroitsInsuffisantsException e) {
+                                        AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                                        return false;
+                                    } catch (SQLException e) {
+                                        AlertUtils.showError("Erreur", "Impossible de modifier la ligne: " + e.getMessage());
+                                        return false;
+                                    }
                                 }
-                                public boolean supprimerLigne(int ligneId) throws DroitsInsuffisantsException, SQLException {
-                                    return commandeService.supprimerLigneCommande(ligneId);
+                                public boolean supprimerLigne(int ligneId) {
+                                    try {
+                                        return commandeService.supprimerLigneCommande(ligneId);
+                                    } catch (DroitsInsuffisantsException e) {
+                                        AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                                        return false;
+                                    } catch (SQLException e) {
+                                        AlertUtils.showError("Erreur", "Impossible de supprimer la ligne: " + e.getMessage());
+                                        return false;
+                                    }
                                 }
-                                public List<Stock> listerStocksBas() throws SQLException {
-                                    StockService stockService = new StockService();
-                                    return stockService.listerStocksBas();
-                                }
-                                public int ajouterProduitsEnAlerte(List<LigneCommande> lignesExistantes) throws DroitsInsuffisantsException, SQLException {
-                                    StockService stockService = new StockService();
-                                    List<Stock> stocksBas = stockService.listerStocksBas();
-                                    return commandeService.ajouterProduitsEnAlerte(commande, lignesExistantes, stocksBas);
+                                public int ajouterProduitsEnAlerte(List<LigneCommande> lignesExistantes) {
+                                    try {
+                                        StockService stockService = new StockService();
+                                        List<Stock> stocksBas = stockService.listerStocksBas();
+                                        return commandeService.ajouterProduitsEnAlerte(commande, lignesExistantes, stocksBas);
+                                    } catch (DroitsInsuffisantsException e) {
+                                        AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                                        return -1;
+                                    } catch (SQLException e) {
+                                        AlertUtils.showError("Erreur", "Impossible d'ajouter les produits en alerte: " + e.getMessage());
+                                        return -1;
+                                    }
                                 }
                             };
 
-                            LignesCommandeDialog dialog = new LignesCommandeDialog(commande, medicaments, actions);
+                            LignesCommandeDialog dialog = new LignesCommandeDialog(commande, medicaments, editable, actions);
                             dialog.showAndWait();
                             loadData();
                         }

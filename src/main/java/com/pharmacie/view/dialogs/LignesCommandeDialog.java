@@ -1,10 +1,9 @@
 package com.pharmacie.view.dialogs;
 
-import com.pharmacie.exception.DroitsInsuffisantsException;
+import com.pharmacie.controller.LignesCommandeActions;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
-import com.pharmacie.model.StatutCommande;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.util.Icons;
@@ -30,14 +29,14 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.Callback;
 
-import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Optional;
 
 /**
  * Dialog pour afficher et gérer les lignes d'une commande.
- * Utilise LignesCommandeActions pour découpler la vue des services.
+ * Le dialog est une vue pure : il collecte les inputs utilisateur
+ * et délègue toutes les actions au contrôleur via LignesCommandeActions.
  */
 public class LignesCommandeDialog extends Dialog<Void> {
 
@@ -51,7 +50,16 @@ public class LignesCommandeDialog extends Dialog<Void> {
     private ObservableList<LigneCommande> lignesList;
     private Label totalLabel;
 
-    public LignesCommandeDialog(Commande commande, List<Medicament> medicaments, LignesCommandeActions actions) {
+    /**
+     * Crée le dialog de gestion des lignes de commande.
+     *
+     * @param commande la commande parente
+     * @param medicaments la liste des médicaments disponibles
+     * @param editable true si la commande est modifiable (déterminé par le contrôleur)
+     * @param actions les callbacks vers le contrôleur
+     */
+    public LignesCommandeDialog(Commande commande, List<Medicament> medicaments,
+                                boolean editable, LignesCommandeActions actions) {
         this.actions = actions;
         this.medicaments = medicaments;
         this.commande = commande;
@@ -93,7 +101,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         addBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
-                addLigne();
+                handleAddLigne();
             }
         });
 
@@ -102,7 +110,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         editBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
-                editLigne();
+                handleEditLigne();
             }
         });
 
@@ -112,7 +120,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         deleteBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
-                deleteLigne();
+                handleDeleteLigne();
             }
         });
 
@@ -121,16 +129,14 @@ public class LignesCommandeDialog extends Dialog<Void> {
         alertBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
-                ajouterProduitsEnAlerte();
+                handleAjouterProduitsEnAlerte();
             }
         });
 
-        // Disable buttons if order is not EN_COURS
-        boolean isEditable = StatutCommande.EN_COURS.name().equals(commande.getStatut());
-        addBtn.setDisable(!isEditable);
-        editBtn.setDisable(!isEditable);
-        deleteBtn.setDisable(!isEditable);
-        alertBtn.setDisable(!isEditable);
+        addBtn.setDisable(!editable);
+        editBtn.setDisable(!editable);
+        deleteBtn.setDisable(!editable);
+        alertBtn.setDisable(!editable);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -193,7 +199,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         lignesTable.getColumns().add(sousTotalCol);
         lignesTable.setItems(lignesList);
 
-        if (!isEditable) {
+        if (!editable) {
             Label warningLabel = new Label("Cette commande n'est plus modifiable (statut: " + commande.getStatut() + ")");
             warningLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-style: italic;");
             content.getChildren().add(warningLabel);
@@ -202,36 +208,17 @@ public class LignesCommandeDialog extends Dialog<Void> {
         content.getChildren().addAll(infoBox, toolbar, lignesTable);
         getDialogPane().setContent(content);
 
-        loadLignes();
+        refreshLignes();
     }
 
-    private void ajouterProduitsEnAlerte() {
-        try {
-            List<LigneCommande> lignesExistantes = new java.util.ArrayList<LigneCommande>(lignesList);
-            int ajoutees = actions.ajouterProduitsEnAlerte(lignesExistantes);
-
-            loadLignes();
-            if (ajoutees == 0) {
-                AlertUtils.showSuccess("Aucun produit en alerte de stock bas à ajouter.");
-            } else {
-                AlertUtils.showSuccess(ajoutees + " produit(s) en alerte ajouté(s) à la commande.");
-            }
-        } catch (DroitsInsuffisantsException e) {
-            AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-        } catch (SQLException e) {
-            AlertUtils.showError("Erreur", "Impossible d'ajouter les produits en alerte: " + e.getMessage());
-        }
-    }
-
-    private void loadLignes() {
-        try {
-            List<LigneCommande> lignes = actions.chargerLignes();
-            lignesList.clear();
-            lignesList.addAll(lignes);
-            updateTotal();
-        } catch (SQLException e) {
-            AlertUtils.showError("Erreur", "Impossible de charger les lignes: " + e.getMessage());
-        }
+    /**
+     * Recharge les données et met à jour l'affichage.
+     */
+    public void refreshLignes() {
+        List<LigneCommande> lignes = actions.chargerLignes();
+        lignesList.clear();
+        lignesList.addAll(lignes);
+        updateTotal();
     }
 
     private void updateTotal() {
@@ -242,24 +229,18 @@ public class LignesCommandeDialog extends Dialog<Void> {
         totalLabel.setText(String.format("Total: %.2f €", total));
     }
 
-    private void addLigne() {
+    private void handleAddLigne() {
         LigneCommandeEditDialog dialog = new LigneCommandeEditDialog(medicaments, null, commande);
         Optional<LigneCommande> result = dialog.showAndWait();
 
         if (result.isPresent()) {
-            try {
-                if (actions.creerLigne(result.get())) {
-                    loadLignes();
-                }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible d'ajouter la ligne: " + e.getMessage());
+            if (actions.creerLigne(result.get())) {
+                refreshLignes();
             }
         }
     }
 
-    private void editLigne() {
+    private void handleEditLigne() {
         LigneCommande selected = lignesTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
             AlertUtils.showWarning("Sélection requise", "Veuillez sélectionner une ligne à modifier.");
@@ -270,19 +251,13 @@ public class LignesCommandeDialog extends Dialog<Void> {
         Optional<LigneCommande> result = dialog.showAndWait();
 
         if (result.isPresent()) {
-            try {
-                if (actions.modifierLigne(result.get())) {
-                    loadLignes();
-                }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible de modifier la ligne: " + e.getMessage());
+            if (actions.modifierLigne(result.get())) {
+                refreshLignes();
             }
         }
     }
 
-    private void deleteLigne() {
+    private void handleDeleteLigne() {
         LigneCommande selected = lignesTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
             AlertUtils.showWarning("Sélection requise", "Veuillez sélectionner une ligne à supprimer.");
@@ -293,14 +268,22 @@ public class LignesCommandeDialog extends Dialog<Void> {
                 "Voulez-vous supprimer " + selected.getMedicament().getNomCommercial() + "?"
         );
         if (confirm) {
-            try {
-                if (actions.supprimerLigne(selected.getId())) {
-                    loadLignes();
-                }
-            } catch (DroitsInsuffisantsException e) {
-                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-            } catch (SQLException e) {
-                AlertUtils.showError("Erreur", "Impossible de supprimer la ligne: " + e.getMessage());
+            if (actions.supprimerLigne(selected.getId())) {
+                refreshLignes();
+            }
+        }
+    }
+
+    private void handleAjouterProduitsEnAlerte() {
+        List<LigneCommande> lignesExistantes = new java.util.ArrayList<LigneCommande>(lignesList);
+        int ajoutees = actions.ajouterProduitsEnAlerte(lignesExistantes);
+
+        if (ajoutees >= 0) {
+            refreshLignes();
+            if (ajoutees == 0) {
+                AlertUtils.showSuccess("Aucun produit en alerte de stock bas à ajouter.");
+            } else {
+                AlertUtils.showSuccess(ajoutees + " produit(s) en alerte ajouté(s) à la commande.");
             }
         }
     }
