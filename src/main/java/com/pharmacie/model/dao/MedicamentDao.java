@@ -52,7 +52,7 @@ public class MedicamentDao extends AbstractDao<Medicament> {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return ResultSetAdapter.toMedicament(rs);
+                    return ResultSetMapper.toMedicament(rs);
                 }
                 return null;
             }
@@ -67,7 +67,7 @@ public class MedicamentDao extends AbstractDao<Medicament> {
         try (Statement stmt = connexion.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                medicaments.add(ResultSetAdapter.toMedicament(rs));
+                medicaments.add(ResultSetMapper.toMedicament(rs));
             }
             return medicaments;
         }

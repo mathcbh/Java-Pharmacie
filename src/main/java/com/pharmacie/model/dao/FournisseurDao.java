@@ -49,7 +49,7 @@ public class FournisseurDao extends AbstractDao<Fournisseur> {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return ResultSetAdapter.toFournisseur(rs);
+                    return ResultSetMapper.toFournisseur(rs);
                 }
                 return null;
             }
@@ -64,7 +64,7 @@ public class FournisseurDao extends AbstractDao<Fournisseur> {
         try (Statement stmt = connexion.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                fournisseurs.add(ResultSetAdapter.toFournisseur(rs));
+                fournisseurs.add(ResultSetMapper.toFournisseur(rs));
             }
             return fournisseurs;
         }

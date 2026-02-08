@@ -53,7 +53,7 @@ public class VenteDao extends AbstractDao<Vente> {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return ResultSetAdapter.toVente(rs);
+                    return ResultSetMapper.toVente(rs);
                 }
                 return null;
             }
@@ -68,7 +68,7 @@ public class VenteDao extends AbstractDao<Vente> {
         try (Statement stmt = connexion.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                ventes.add(ResultSetAdapter.toVente(rs));
+                ventes.add(ResultSetMapper.toVente(rs));
             }
             return ventes;
         }

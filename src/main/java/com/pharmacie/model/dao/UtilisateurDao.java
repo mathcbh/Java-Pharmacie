@@ -51,7 +51,7 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return ResultSetAdapter.toUtilisateur(rs);
+                    return ResultSetMapper.toUtilisateur(rs);
                 }
                 return null;
             }
@@ -71,7 +71,7 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
             stmt.setString(1, login);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return ResultSetAdapter.toUtilisateur(rs);
+                    return ResultSetMapper.toUtilisateur(rs);
                 }
                 return null;
             }
@@ -86,7 +86,7 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
         try (Statement stmt = connexion.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                utilisateurs.add(ResultSetAdapter.toUtilisateur(rs));
+                utilisateurs.add(ResultSetMapper.toUtilisateur(rs));
             }
             return utilisateurs;
         }

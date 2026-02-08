@@ -18,7 +18,7 @@ import java.util.Date;
 /**
  * Convertit les ResultSet SQL en objets du modèle.
  */
-public class ResultSetAdapter {
+public class ResultSetMapper {
 
     /**
      * Convertit un ResultSet en Médicament.
