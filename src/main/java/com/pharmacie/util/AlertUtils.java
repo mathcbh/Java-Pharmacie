@@ -7,7 +7,7 @@ import java.util.Optional;
 
 /**
  * Classe utilitaire pour afficher des alertes JavaFX.
- * Centralise les methodes d'affichage pour eviter la duplication dans les controleurs.
+ * Centralise les méthodes d'affichage pour éviter la duplication dans les contrôleurs.
  */
 public class AlertUtils {
 
@@ -22,13 +22,13 @@ public class AlertUtils {
     }
 
     /**
-     * Affiche une alerte de succes (information).
+     * Affiche une alerte de succès (information).
      *
-     * @param message Le message a afficher
+     * @param message Le message à afficher
      */
     public static void showSuccess(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Succes");
+        alert.setTitle("Succès");
         alert.setHeaderText(null);
         alert.setContentText(message);
         applyTheme(alert);
@@ -39,7 +39,7 @@ public class AlertUtils {
      * Affiche une alerte d'avertissement.
      *
      * @param title Le titre de l'alerte
-     * @param message Le message a afficher
+     * @param message Le message à afficher
      */
     public static void showWarning(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
@@ -54,7 +54,7 @@ public class AlertUtils {
      * Affiche une alerte d'erreur.
      *
      * @param title Le titre de l'alerte
-     * @param message Le message a afficher
+     * @param message Le message à afficher
      */
     public static void showError(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
@@ -66,11 +66,11 @@ public class AlertUtils {
     }
 
     /**
-     * Affiche une boite de dialogue de confirmation.
+     * Affiche une boîte de dialogue de confirmation.
      *
-     * @param title Le titre de la boite de dialogue
-     * @param message Le message a afficher
-     * @return true si l'utilisateur a clique sur OK, false sinon
+     * @param title Le titre de la boîte de dialogue
+     * @param message Le message à afficher
+     * @return true si l'utilisateur a cliqué sur OK, false sinon
      */
     public static boolean showConfirm(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);

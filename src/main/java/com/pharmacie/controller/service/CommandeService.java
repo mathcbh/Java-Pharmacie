@@ -145,6 +145,8 @@ public class CommandeService {
             commandeDao.update(commande);
 
             // Ajouter/incrémenter le stock pour chaque ligne
+            SimpleDateFormat formatDate = new SimpleDateFormat(FORMAT_DATE_PATTERN);
+
             for (LigneCommandeDto ligneDto : lignes) {
                 Medicament medicament = medicamentDao.findById(ligneDto.getMedicamentId());
                 if (medicament == null) {
@@ -152,7 +154,6 @@ public class CommandeService {
                 }
 
                 Date datePeremption = ligneDto.getDatePeremption();
-                SimpleDateFormat formatDate = new SimpleDateFormat(FORMAT_DATE_PATTERN);
                 String newDateStr = formatDate.format(datePeremption);
 
                 // Chercher un stock existant avec la même date de péremption (lookup par HashMap O(1))
@@ -162,12 +163,9 @@ public class CommandeService {
                     stockParDate.put(formatDate.format(existing.getDatePeremption()), existing);
                 }
                 Stock existant = stockParDate.get(newDateStr);
-                boolean found = (existant != null);
-                if (found) {
+                if (existant != null) {
                     stockDao.incrementerQuantite(existant.getId(), ligneDto.getQuantite());
-                }
-
-                if (!found) {
+                } else {
                     // Créer une nouvelle entrée de stock
                     Stock newStock = new Stock(
                         null,

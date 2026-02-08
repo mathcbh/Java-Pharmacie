@@ -24,7 +24,7 @@ public class FournisseurService extends AbstractCrudService<Fournisseur> {
     }
 
     /**
-     * Recupere tous les fournisseurs.
+     * Récupère tous les fournisseurs.
      * Délègue à {@link AbstractCrudService#lister()}.
      */
     public List<Fournisseur> listerFournisseurs() throws SQLException {
@@ -32,7 +32,7 @@ public class FournisseurService extends AbstractCrudService<Fournisseur> {
     }
 
     /**
-     * Recupere un fournisseur par son identifiant.
+     * Récupère un fournisseur par son identifiant.
      * Délègue à {@link AbstractCrudService#trouverParId(Integer)}.
      */
     public Fournisseur trouverFournisseurParId(Integer id) throws SQLException {

@@ -25,9 +25,9 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
     /**
      * Mappe une ligne du ResultSet vers un objet LigneCommande.
      *
-     * @param rs le ResultSet positionne sur la ligne a mapper
-     * @return l'objet LigneCommande cree a partir des donnees du ResultSet
-     * @throws SQLException erreur lors de la lecture des donnees
+     * @param rs le ResultSet positionné sur la ligne à mapper
+     * @return l'objet LigneCommande créé à partir des données du ResultSet
+     * @throws SQLException erreur lors de la lecture des données
      */
     private LigneCommande mapResultSet(ResultSet rs) throws SQLException {
         try {
@@ -92,7 +92,7 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
                 return false;
             }
 
-            // Recuperer l'ID genere avec last_insert_rowid() pour SQLite
+            // Récupérer l'ID généré avec last_insert_rowid() pour SQLite
             try (Statement stmtId = connexion.createStatement();
                  ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
                 if (rsId.next()) {

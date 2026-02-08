@@ -7,6 +7,9 @@ import java.util.Date;
  */
 public class LigneCommandeDto {
 
+    /** Seuil minimum par défaut pour une nouvelle entrée de stock. */
+    private static final int SEUIL_MINIMUM_DEFAUT = 10;
+
     private Integer medicamentId;
     private int quantite;
     private double prixAchat;
@@ -18,7 +21,7 @@ public class LigneCommandeDto {
         this.quantite = quantite;
         this.prixAchat = prixAchat;
         this.datePeremption = datePeremption;
-        this.seuilMinimum = 10; // Valeur par défaut
+        this.seuilMinimum = SEUIL_MINIMUM_DEFAUT;
     }
 
     public LigneCommandeDto(Integer medicamentId, int quantite, double prixAchat, Date datePeremption, int seuilMinimum) {

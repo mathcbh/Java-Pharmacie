@@ -44,7 +44,7 @@ public class UtilisateurService extends AbstractCrudService<Utilisateur> {
     }
 
     /**
-     * Recupere tous les utilisateurs.
+     * Récupère tous les utilisateurs.
      * Délègue à {@link AbstractCrudService#lister()}.
      */
     public List<Utilisateur> listerUtilisateurs() throws SQLException {
@@ -52,7 +52,7 @@ public class UtilisateurService extends AbstractCrudService<Utilisateur> {
     }
 
     /**
-     * Recupere un utilisateur par son identifiant.
+     * Récupère un utilisateur par son identifiant.
      * Délègue à {@link AbstractCrudService#trouverParId(Integer)}.
      */
     public Utilisateur trouverUtilisateurParId(Integer id) throws SQLException {
@@ -60,7 +60,7 @@ public class UtilisateurService extends AbstractCrudService<Utilisateur> {
     }
 
     /**
-     * Cree un nouvel utilisateur (Pharmacien only).
+     * Crée un nouvel utilisateur (Pharmacien only).
      * Délègue à {@link AbstractCrudService#creer(com.pharmacie.model.AbstractEntity)}.
      */
     public boolean creerUtilisateur(Utilisateur utilisateur)
@@ -69,7 +69,7 @@ public class UtilisateurService extends AbstractCrudService<Utilisateur> {
     }
 
     /**
-     * Met a jour un utilisateur (Pharmacien only).
+     * Met à jour un utilisateur (Pharmacien only).
      * Délègue à {@link AbstractCrudService#modifier(com.pharmacie.model.AbstractEntity)}.
      */
     public boolean modifierUtilisateur(Utilisateur utilisateur)
@@ -78,12 +78,12 @@ public class UtilisateurService extends AbstractCrudService<Utilisateur> {
     }
 
     /**
-     * Reinitialise le mot de passe d'un utilisateur (Pharmacien only).
+     * Réinitialise le mot de passe d'un utilisateur (Pharmacien only).
      *
      * @param utilisateurId l'identifiant de l'utilisateur
      * @param nouveauMotDePasse le nouveau mot de passe en clair
-     * @return true si la reinitialisation a reussi
-     * @throws SQLException erreur technique lors de la mise a jour
+     * @return true si la réinitialisation a réussi
+     * @throws SQLException erreur technique lors de la mise à jour
      * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
      */
     public boolean reinitialiserMotDePasse(Integer utilisateurId, String nouveauMotDePasse)

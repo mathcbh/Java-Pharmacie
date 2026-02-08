@@ -3,8 +3,10 @@ package com.pharmacie.controller;
 import com.pharmacie.controller.service.AlerteService;
 import com.pharmacie.controller.service.AuthentificationService;
 import com.pharmacie.controller.service.DashboardService;
+import com.pharmacie.controller.service.RapportService;
 import com.pharmacie.model.Stock;
 import com.pharmacie.model.Utilisateur;
+import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.SessionManager;
@@ -19,6 +21,7 @@ import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.chart.BarChart;
@@ -34,11 +37,14 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -85,6 +91,7 @@ public class DashboardController {
     private AuthentificationService authentificationService;
     private AlerteService alerteService;
     private DashboardService dashboardService;
+    private RapportService rapportService;
 
     // Widget references for updates
     private WidgetCard stockWidget;
@@ -109,6 +116,7 @@ public class DashboardController {
         this.authentificationService = new AuthentificationService();
         this.alerteService = new AlerteService();
         this.dashboardService = new DashboardService();
+        this.rapportService = new RapportService();
     }
 
     @FXML
@@ -246,7 +254,28 @@ public class DashboardController {
         Label subtitle = new Label("Système de Gestion Pharmacie Avancé - Vue d'ensemble");
         subtitle.getStyleClass().add("page-subtitle");
 
-        header.getChildren().addAll(title, subtitle);
+        // Bouton d'export PDF (visible uniquement pour les pharmaciens)
+        HBox headerRow = new HBox();
+        headerRow.setAlignment(Pos.CENTER_LEFT);
+        VBox titlesBox = new VBox(5);
+        titlesBox.getChildren().addAll(title, subtitle);
+        HBox.setHgrow(titlesBox, Priority.ALWAYS);
+        headerRow.getChildren().add(titlesBox);
+
+        if (SecurityUtils.isPharmacien()) {
+            Button btnRapport = new Button("Rapport PDF");
+            btnRapport.getStyleClass().addAll("button", "accent");
+            btnRapport.setGraphic(Icons.withSize(Icons.withColor(Icons.orders(), "#FFFFFF"), 14));
+            btnRapport.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+                @Override
+                public void handle(javafx.event.ActionEvent event) {
+                    genererRapportPDF();
+                }
+            });
+            headerRow.getChildren().add(btnRapport);
+        }
+
+        header.getChildren().add(headerRow);
 
         // Widgets Row (KPIs)
         HBox widgetsRow = createWidgetsRow();
@@ -414,14 +443,6 @@ public class DashboardController {
             return t.substring(0, max);
         }
         return t.substring(0, max - 3) + "...";
-    }
-
-    private String staggerLabel(String label, int index) {
-        // Décalage simple (1 label sur 2) sans rotation pour éviter les collisions
-        if (index % 2 == 1) {
-            return "\n" + label;
-        }
-        return label;
     }
 
     private PieChart creerGraphiqueDistributionStock() {
@@ -657,25 +678,47 @@ public class DashboardController {
         loadView("/fxml/utilisateurs.fxml", btnUtilisateurs, "Utilisateurs");
     }
 
-    private void afficherPageEnConstruction(String titre, String description) {
-        contentArea.getChildren().clear();
+    // ========== RAPPORT PDF ==========
 
-        VBox content = new VBox(20);
-        content.getStyleClass().add("empty-state");
+    /**
+     * Génère un rapport financier PDF via un FileChooser.
+     * L'opération de génération est exécutée en arrière-plan.
+     */
+    private void genererRapportPDF() {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Enregistrer le rapport PDF");
+        fileChooser.setInitialFileName("rapport_sgpa.pdf");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Fichiers PDF", "*.pdf"));
 
-        javafx.scene.Node icon = Icons.withSize(Icons.withColor(Icons.warning(), "#f39c12"), 48);
+        Stage stage = (Stage) contentArea.getScene().getWindow();
+        final File fichier = fileChooser.showSaveDialog(stage);
 
-        Label titleLabel = new Label(titre);
-        titleLabel.getStyleClass().add("page-title");
+        if (fichier == null) {
+            return;
+        }
 
-        Label descLabel = new Label(description);
-        descLabel.getStyleClass().add("page-subtitle");
-
-        Label infoLabel = new Label("Cette fonctionnalité est en cours de développement");
-        infoLabel.getStyleClass().add("text-muted");
-
-        content.getChildren().addAll(icon, titleLabel, descLabel, infoLabel);
-        contentArea.getChildren().add(content);
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    rapportService.genererRapport(fichier);
+                    Platform.runLater(new Runnable() {
+                        @Override
+                        public void run() {
+                            AlertUtils.showSuccess("Rapport PDF généré avec succès :\n" + fichier.getAbsolutePath());
+                        }
+                    });
+                } catch (Exception e) {
+                    Platform.runLater(new Runnable() {
+                        @Override
+                        public void run() {
+                            AlertUtils.showError("Erreur", "Erreur lors de la génération du rapport : " + e.getMessage());
+                        }
+                    });
+                }
+            }
+        });
     }
 
     // ========== LOGOUT ==========

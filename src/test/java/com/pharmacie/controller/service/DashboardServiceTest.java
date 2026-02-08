@@ -2,8 +2,12 @@ package com.pharmacie.controller.service;
 
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
+import com.pharmacie.model.Vente;
+import com.pharmacie.model.LigneVente;
 import com.pharmacie.model.dao.MedicamentDao;
 import com.pharmacie.model.dao.StockDao;
+import com.pharmacie.model.dao.VenteDao;
+import com.pharmacie.model.dao.LigneVenteDao;
 import org.junit.Test;
 
 import java.sql.SQLException;
@@ -23,6 +27,8 @@ public class DashboardServiceTest extends BaseServiceTest {
     private DashboardService service;
     private MedicamentDao medicamentDao;
     private StockDao stockDao;
+    private VenteDao venteDao;
+    private LigneVenteDao ligneVenteDao;
 
     @Override
     public void setUp() throws Exception {
@@ -30,6 +36,8 @@ public class DashboardServiceTest extends BaseServiceTest {
         service = new DashboardService();
         medicamentDao = new MedicamentDao();
         stockDao = new StockDao();
+        venteDao = new VenteDao();
+        ligneVenteDao = new LigneVenteDao();
     }
 
     // ==================== Tests compterMedicaments ====================
@@ -61,6 +69,20 @@ public class DashboardServiceTest extends BaseServiceTest {
         assertEquals(0.0, ca, 0.001);
     }
 
+    @Test
+    public void testChiffreAffairesDuJour_AvecVentes() throws SQLException {
+        Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
+        Medicament m2 = creerMedicamentEnBase("Aspirine", "Acide acétylsalicylique", 2.80);
+
+        // Créer deux ventes avec la date du jour
+        creerVenteEnBase(7.00, false, m1, 2, 3.50);
+        creerVenteEnBase(5.60, false, m2, 2, 2.80);
+
+        double ca = service.chiffreAffairesDuJour();
+
+        assertEquals("Le CA du jour doit être la somme des deux ventes", 12.60, ca, 0.001);
+    }
+
     // ==================== Tests chiffreAffairesDerniersJours ====================
 
     @Test
@@ -74,6 +96,22 @@ public class DashboardServiceTest extends BaseServiceTest {
             assertNotNull(dv.getLabel());
             assertEquals(0.0, dv.getValue(), 0.001);
         }
+    }
+
+    @Test
+    public void testChiffreAffairesDerniersJours_AvecVentes() throws SQLException {
+        Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
+
+        // Créer une vente aujourd'hui
+        creerVenteEnBase(7.00, false, m1, 2, 3.50);
+
+        List<DashboardService.DayValue> resultat = service.chiffreAffairesDerniersJours(7);
+
+        assertNotNull(resultat);
+        assertEquals(7, resultat.size());
+        // Le dernier jour (aujourd'hui) doit avoir 7.00 de CA
+        DashboardService.DayValue aujourdhui = resultat.get(resultat.size() - 1);
+        assertEquals("Le CA du jour doit être 7.00", 7.0, aujourdhui.getValue(), 0.001);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -94,6 +132,25 @@ public class DashboardServiceTest extends BaseServiceTest {
 
         assertNotNull(top);
         assertTrue(top.isEmpty());
+    }
+
+    @Test
+    public void testTopMedicamentsVendus_AvecVentes() throws SQLException {
+        Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
+        Medicament m2 = creerMedicamentEnBase("Aspirine", "Acide acétylsalicylique", 2.80);
+
+        // Doliprane vendu 5 unités, Aspirine vendu 2 unités
+        creerVenteEnBase(17.50, false, m1, 5, 3.50);
+        creerVenteEnBase(5.60, false, m2, 2, 2.80);
+
+        List<DashboardService.NameValue> top = service.topMedicamentsVendus(5);
+
+        assertNotNull(top);
+        assertEquals("Deux médicaments vendus", 2, top.size());
+        assertEquals("Doliprane doit être premier (5 unités)", "Doliprane", top.get(0).getName());
+        assertEquals(5.0, top.get(0).getValue(), 0.001);
+        assertEquals("Aspirine", top.get(1).getName());
+        assertEquals(2.0, top.get(1).getValue(), 0.001);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -195,6 +252,17 @@ public class DashboardServiceTest extends BaseServiceTest {
         m.setNecessiteOrdonnance(false);
         medicamentDao.create(m);
         return m;
+    }
+
+    private Vente creerVenteEnBase(double montantTotal, boolean surOrdonnance,
+            Medicament medicament, int quantite, double prixUnitaire) throws SQLException {
+        Vente vente = new Vente(null, new Date(), montantTotal, surOrdonnance);
+        venteDao.create(vente);
+
+        LigneVente ligne = new LigneVente(null, vente, medicament, quantite, prixUnitaire, quantite * prixUnitaire);
+        ligneVenteDao.create(ligne);
+
+        return vente;
     }
 
     private Stock creerStockEnBase(Medicament medicament, int quantite) throws SQLException {

@@ -31,7 +31,7 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
                 return false;
             }
 
-            // Recuperer l'ID genere avec last_insert_rowid() pour SQLite
+            // Récupérer l'ID généré avec last_insert_rowid() pour SQLite
             try (Statement stmtId = connexion.createStatement();
                  ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
                 if (rsId.next()) {
