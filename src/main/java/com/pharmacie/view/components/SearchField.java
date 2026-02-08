@@ -129,9 +129,8 @@ public class SearchField extends HBox {
     public static SearchField wrap(TextField textField) {
         if (textField.getParent() == null) return null;
 
-        SearchField searchField = new SearchField(textField);
-
         javafx.scene.Parent parent = textField.getParent();
+        SearchField searchField = new SearchField(textField);
         if (parent instanceof HBox) {
             HBox hbox = (HBox) parent;
             int index = hbox.getChildren().indexOf(textField);

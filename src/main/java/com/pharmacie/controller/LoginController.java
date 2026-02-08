@@ -143,7 +143,11 @@ public class LoginController {
             fadeOut.play();
 
         } catch (IOException e) {
-            afficherErreur("Erreur lors de l'ouverture du dashboard: " + e.getMessage());
+            Throwable cause = e;
+            while (cause.getCause() != null) {
+                cause = cause.getCause();
+            }
+            afficherErreur("Erreur lors de l'ouverture du dashboard: " + cause.getMessage());
         }
     }
 }
