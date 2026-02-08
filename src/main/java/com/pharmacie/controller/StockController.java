@@ -12,6 +12,8 @@ import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
 import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.TableViewHelper;
+import com.pharmacie.view.components.DatePeremptionCell;
+import com.pharmacie.view.components.StatutStockCell;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -23,7 +25,6 @@ import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -145,28 +146,10 @@ public class StockController {
                 }
             }
         });
-        statutCol.setCellFactory(new Callback<TableColumn<Stock, String>, TableCell<Stock, String>>() {
+        statutCol.setCellFactory(new Callback<TableColumn<Stock, String>, javafx.scene.control.TableCell<Stock, String>>() {
             @Override
-            public TableCell<Stock, String> call(TableColumn<Stock, String> col) {
-                return new TableCell<Stock, String>() {
-                    @Override
-                    protected void updateItem(String item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (empty || item == null) {
-                            setText(null);
-                            setStyle("");
-                        } else {
-                            setText(item);
-                            if ("RUPTURE".equals(item)) {
-                                setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
-                            } else if ("BAS".equals(item)) {
-                                setStyle("-fx-text-fill: #f39c12; -fx-font-weight: bold;");
-                            } else {
-                                setStyle("-fx-text-fill: #27ae60;");
-                            }
-                        }
-                    }
-                };
+            public javafx.scene.control.TableCell<Stock, String> call(TableColumn<Stock, String> col) {
+                return new StatutStockCell<Stock>();
             }
         });
 
@@ -177,32 +160,10 @@ public class StockController {
                 return new SimpleStringProperty(sdf.format(cellData.getValue().getDatePeremption()));
             }
         });
-        peremptionCol.setCellFactory(new Callback<TableColumn<Stock, String>, TableCell<Stock, String>>() {
+        peremptionCol.setCellFactory(new Callback<TableColumn<Stock, String>, javafx.scene.control.TableCell<Stock, String>>() {
             @Override
-            public TableCell<Stock, String> call(TableColumn<Stock, String> col) {
-                return new TableCell<Stock, String>() {
-                    @Override
-                    protected void updateItem(String item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (empty || item == null) {
-                            setText(null);
-                            setStyle("");
-                        } else {
-                            setText(item);
-                            Stock stock = getTableRow().getItem();
-                            if (stock != null) {
-                                long daysUntilExpiry = getDaysUntilExpiry(stock.getDatePeremption());
-                                if (daysUntilExpiry < 0) {
-                                    setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
-                                } else if (daysUntilExpiry < DateFormatConstants.SEUIL_PEREMPTION_CRITIQUE_JOURS) {
-                                    setStyle("-fx-text-fill: #f39c12; -fx-font-weight: bold;");
-                                } else {
-                                    setStyle("");
-                                }
-                            }
-                        }
-                    }
-                };
+            public javafx.scene.control.TableCell<Stock, String> call(TableColumn<Stock, String> col) {
+                return new DatePeremptionCell();
             }
         });
 

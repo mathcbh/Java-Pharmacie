@@ -21,6 +21,7 @@ import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.Icons;
 import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.TableViewHelper;
+import com.pharmacie.view.components.StatutCommandeCell;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -32,7 +33,6 @@ import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
@@ -165,28 +165,10 @@ public class CommandesController {
         });
 
         statutCol.setCellValueFactory(new PropertyValueFactory<Commande, String>("statut"));
-        statutCol.setCellFactory(new Callback<TableColumn<Commande, String>, TableCell<Commande, String>>() {
+        statutCol.setCellFactory(new Callback<TableColumn<Commande, String>, javafx.scene.control.TableCell<Commande, String>>() {
             @Override
-            public TableCell<Commande, String> call(TableColumn<Commande, String> col) {
-                return new TableCell<Commande, String>() {
-                    @Override
-                    protected void updateItem(String item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (empty || item == null) {
-                            setText(null);
-                            setStyle("");
-                        } else {
-                            setText(item);
-                            if (StatutCommande.EN_COURS.name().equals(item)) {
-                                setStyle("-fx-text-fill: #3498db; -fx-font-weight: bold;");
-                            } else if (StatutCommande.RECUE.name().equals(item)) {
-                                setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold;");
-                            } else if (StatutCommande.ANNULEE.name().equals(item)) {
-                                setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
-                            }
-                        }
-                    }
-                };
+            public javafx.scene.control.TableCell<Commande, String> call(TableColumn<Commande, String> col) {
+                return new StatutCommandeCell<Commande>();
             }
         });
 

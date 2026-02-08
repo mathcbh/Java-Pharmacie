@@ -1,0 +1,299 @@
+package com.pharmacie.view.components;
+
+import com.pharmacie.util.Icons;
+import com.pharmacie.util.SecurityUtils;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.geometry.Pos;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.PieChart;
+import javafx.scene.chart.XYChart;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+
+/**
+ * Constructeur de l'interface du dashboard.
+ * Sépare la construction UI du contrôleur.
+ */
+public class DashboardContentBuilder {
+
+    private WidgetCard medicamentsWidget;
+    private WidgetCard ventesWidget;
+    private WidgetCard stockWidget;
+    private WidgetCard peremptionWidget;
+
+    private XYChart.Series<String, Number> ventesSeries;
+    private XYChart.Series<String, Number> topMedicamentsSeries;
+    private PieChart distributionStockChart;
+    private VBox stockLevelsBox;
+    private CategoryAxis ventesXAxis;
+    private CategoryAxis topMedicamentsXAxis;
+
+    /**
+     * Construit le contenu complet du dashboard dans le contentArea.
+     *
+     * @param contentArea le conteneur cible
+     * @param onRapportPDF action déclenchée par le bouton Rapport PDF (peut être null)
+     */
+    public void build(VBox contentArea, EventHandler<ActionEvent> onRapportPDF) {
+        contentArea.getChildren().clear();
+
+        VBox header = createHeader(onRapportPDF);
+        HBox widgetsRow = createWidgetsRow();
+        GridPane chartsGrid = createChartsGrid();
+        GridPane dataGrid = createDataGrid();
+
+        contentArea.getChildren().addAll(header, widgetsRow, chartsGrid, dataGrid);
+    }
+
+    // ========== HEADER ==========
+
+    private VBox createHeader(EventHandler<ActionEvent> onRapportPDF) {
+        VBox header = new VBox(5);
+        header.getStyleClass().add("page-header");
+
+        Label title = new Label("Bienvenue sur SGPA");
+        title.getStyleClass().add("page-title");
+
+        Label subtitle = new Label("Système de Gestion Pharmacie Avancé - Vue d'ensemble");
+        subtitle.getStyleClass().add("page-subtitle");
+
+        HBox headerRow = new HBox();
+        headerRow.setAlignment(Pos.CENTER_LEFT);
+        VBox titlesBox = new VBox(5);
+        titlesBox.getChildren().addAll(title, subtitle);
+        HBox.setHgrow(titlesBox, Priority.ALWAYS);
+        headerRow.getChildren().add(titlesBox);
+
+        if (SecurityUtils.isPharmacien() && onRapportPDF != null) {
+            Button btnRapport = new Button("Rapport PDF");
+            btnRapport.getStyleClass().addAll("button", "accent");
+            btnRapport.setGraphic(Icons.withSize(Icons.withColor(Icons.orders(), "#FFFFFF"), 14));
+            btnRapport.setOnAction(onRapportPDF);
+            headerRow.getChildren().add(btnRapport);
+        }
+
+        header.getChildren().add(headerRow);
+        return header;
+    }
+
+    // ========== WIDGETS ROW ==========
+
+    private HBox createWidgetsRow() {
+        HBox row = new HBox(20);
+        row.getStyleClass().add("widgets-row");
+
+        medicamentsWidget = WidgetCard.medicaments(0);
+        ventesWidget = WidgetCard.ventesJour(0);
+        stockWidget = WidgetCard.alertesStock(0);
+        peremptionWidget = WidgetCard.peremption(0);
+
+        HBox.setHgrow(medicamentsWidget, Priority.ALWAYS);
+        HBox.setHgrow(ventesWidget, Priority.ALWAYS);
+        HBox.setHgrow(stockWidget, Priority.ALWAYS);
+        HBox.setHgrow(peremptionWidget, Priority.ALWAYS);
+
+        row.getChildren().addAll(medicamentsWidget, ventesWidget, stockWidget, peremptionWidget);
+        return row;
+    }
+
+    // ========== CHARTS GRID ==========
+
+    private GridPane createChartsGrid() {
+        GridPane grid = new GridPane();
+        grid.setHgap(20);
+        grid.setVgap(20);
+
+        LineChart<String, Number> ventesChart = creerGraphiqueVentes();
+        DashboardTile ventesTile = new DashboardTile("Évolution des Ventes (7 jours)", ventesChart);
+        ventesTile.getStyleClass().add("tile");
+
+        BarChart<String, Number> topChart = creerGraphiqueTopMedicaments();
+        DashboardTile topTile = new DashboardTile("Top Médicaments Vendus", topChart);
+        topTile.getStyleClass().add("tile");
+
+        GridPane.setConstraints(ventesTile, 0, 0);
+        GridPane.setConstraints(topTile, 1, 0);
+        GridPane.setHgrow(ventesTile, Priority.ALWAYS);
+        GridPane.setHgrow(topTile, Priority.ALWAYS);
+
+        grid.getChildren().addAll(ventesTile, topTile);
+        return grid;
+    }
+
+    // ========== DATA GRID ==========
+
+    private GridPane createDataGrid() {
+        GridPane grid = new GridPane();
+        grid.setHgap(20);
+        grid.setVgap(20);
+
+        // Pie Chart
+        distributionStockChart = creerGraphiqueDistributionStock();
+        DashboardTile pieTile = new DashboardTile("Stock par forme galénique", distributionStockChart);
+        pieTile.getStyleClass().add("tile");
+
+        // Stock levels
+        stockLevelsBox = new VBox(12);
+        Label loading = new Label("Chargement...");
+        loading.getStyleClass().add("text-muted");
+        stockLevelsBox.getChildren().add(loading);
+        DashboardTile stockTile = new DashboardTile("Niveaux de stock (Top 5)", stockLevelsBox);
+        stockTile.getStyleClass().add("tile");
+
+        // Alertes
+        VBox alertesContent = new VBox(10);
+        alertesContent.getStyleClass().add("alerts-list");
+
+        HBox alerteStockBox = new HBox(8);
+        alerteStockBox.getStyleClass().add("alert-row");
+        alerteStockBox.getChildren().add(Icons.withColor(Icons.warning(), "#f39c12"));
+        Label alerteStock = new Label("Stock bas: Chargement...");
+        alerteStock.getStyleClass().add("alert-text");
+        alerteStock.setId("alerteStockLabel");
+        alerteStockBox.getChildren().add(alerteStock);
+
+        HBox alertePeremptionBox = new HBox(8);
+        alertePeremptionBox.getStyleClass().add("alert-row");
+        alertePeremptionBox.getChildren().add(Icons.withColor(Icons.calendar(), "#e74c3c"));
+        Label alertePeremption = new Label("Péremption proche: Chargement...");
+        alertePeremption.getStyleClass().add("alert-text");
+        alertePeremption.setId("alertePeremptionLabel");
+        alertePeremptionBox.getChildren().add(alertePeremption);
+
+        alertesContent.getChildren().addAll(alerteStockBox, alertePeremptionBox);
+        DashboardTile alertesTile = new DashboardTile("Alertes Système", alertesContent);
+        alertesTile.getStyleClass().add("tile");
+
+        GridPane.setConstraints(pieTile, 0, 0);
+        GridPane.setConstraints(stockTile, 1, 0);
+        GridPane.setConstraints(alertesTile, 0, 1, 2, 1);
+        GridPane.setHgrow(pieTile, Priority.ALWAYS);
+        GridPane.setHgrow(stockTile, Priority.ALWAYS);
+        GridPane.setHgrow(alertesTile, Priority.ALWAYS);
+
+        grid.getChildren().addAll(pieTile, stockTile, alertesTile);
+        return grid;
+    }
+
+    // ========== CHARTS ==========
+
+    private LineChart<String, Number> creerGraphiqueVentes() {
+        ventesXAxis = new CategoryAxis();
+        ventesXAxis.setAutoRanging(false);
+        ventesXAxis.setGapStartAndEnd(true);
+        ventesXAxis.setTickLabelRotation(-35);
+        ventesXAxis.setTickLabelGap(3);
+        ventesXAxis.setTickMarkVisible(true);
+        ventesXAxis.setTickLabelsVisible(true);
+        NumberAxis yAxis = new NumberAxis();
+
+        LineChart<String, Number> chart = new LineChart<String, Number>(ventesXAxis, yAxis);
+        chart.setLegendVisible(false);
+        chart.setPrefHeight(280);
+        chart.setMinHeight(280);
+        chart.getStyleClass().add("chart");
+
+        ventesSeries = new XYChart.Series<String, Number>();
+        chart.getData().add(ventesSeries);
+        return chart;
+    }
+
+    private BarChart<String, Number> creerGraphiqueTopMedicaments() {
+        topMedicamentsXAxis = new CategoryAxis();
+        topMedicamentsXAxis.setAutoRanging(false);
+        topMedicamentsXAxis.setGapStartAndEnd(true);
+        topMedicamentsXAxis.setTickLabelRotation(-35);
+        topMedicamentsXAxis.setTickLabelGap(3);
+        topMedicamentsXAxis.setTickMarkVisible(true);
+        topMedicamentsXAxis.setTickLabelsVisible(true);
+        NumberAxis yAxis = new NumberAxis();
+
+        BarChart<String, Number> chart = new BarChart<String, Number>(topMedicamentsXAxis, yAxis);
+        chart.setLegendVisible(false);
+        chart.setPrefHeight(280);
+        chart.setMinHeight(280);
+        chart.getStyleClass().add("chart");
+        chart.setCategoryGap(20);
+        chart.setBarGap(3);
+
+        topMedicamentsSeries = new XYChart.Series<String, Number>();
+        chart.getData().add(topMedicamentsSeries);
+        return chart;
+    }
+
+    private PieChart creerGraphiqueDistributionStock() {
+        PieChart chart = new PieChart();
+        chart.setPrefHeight(250);
+        chart.getStyleClass().add("chart");
+        return chart;
+    }
+
+    // ========== UTILITAIRES ==========
+
+    /**
+     * Tronque un label à la longueur maximale spécifiée.
+     */
+    public static String shortenLabel(String label, int max) {
+        if (label == null) {
+            return "";
+        }
+        String t = label.trim();
+        if (t.length() <= max) {
+            return t;
+        }
+        if (max <= 3) {
+            return t.substring(0, max);
+        }
+        return t.substring(0, max - 3) + "...";
+    }
+
+    // ========== ACCESSEURS ==========
+
+    public WidgetCard getMedicamentsWidget() {
+        return medicamentsWidget;
+    }
+
+    public WidgetCard getVentesWidget() {
+        return ventesWidget;
+    }
+
+    public WidgetCard getStockWidget() {
+        return stockWidget;
+    }
+
+    public WidgetCard getPeremptionWidget() {
+        return peremptionWidget;
+    }
+
+    public XYChart.Series<String, Number> getVentesSeries() {
+        return ventesSeries;
+    }
+
+    public XYChart.Series<String, Number> getTopMedicamentsSeries() {
+        return topMedicamentsSeries;
+    }
+
+    public PieChart getDistributionStockChart() {
+        return distributionStockChart;
+    }
+
+    public VBox getStockLevelsBox() {
+        return stockLevelsBox;
+    }
+
+    public CategoryAxis getVentesXAxis() {
+        return ventesXAxis;
+    }
+
+    public CategoryAxis getTopMedicamentsXAxis() {
+        return topMedicamentsXAxis;
+    }
+}

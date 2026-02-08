@@ -3,6 +3,8 @@ package com.pharmacie.controller;
 import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.controller.service.VenteService;
 import com.pharmacie.model.LigneVente;
+import com.pharmacie.view.components.ActionButtonCell;
+import com.pharmacie.view.components.MedicamentListCell;
 import com.pharmacie.view.dialogs.VenteDetailsDialog;
 import com.pharmacie.controller.service.dto.LigneVenteDto;
 import com.pharmacie.controller.service.dto.VenteResultat;
@@ -29,10 +31,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
@@ -121,33 +121,13 @@ public class VentesController {
     }
 
     private void setupMedicamentCombo() {
-        medicamentCombo.setCellFactory(new Callback<javafx.scene.control.ListView<Medicament>, ListCell<Medicament>>() {
+        medicamentCombo.setCellFactory(new Callback<javafx.scene.control.ListView<Medicament>, javafx.scene.control.ListCell<Medicament>>() {
             @Override
-            public ListCell<Medicament> call(javafx.scene.control.ListView<Medicament> param) {
-                return new ListCell<Medicament>() {
-                    @Override
-                    protected void updateItem(Medicament item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (empty || item == null) {
-                            setText(null);
-                        } else {
-                            setText(item.getNomCommercial() + " - " + item.getDosage());
-                        }
-                    }
-                };
+            public javafx.scene.control.ListCell<Medicament> call(javafx.scene.control.ListView<Medicament> param) {
+                return new MedicamentListCell();
             }
         });
-        medicamentCombo.setButtonCell(new ListCell<Medicament>() {
-            @Override
-            protected void updateItem(Medicament item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                } else {
-                    setText(item.getNomCommercial() + " - " + item.getDosage());
-                }
-            }
-        });
+        medicamentCombo.setButtonCell(new MedicamentListCell());
 
         executor.execute(new Runnable() {
             public void run() {
@@ -195,31 +175,15 @@ public class VentesController {
             }
         });
 
-        cartActionCol.setCellFactory(new Callback<TableColumn<LigneVenteTemp, Void>, TableCell<LigneVenteTemp, Void>>() {
+        cartActionCol.setCellFactory(new Callback<TableColumn<LigneVenteTemp, Void>, javafx.scene.control.TableCell<LigneVenteTemp, Void>>() {
             @Override
-            public TableCell<LigneVenteTemp, Void> call(TableColumn<LigneVenteTemp, Void> param) {
-                return new TableCell<LigneVenteTemp, Void>() {
-                    private final Button deleteBtn = new Button("X");
-
-                    {
-                        deleteBtn.getStyleClass().add("danger");
-                        deleteBtn.getStyleClass().add("btn-compact");
-                        deleteBtn.setOnAction(new EventHandler<ActionEvent>() {
-                            @Override
-                            public void handle(ActionEvent e) {
-                                LigneVenteTemp item = getTableView().getItems().get(getIndex());
-                                cartItems.remove(item);
-                                updateTotal();
-                            }
-                        });
-                    }
-
+            public javafx.scene.control.TableCell<LigneVenteTemp, Void> call(TableColumn<LigneVenteTemp, Void> param) {
+                return new ActionButtonCell<LigneVenteTemp>(cartItems, new Runnable() {
                     @Override
-                    protected void updateItem(Void item, boolean empty) {
-                        super.updateItem(item, empty);
-                        setGraphic(empty ? null : deleteBtn);
+                    public void run() {
+                        updateTotal();
                     }
-                };
+                });
             }
         });
 

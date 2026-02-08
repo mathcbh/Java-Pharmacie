@@ -1,0 +1,30 @@
+package com.pharmacie.view.components;
+
+import javafx.scene.control.TableCell;
+
+/**
+ * Cellule de tableau pour afficher le statut du stock avec coloration.
+ * RUPTURE = rouge, BAS = orange, OK = vert.
+ *
+ * @param <S> le type de la ligne du tableau (ex: Stock)
+ */
+public class StatutStockCell<S> extends TableCell<S, String> {
+
+    @Override
+    protected void updateItem(String item, boolean empty) {
+        super.updateItem(item, empty);
+        if (empty || item == null) {
+            setText(null);
+            setStyle("");
+        } else {
+            setText(item);
+            if ("RUPTURE".equals(item)) {
+                setStyle("-fx-text-fill: #e74c3c; -fx-font-weight: bold;");
+            } else if ("BAS".equals(item)) {
+                setStyle("-fx-text-fill: #f39c12; -fx-font-weight: bold;");
+            } else {
+                setStyle("-fx-text-fill: #27ae60;");
+            }
+        }
+    }
+}

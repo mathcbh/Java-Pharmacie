@@ -10,30 +10,25 @@ import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.SessionManager;
-import com.pharmacie.view.components.DashboardTile;
+import com.pharmacie.view.components.DashboardContentBuilder;
 import com.pharmacie.view.components.ProgressItem;
-import com.pharmacie.view.components.WidgetCard;
 import com.pharmacie.util.Icons;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.chart.BarChart;
-import javafx.scene.chart.CategoryAxis;
-import javafx.scene.chart.LineChart;
-import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.PieChart;
 import javafx.scene.chart.XYChart;
 import javafx.collections.FXCollections;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
@@ -91,19 +86,7 @@ public class DashboardController {
     private DashboardService dashboardService;
     private RapportService rapportService;
 
-    // Widget references for updates
-    private WidgetCard stockWidget;
-    private WidgetCard peremptionWidget;
-    private WidgetCard medicamentsWidget;
-    private WidgetCard ventesWidget;
-
-    // Charts / data blocks (refs for refresh)
-    private XYChart.Series<String, Number> ventesSeries;
-    private XYChart.Series<String, Number> topMedicamentsSeries;
-    private PieChart distributionStockChart;
-    private VBox stockLevelsBox;
-    private CategoryAxis ventesXAxis;
-    private CategoryAxis topMedicamentsXAxis;
+    private DashboardContentBuilder dashboardBuilder;
 
     private Button currentSelectedMenu;
 
@@ -240,214 +223,14 @@ public class DashboardController {
     // ========== DASHBOARD CONTENT ==========
 
     private void afficherDashboardContent() {
-        contentArea.getChildren().clear();
-
-        // Page Header
-        VBox header = new VBox(5);
-        header.getStyleClass().add("page-header");
-
-        Label title = new Label("Bienvenue sur SGPA");
-        title.getStyleClass().add("page-title");
-
-        Label subtitle = new Label("Système de Gestion Pharmacie Avancé - Vue d'ensemble");
-        subtitle.getStyleClass().add("page-subtitle");
-
-        // Bouton d'export PDF (visible uniquement pour les pharmaciens)
-        HBox headerRow = new HBox();
-        headerRow.setAlignment(Pos.CENTER_LEFT);
-        VBox titlesBox = new VBox(5);
-        titlesBox.getChildren().addAll(title, subtitle);
-        HBox.setHgrow(titlesBox, Priority.ALWAYS);
-        headerRow.getChildren().add(titlesBox);
-
-        if (SecurityUtils.isPharmacien()) {
-            Button btnRapport = new Button("Rapport PDF");
-            btnRapport.getStyleClass().addAll("button", "accent");
-            btnRapport.setGraphic(Icons.withSize(Icons.withColor(Icons.orders(), "#FFFFFF"), 14));
-            btnRapport.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
-                @Override
-                public void handle(javafx.event.ActionEvent event) {
-                    genererRapportPDF();
-                }
-            });
-            headerRow.getChildren().add(btnRapport);
-        }
-
-        header.getChildren().add(headerRow);
-
-        // Widgets Row (KPIs)
-        HBox widgetsRow = createWidgetsRow();
-
-        // Charts Row
-        GridPane chartsGrid = createChartsGrid();
-
-        // Data Row
-        GridPane dataGrid = createDataGrid();
-
-        contentArea.getChildren().addAll(header, widgetsRow, chartsGrid, dataGrid);
+        dashboardBuilder = new DashboardContentBuilder();
+        dashboardBuilder.build(contentArea, new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                genererRapportPDF();
+            }
+        });
         chargerDashboardDonnees();
-    }
-
-    private HBox createWidgetsRow() {
-        HBox row = new HBox(20);
-        row.getStyleClass().add("widgets-row");
-
-        medicamentsWidget = WidgetCard.medicaments(0);
-        ventesWidget = WidgetCard.ventesJour(0);
-        stockWidget = WidgetCard.alertesStock(0);
-        peremptionWidget = WidgetCard.peremption(0);
-
-        HBox.setHgrow(medicamentsWidget, Priority.ALWAYS);
-        HBox.setHgrow(ventesWidget, Priority.ALWAYS);
-        HBox.setHgrow(stockWidget, Priority.ALWAYS);
-        HBox.setHgrow(peremptionWidget, Priority.ALWAYS);
-
-        row.getChildren().addAll(medicamentsWidget, ventesWidget, stockWidget, peremptionWidget);
-        return row;
-    }
-
-    private GridPane createChartsGrid() {
-        GridPane grid = new GridPane();
-        grid.setHgap(20);
-        grid.setVgap(20);
-
-        // Line Chart - Ventes
-        LineChart<String, Number> ventesChart = creerGraphiqueVentes();
-        DashboardTile ventesTile = new DashboardTile("Évolution des Ventes (7 jours)", ventesChart);
-        ventesTile.getStyleClass().add("tile");
-
-        // Bar Chart - Top médicaments
-        BarChart<String, Number> topChart = creerGraphiqueTopMedicaments();
-        DashboardTile topTile = new DashboardTile("Top Médicaments Vendus", topChart);
-        topTile.getStyleClass().add("tile");
-
-        GridPane.setConstraints(ventesTile, 0, 0);
-        GridPane.setConstraints(topTile, 1, 0);
-        GridPane.setHgrow(ventesTile, Priority.ALWAYS);
-        GridPane.setHgrow(topTile, Priority.ALWAYS);
-
-        grid.getChildren().addAll(ventesTile, topTile);
-        return grid;
-    }
-
-    private GridPane createDataGrid() {
-        GridPane grid = new GridPane();
-        grid.setHgap(20);
-        grid.setVgap(20);
-
-        // Pie Chart - Distribution
-        distributionStockChart = creerGraphiqueDistributionStock();
-        DashboardTile pieTile = new DashboardTile("Stock par forme galénique", distributionStockChart);
-        pieTile.getStyleClass().add("tile");
-
-        // Stock levels
-        stockLevelsBox = new VBox(12);
-        Label loading = new Label("Chargement...");
-        loading.getStyleClass().add("text-muted");
-        stockLevelsBox.getChildren().add(loading);
-        DashboardTile stockTile = new DashboardTile("Niveaux de stock (Top 5)", stockLevelsBox);
-        stockTile.getStyleClass().add("tile");
-
-        // Alertes
-        VBox alertesContent = new VBox(10);
-        alertesContent.getStyleClass().add("alerts-list");
-
-        HBox alerteStockBox = new HBox(8);
-        alerteStockBox.getStyleClass().add("alert-row");
-        alerteStockBox.getChildren().add(Icons.withColor(Icons.warning(), "#f39c12"));
-        Label alerteStock = new Label("Stock bas: Chargement...");
-        alerteStock.getStyleClass().add("alert-text");
-        alerteStock.setId("alerteStockLabel");
-        alerteStockBox.getChildren().add(alerteStock);
-
-        HBox alertePeremptionBox = new HBox(8);
-        alertePeremptionBox.getStyleClass().add("alert-row");
-        alertePeremptionBox.getChildren().add(Icons.withColor(Icons.calendar(), "#e74c3c"));
-        Label alertePeremption = new Label("Péremption proche: Chargement...");
-        alertePeremption.getStyleClass().add("alert-text");
-        alertePeremption.setId("alertePeremptionLabel");
-        alertePeremptionBox.getChildren().add(alertePeremption);
-
-        alertesContent.getChildren().addAll(alerteStockBox, alertePeremptionBox);
-        DashboardTile alertesTile = new DashboardTile("Alertes Système", alertesContent);
-        alertesTile.getStyleClass().add("tile");
-
-        GridPane.setConstraints(pieTile, 0, 0);
-        GridPane.setConstraints(stockTile, 1, 0);
-        GridPane.setConstraints(alertesTile, 0, 1, 2, 1);
-        GridPane.setHgrow(pieTile, Priority.ALWAYS);
-        GridPane.setHgrow(stockTile, Priority.ALWAYS);
-        GridPane.setHgrow(alertesTile, Priority.ALWAYS);
-
-        grid.getChildren().addAll(pieTile, stockTile, alertesTile);
-        return grid;
-    }
-
-    // ========== CHARTS ==========
-
-    private LineChart<String, Number> creerGraphiqueVentes() {
-        ventesXAxis = new CategoryAxis();
-        ventesXAxis.setAutoRanging(false);
-        ventesXAxis.setGapStartAndEnd(true);
-        ventesXAxis.setTickLabelRotation(-35);
-        ventesXAxis.setTickLabelGap(3);
-        ventesXAxis.setTickMarkVisible(true);
-        ventesXAxis.setTickLabelsVisible(true);
-        NumberAxis yAxis = new NumberAxis();
-
-        LineChart<String, Number> chart = new LineChart<String, Number>(ventesXAxis, yAxis);
-        chart.setLegendVisible(false);
-        chart.setPrefHeight(280);
-        chart.setMinHeight(280);
-        chart.getStyleClass().add("chart");
-
-        ventesSeries = new XYChart.Series<String, Number>();
-        chart.getData().add(ventesSeries);
-        return chart;
-    }
-
-    private BarChart<String, Number> creerGraphiqueTopMedicaments() {
-        topMedicamentsXAxis = new CategoryAxis();
-        topMedicamentsXAxis.setAutoRanging(false);
-        topMedicamentsXAxis.setGapStartAndEnd(true);
-        topMedicamentsXAxis.setTickLabelRotation(-35);
-        topMedicamentsXAxis.setTickLabelGap(3);
-        topMedicamentsXAxis.setTickMarkVisible(true);
-        topMedicamentsXAxis.setTickLabelsVisible(true);
-        NumberAxis yAxis = new NumberAxis();
-
-        BarChart<String, Number> chart = new BarChart<String, Number>(topMedicamentsXAxis, yAxis);
-        chart.setLegendVisible(false);
-        chart.setPrefHeight(280);
-        chart.setMinHeight(280);
-        chart.getStyleClass().add("chart");
-        chart.setCategoryGap(20);
-        chart.setBarGap(3);
-
-        topMedicamentsSeries = new XYChart.Series<String, Number>();
-        chart.getData().add(topMedicamentsSeries);
-        return chart;
-    }
-
-    private String shortenLabel(String label, int max) {
-        if (label == null) {
-            return "";
-        }
-        String t = label.trim();
-        if (t.length() <= max) {
-            return t;
-        }
-        if (max <= 3) {
-            return t.substring(0, max);
-        }
-        return t.substring(0, max - 3) + "...";
-    }
-
-    private PieChart creerGraphiqueDistributionStock() {
-        PieChart chart = new PieChart();
-        chart.setPrefHeight(250);
-        chart.getStyleClass().add("chart");
-        return chart;
     }
 
     private void chargerDashboardDonnees() {
@@ -483,13 +266,15 @@ public class DashboardController {
             java.util.List<DashboardService.NameValue> stockFormes,
             java.util.List<DashboardService.NameValue> topStock
     ) {
-        if (medicamentsWidget != null) {
-            medicamentsWidget.setValue(String.valueOf(nbMedicaments));
+        if (dashboardBuilder.getMedicamentsWidget() != null) {
+            dashboardBuilder.getMedicamentsWidget().setValue(String.valueOf(nbMedicaments));
         }
-        if (ventesWidget != null) {
-            ventesWidget.setValue(String.format("%.0f €", caJour));
+        if (dashboardBuilder.getVentesWidget() != null) {
+            dashboardBuilder.getVentesWidget().setValue(String.format("%.0f €", caJour));
         }
 
+        XYChart.Series<String, Number> ventesSeries = dashboardBuilder.getVentesSeries();
+        javafx.scene.chart.CategoryAxis ventesXAxis = dashboardBuilder.getVentesXAxis();
         if (ventesSeries != null && ventesXAxis != null) {
             ventesSeries.getData().clear();
             java.util.List<String> ventesLabels = new java.util.ArrayList<String>();
@@ -502,20 +287,23 @@ public class DashboardController {
             }
         }
 
+        XYChart.Series<String, Number> topMedicamentsSeries = dashboardBuilder.getTopMedicamentsSeries();
+        javafx.scene.chart.CategoryAxis topMedicamentsXAxis = dashboardBuilder.getTopMedicamentsXAxis();
         if (topMedicamentsSeries != null && topMedicamentsXAxis != null) {
             topMedicamentsSeries.getData().clear();
             java.util.List<String> medsLabels = new java.util.ArrayList<String>();
             for (DashboardService.NameValue nv : topVentes) {
-                medsLabels.add(shortenLabel(nv.getName(), 14));
+                medsLabels.add(DashboardContentBuilder.shortenLabel(nv.getName(), 14));
             }
             topMedicamentsXAxis.setCategories(FXCollections.observableArrayList(medsLabels));
             for (DashboardService.NameValue nv : topVentes) {
                 topMedicamentsSeries.getData().add(
-                        new XYChart.Data<String, Number>(shortenLabel(nv.getName(), 14), nv.getValue())
+                        new XYChart.Data<String, Number>(DashboardContentBuilder.shortenLabel(nv.getName(), 14), nv.getValue())
                 );
             }
         }
 
+        PieChart distributionStockChart = dashboardBuilder.getDistributionStockChart();
         if (distributionStockChart != null) {
             distributionStockChart.getData().clear();
             for (DashboardService.NameValue nv : stockFormes) {
@@ -523,6 +311,7 @@ public class DashboardController {
             }
         }
 
+        VBox stockLevelsBox = dashboardBuilder.getStockLevelsBox();
         if (stockLevelsBox != null) {
             stockLevelsBox.getChildren().clear();
 
@@ -580,11 +369,11 @@ public class DashboardController {
         List<Stock> peremptionProche = alerteService.getAlertesPeremption();
 
         // Update widgets
-        if (stockWidget != null) {
-            stockWidget.setValue(String.valueOf(stocksBas.size()));
+        if (dashboardBuilder != null && dashboardBuilder.getStockWidget() != null) {
+            dashboardBuilder.getStockWidget().setValue(String.valueOf(stocksBas.size()));
         }
-        if (peremptionWidget != null) {
-            peremptionWidget.setValue(String.valueOf(peremptionProche.size()));
+        if (dashboardBuilder != null && dashboardBuilder.getPeremptionWidget() != null) {
+            dashboardBuilder.getPeremptionWidget().setValue(String.valueOf(peremptionProche.size()));
         }
 
         // Update notification count

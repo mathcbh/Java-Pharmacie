@@ -1,7 +1,9 @@
 package com.pharmacie.controller;
 
 import com.pharmacie.controller.service.UtilisateurService;
+import com.pharmacie.view.dialogs.PasswordResetDialog;
 import com.pharmacie.view.dialogs.UtilisateurDialog;
+import com.pharmacie.view.components.RoleCell;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Role;
 import com.pharmacie.model.Utilisateur;
@@ -19,12 +21,10 @@ import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 import javafx.application.Platform;
@@ -97,26 +97,10 @@ public class UtilisateursController {
         nomCol.setCellValueFactory(new PropertyValueFactory<Utilisateur, String>("nom"));
         roleCol.setCellValueFactory(new PropertyValueFactory<Utilisateur, String>("role"));
 
-        roleCol.setCellFactory(new Callback<TableColumn<Utilisateur, String>, TableCell<Utilisateur, String>>() {
+        roleCol.setCellFactory(new Callback<TableColumn<Utilisateur, String>, javafx.scene.control.TableCell<Utilisateur, String>>() {
             @Override
-            public TableCell<Utilisateur, String> call(TableColumn<Utilisateur, String> col) {
-                return new TableCell<Utilisateur, String>() {
-                    @Override
-                    protected void updateItem(String item, boolean empty) {
-                        super.updateItem(item, empty);
-                        if (empty || item == null) {
-                            setText(null);
-                            setStyle("");
-                        } else {
-                            setText(item);
-                            if (Role.PHARMACIEN.name().equals(item)) {
-                                setStyle("-fx-text-fill: #667eea; -fx-font-weight: bold;");
-                            } else {
-                                setStyle("-fx-text-fill: #27ae60;");
-                            }
-                        }
-                    }
-                };
+            public javafx.scene.control.TableCell<Utilisateur, String> call(TableColumn<Utilisateur, String> col) {
+                return new RoleCell<Utilisateur>();
             }
         });
 
@@ -304,10 +288,7 @@ public class UtilisateursController {
             return;
         }
 
-        TextInputDialog dialog = new TextInputDialog();
-        dialog.setTitle("Réinitialiser le mot de passe");
-        dialog.setHeaderText("Nouveau mot de passe pour " + selected.getLogin());
-        dialog.setContentText("Mot de passe:");
+        PasswordResetDialog dialog = new PasswordResetDialog(selected.getLogin());
 
         Optional<String> result = dialog.showAndWait();
         if (result.isPresent()) {
