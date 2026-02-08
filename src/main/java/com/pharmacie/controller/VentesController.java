@@ -2,6 +2,8 @@ package com.pharmacie.controller;
 
 import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.controller.service.VenteService;
+import com.pharmacie.model.LigneVente;
+import com.pharmacie.view.dialogs.VenteDetailsDialog;
 import com.pharmacie.controller.service.dto.LigneVenteDto;
 import com.pharmacie.controller.service.dto.VenteResultat;
 import com.pharmacie.exception.MedicamentPerimeException;
@@ -337,7 +339,12 @@ public class VentesController {
         if (vente == null) {
             return;
         }
-        VenteDetailsDialog dialog = new VenteDetailsDialog(venteService, vente);
+        List<LigneVente> lignes = lignesVenteCache != null
+            ? lignesVenteCache.get(vente.getId()) : null;
+        if (lignes == null) {
+            lignes = new ArrayList<LigneVente>();
+        }
+        VenteDetailsDialog dialog = new VenteDetailsDialog(vente, lignes);
         dialog.showAndWait();
     }
 

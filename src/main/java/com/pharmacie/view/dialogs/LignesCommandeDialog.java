@@ -1,8 +1,5 @@
-package com.pharmacie.controller;
+package com.pharmacie.view.dialogs;
 
-import com.pharmacie.controller.service.CommandeService;
-import com.pharmacie.controller.service.MedicamentService;
-import com.pharmacie.controller.service.StockService;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
@@ -21,7 +18,6 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
@@ -40,21 +36,25 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Optional;
 
-class LignesCommandeDialog extends Dialog<Void> {
+/**
+ * Dialog pour afficher et gérer les lignes d'une commande.
+ * Utilise LignesCommandeActions pour découpler la vue des services.
+ */
+public class LignesCommandeDialog extends Dialog<Void> {
 
     private static final String APP_CSS = "/css/dashboard.css";
 
-    private CommandeService commandeService;
-    private MedicamentService medicamentService;
+    private LignesCommandeActions actions;
+    private List<Medicament> medicaments;
 
     private Commande commande;
     private TableView<LigneCommande> lignesTable;
     private ObservableList<LigneCommande> lignesList;
     private Label totalLabel;
 
-    public LignesCommandeDialog(CommandeService commandeService, MedicamentService medicamentService, Commande commande) {
-        this.commandeService = commandeService;
-        this.medicamentService = medicamentService;
+    public LignesCommandeDialog(Commande commande, List<Medicament> medicaments, LignesCommandeActions actions) {
+        this.actions = actions;
+        this.medicaments = medicaments;
         this.commande = commande;
         this.lignesList = FXCollections.observableArrayList();
 
@@ -62,7 +62,7 @@ class LignesCommandeDialog extends Dialog<Void> {
         setHeaderText("Gestion des lignes de commande");
 
         try {
-            getDialogPane().getStylesheets().add(getClass().getResource(APP_CSS).toExternalForm());
+            getDialogPane().getStylesheets().add(LignesCommandeDialog.class.getResource(APP_CSS).toExternalForm());
         } catch (Exception e) {
             // Ignore
         }
@@ -210,8 +210,7 @@ class LignesCommandeDialog extends Dialog<Void> {
 
     private void ajouterProduitsEnAlerte() {
         try {
-            StockService stockService = new StockService();
-            List<Stock> stocksBas = stockService.listerStocksBas();
+            List<Stock> stocksBas = actions.listerStocksBas();
 
             if (stocksBas.isEmpty()) {
                 AlertUtils.showSuccess("Aucun produit en alerte de stock bas.");
@@ -243,7 +242,7 @@ class LignesCommandeDialog extends Dialog<Void> {
                     ligne.setQuantite(quantiteManquante);
                     ligne.setPrixAchat(medicament.getPrixPublic() * 0.7);
 
-                    commandeService.creerLigneCommande(ligne);
+                    actions.creerLigne(ligne);
                     ajoutees++;
                 }
             }
@@ -260,7 +259,7 @@ class LignesCommandeDialog extends Dialog<Void> {
 
     private void loadLignes() {
         try {
-            List<LigneCommande> lignes = commandeService.listerLignesCommande(commande.getId());
+            List<LigneCommande> lignes = actions.chargerLignes();
             lignesList.clear();
             lignesList.addAll(lignes);
             updateTotal();
@@ -278,12 +277,12 @@ class LignesCommandeDialog extends Dialog<Void> {
     }
 
     private void addLigne() {
-        LigneCommandeEditDialog dialog = new LigneCommandeEditDialog(medicamentService, null, commande);
+        LigneCommandeEditDialog dialog = new LigneCommandeEditDialog(medicaments, null, commande);
         Optional<LigneCommande> result = dialog.showAndWait();
 
         if (result.isPresent()) {
             try {
-                if (commandeService.creerLigneCommande(result.get())) {
+                if (actions.creerLigne(result.get())) {
                     loadLignes();
                 }
             } catch (DroitsInsuffisantsException e) {
@@ -301,12 +300,12 @@ class LignesCommandeDialog extends Dialog<Void> {
             return;
         }
 
-        LigneCommandeEditDialog dialog = new LigneCommandeEditDialog(medicamentService, selected, commande);
+        LigneCommandeEditDialog dialog = new LigneCommandeEditDialog(medicaments, selected, commande);
         Optional<LigneCommande> result = dialog.showAndWait();
 
         if (result.isPresent()) {
             try {
-                if (commandeService.modifierLigneCommande(result.get())) {
+                if (actions.modifierLigne(result.get())) {
                     loadLignes();
                 }
             } catch (DroitsInsuffisantsException e) {
@@ -329,7 +328,7 @@ class LignesCommandeDialog extends Dialog<Void> {
         );
         if (confirm) {
             try {
-                if (commandeService.supprimerLigneCommande(selected.getId())) {
+                if (actions.supprimerLigne(selected.getId())) {
                     loadLignes();
                 }
             } catch (DroitsInsuffisantsException e) {
@@ -340,4 +339,3 @@ class LignesCommandeDialog extends Dialog<Void> {
         }
     }
 }
-

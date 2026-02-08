@@ -1,6 +1,5 @@
-package com.pharmacie.controller;
+package com.pharmacie.view.dialogs;
 
-import com.pharmacie.controller.service.FournisseurService;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.Fournisseur;
 import com.pharmacie.model.StatutCommande;
@@ -18,22 +17,24 @@ import javafx.scene.layout.GridPane;
 import javafx.util.Callback;
 import javafx.geometry.Insets;
 
-import java.sql.SQLException;
 import java.util.Date;
 import java.util.List;
 
-class CommandeDialog extends Dialog<Commande> {
+/**
+ * Dialog pour créer une nouvelle commande fournisseur.
+ */
+public class CommandeDialog extends Dialog<Commande> {
 
     private static final String APP_CSS = "/css/dashboard.css";
 
     private ComboBox<Fournisseur> fournisseurCombo;
 
-    public CommandeDialog(FournisseurService fournisseurService) {
+    public CommandeDialog(List<Fournisseur> fournisseurs) {
         setTitle("Nouvelle commande");
         setHeaderText("Créer une nouvelle commande fournisseur");
 
         try {
-            getDialogPane().getStylesheets().add(getClass().getResource(APP_CSS).toExternalForm());
+            getDialogPane().getStylesheets().add(CommandeDialog.class.getResource(APP_CSS).toExternalForm());
         } catch (Exception e) {
             // Ignore
         }
@@ -50,31 +51,26 @@ class CommandeDialog extends Dialog<Commande> {
         fournisseurCombo = new ComboBox<Fournisseur>();
         fournisseurCombo.setPrefWidth(300);
         fournisseurCombo.setPromptText("Sélectionner un fournisseur");
-        try {
-            List<Fournisseur> fournisseurs = fournisseurService.listerFournisseurs();
-            fournisseurCombo.setItems(FXCollections.observableArrayList(fournisseurs));
-            fournisseurCombo.setCellFactory(new Callback<javafx.scene.control.ListView<Fournisseur>, ListCell<Fournisseur>>() {
-                @Override
-                public ListCell<Fournisseur> call(javafx.scene.control.ListView<Fournisseur> param) {
-                    return new ListCell<Fournisseur>() {
-                        @Override
-                        protected void updateItem(Fournisseur item, boolean empty) {
-                            super.updateItem(item, empty);
-                            setText(empty || item == null ? null : item.getNom() + " - " + item.getContact());
-                        }
-                    };
-                }
-            });
-            fournisseurCombo.setButtonCell(new ListCell<Fournisseur>() {
-                @Override
-                protected void updateItem(Fournisseur item, boolean empty) {
-                    super.updateItem(item, empty);
-                    setText(empty || item == null ? null : item.getNom());
-                }
-            });
-        } catch (SQLException e) {
-            // Ignore
-        }
+        fournisseurCombo.setItems(FXCollections.observableArrayList(fournisseurs));
+        fournisseurCombo.setCellFactory(new Callback<javafx.scene.control.ListView<Fournisseur>, ListCell<Fournisseur>>() {
+            @Override
+            public ListCell<Fournisseur> call(javafx.scene.control.ListView<Fournisseur> param) {
+                return new ListCell<Fournisseur>() {
+                    @Override
+                    protected void updateItem(Fournisseur item, boolean empty) {
+                        super.updateItem(item, empty);
+                        setText(empty || item == null ? null : item.getNom() + " - " + item.getContact());
+                    }
+                };
+            }
+        });
+        fournisseurCombo.setButtonCell(new ListCell<Fournisseur>() {
+            @Override
+            protected void updateItem(Fournisseur item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item.getNom());
+            }
+        });
 
         grid.add(new Label("Fournisseur *"), 0, 0);
         grid.add(fournisseurCombo, 1, 0);
@@ -111,4 +107,3 @@ class CommandeDialog extends Dialog<Commande> {
         });
     }
 }
-

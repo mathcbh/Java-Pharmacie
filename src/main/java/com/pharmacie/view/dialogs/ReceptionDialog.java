@@ -1,4 +1,4 @@
-package com.pharmacie.controller;
+package com.pharmacie.view.dialogs;
 
 import com.pharmacie.controller.service.dto.LigneCommandeDto;
 import com.pharmacie.model.Commande;
@@ -23,7 +23,10 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 
-class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
+/**
+ * Dialog pour la réception d'une commande fournisseur.
+ */
+public class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
 
     private static final String APP_CSS = "/css/dashboard.css";
 
@@ -42,7 +45,7 @@ class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
         setHeaderText("Entrez les dates de péremption pour chaque lot");
 
         try {
-            getDialogPane().getStylesheets().add(getClass().getResource(APP_CSS).toExternalForm());
+            getDialogPane().getStylesheets().add(ReceptionDialog.class.getResource(APP_CSS).toExternalForm());
         } catch (Exception e) {
             // Ignore
         }

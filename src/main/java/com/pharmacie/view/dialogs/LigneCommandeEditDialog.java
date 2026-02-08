@@ -1,6 +1,5 @@
-package com.pharmacie.controller;
+package com.pharmacie.view.dialogs;
 
-import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
@@ -20,10 +19,12 @@ import javafx.scene.layout.GridPane;
 import javafx.util.Callback;
 import javafx.geometry.Insets;
 
-import java.sql.SQLException;
 import java.util.List;
 
-class LigneCommandeEditDialog extends Dialog<LigneCommande> {
+/**
+ * Dialog pour ajouter ou modifier une ligne de commande.
+ */
+public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
 
     private static final String APP_CSS = "/css/dashboard.css";
 
@@ -33,7 +34,7 @@ class LigneCommandeEditDialog extends Dialog<LigneCommande> {
     private LigneCommande ligne;
     private Commande commande;
 
-    public LigneCommandeEditDialog(MedicamentService medicamentService, LigneCommande ligne, Commande commande) {
+    public LigneCommandeEditDialog(List<Medicament> medicaments, LigneCommande ligne, Commande commande) {
         this.ligne = ligne;
         this.commande = commande;
 
@@ -41,7 +42,7 @@ class LigneCommandeEditDialog extends Dialog<LigneCommande> {
         setHeaderText(ligne == null ? "Nouvelle ligne de commande" : "Modification");
 
         try {
-            getDialogPane().getStylesheets().add(getClass().getResource(APP_CSS).toExternalForm());
+            getDialogPane().getStylesheets().add(LigneCommandeEditDialog.class.getResource(APP_CSS).toExternalForm());
         } catch (Exception e) {
             // Ignore
         }
@@ -58,31 +59,26 @@ class LigneCommandeEditDialog extends Dialog<LigneCommande> {
         medicamentCombo = new ComboBox<Medicament>();
         medicamentCombo.setPrefWidth(300);
         medicamentCombo.setPromptText("Sélectionner un médicament");
-        try {
-            List<Medicament> medicaments = medicamentService.listerMedicaments();
-            medicamentCombo.setItems(FXCollections.observableArrayList(medicaments));
-            medicamentCombo.setCellFactory(new Callback<javafx.scene.control.ListView<Medicament>, ListCell<Medicament>>() {
-                @Override
-                public ListCell<Medicament> call(javafx.scene.control.ListView<Medicament> param) {
-                    return new ListCell<Medicament>() {
-                        @Override
-                        protected void updateItem(Medicament item, boolean empty) {
-                            super.updateItem(item, empty);
-                            setText(empty || item == null ? null : item.getNomCommercial() + " - " + item.getDosage());
-                        }
-                    };
-                }
-            });
-            medicamentCombo.setButtonCell(new ListCell<Medicament>() {
-                @Override
-                protected void updateItem(Medicament item, boolean empty) {
-                    super.updateItem(item, empty);
-                    setText(empty || item == null ? null : item.getNomCommercial() + " - " + item.getDosage());
-                }
-            });
-        } catch (SQLException e) {
-            // Ignore
-        }
+        medicamentCombo.setItems(FXCollections.observableArrayList(medicaments));
+        medicamentCombo.setCellFactory(new Callback<javafx.scene.control.ListView<Medicament>, ListCell<Medicament>>() {
+            @Override
+            public ListCell<Medicament> call(javafx.scene.control.ListView<Medicament> param) {
+                return new ListCell<Medicament>() {
+                    @Override
+                    protected void updateItem(Medicament item, boolean empty) {
+                        super.updateItem(item, empty);
+                        setText(empty || item == null ? null : item.getNomCommercial() + " - " + item.getDosage());
+                    }
+                };
+            }
+        });
+        medicamentCombo.setButtonCell(new ListCell<Medicament>() {
+            @Override
+            protected void updateItem(Medicament item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? null : item.getNomCommercial() + " - " + item.getDosage());
+            }
+        });
 
         // Quantity spinner
         quantiteSpinner = new Spinner<Integer>(1, 10000, 1);
@@ -174,4 +170,3 @@ class LigneCommandeEditDialog extends Dialog<LigneCommande> {
         return lc;
     }
 }
-

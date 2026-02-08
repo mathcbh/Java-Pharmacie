@@ -3,6 +3,14 @@ package com.pharmacie.controller;
 import com.pharmacie.controller.service.CommandeService;
 import com.pharmacie.controller.service.FournisseurService;
 import com.pharmacie.controller.service.MedicamentService;
+import com.pharmacie.controller.service.StockService;
+import com.pharmacie.model.Fournisseur;
+import com.pharmacie.model.Medicament;
+import com.pharmacie.model.Stock;
+import com.pharmacie.view.dialogs.CommandeDialog;
+import com.pharmacie.view.dialogs.LignesCommandeActions;
+import com.pharmacie.view.dialogs.LignesCommandeDialog;
+import com.pharmacie.view.dialogs.ReceptionDialog;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
@@ -22,9 +30,7 @@ import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -285,41 +291,67 @@ public class CommandesController {
 
     @FXML
     private void handleNouvelle() {
-        CommandeDialog dialog = new CommandeDialog(fournisseurService);
-        Optional<Commande> result = dialog.showAndWait();
+        newBtn.setDisable(true);
 
-        if (result.isPresent()) {
-            final Commande commande = result.get();
-            newBtn.setDisable(true);
-            executor.execute(new Runnable() {
-                public void run() {
-                    try {
-                        commandeService.creerCommande(commande);
-                        Platform.runLater(new Runnable() {
-                            public void run() {
-                                newBtn.setDisable(false);
-                                loadData();
-                                AlertUtils.showSuccess("Commande créée avec succès! (N° " + commande.getId() + ")");
+        // Phase 1 : charger les fournisseurs en background
+        executor.execute(new Runnable() {
+            public void run() {
+                try {
+                    final List<Fournisseur> fournisseurs = fournisseurService.listerFournisseurs();
+
+                    // Phase 2 : afficher le dialog sur le thread FX
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            newBtn.setDisable(false);
+                            CommandeDialog dialog = new CommandeDialog(fournisseurs);
+                            Optional<Commande> result = dialog.showAndWait();
+
+                            if (result.isPresent()) {
+                                final Commande commande = result.get();
+                                newBtn.setDisable(true);
+
+                                // Phase 3 : créer la commande en background
+                                executor.execute(new Runnable() {
+                                    public void run() {
+                                        try {
+                                            commandeService.creerCommande(commande);
+                                            Platform.runLater(new Runnable() {
+                                                public void run() {
+                                                    newBtn.setDisable(false);
+                                                    loadData();
+                                                    AlertUtils.showSuccess("Commande créée avec succès! (N° " + commande.getId() + ")");
+                                                }
+                                            });
+                                        } catch (final DroitsInsuffisantsException e) {
+                                            Platform.runLater(new Runnable() {
+                                                public void run() {
+                                                    newBtn.setDisable(false);
+                                                    AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                                                }
+                                            });
+                                        } catch (final SQLException e) {
+                                            Platform.runLater(new Runnable() {
+                                                public void run() {
+                                                    newBtn.setDisable(false);
+                                                    AlertUtils.showError("Erreur", "Impossible de créer la commande: " + e.getMessage());
+                                                }
+                                            });
+                                        }
+                                    }
+                                });
                             }
-                        });
-                    } catch (final DroitsInsuffisantsException e) {
-                        Platform.runLater(new Runnable() {
-                            public void run() {
-                                newBtn.setDisable(false);
-                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
-                            }
-                        });
-                    } catch (final SQLException e) {
-                        Platform.runLater(new Runnable() {
-                            public void run() {
-                                newBtn.setDisable(false);
-                                AlertUtils.showError("Erreur", "Impossible de créer la commande: " + e.getMessage());
-                            }
-                        });
-                    }
+                        }
+                    });
+                } catch (final SQLException e) {
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            newBtn.setDisable(false);
+                            AlertUtils.showError("Erreur", "Impossible de charger les fournisseurs: " + e.getMessage());
+                        }
+                    });
                 }
-            });
-        }
+            }
+        });
     }
 
     @FXML
@@ -479,9 +511,48 @@ public class CommandesController {
         loadData();
     }
 
-    private void showCommandeDetails(Commande commande) {
-        LignesCommandeDialog dialog = new LignesCommandeDialog(commandeService, medicamentService, commande);
-        dialog.showAndWait();
-        loadData();
+    private void showCommandeDetails(final Commande commande) {
+        // Phase 1 : charger les médicaments en background
+        executor.execute(new Runnable() {
+            public void run() {
+                try {
+                    final List<Medicament> medicaments = medicamentService.listerMedicaments();
+
+                    // Phase 2 : afficher le dialog sur le thread FX
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            LignesCommandeActions actions = new LignesCommandeActions() {
+                                public List<LigneCommande> chargerLignes() throws SQLException {
+                                    return commandeService.listerLignesCommande(commande.getId());
+                                }
+                                public boolean creerLigne(LigneCommande ligne) throws DroitsInsuffisantsException, SQLException {
+                                    return commandeService.creerLigneCommande(ligne);
+                                }
+                                public boolean modifierLigne(LigneCommande ligne) throws DroitsInsuffisantsException, SQLException {
+                                    return commandeService.modifierLigneCommande(ligne);
+                                }
+                                public boolean supprimerLigne(int ligneId) throws DroitsInsuffisantsException, SQLException {
+                                    return commandeService.supprimerLigneCommande(ligneId);
+                                }
+                                public List<Stock> listerStocksBas() throws SQLException {
+                                    StockService stockService = new StockService();
+                                    return stockService.listerStocksBas();
+                                }
+                            };
+
+                            LignesCommandeDialog dialog = new LignesCommandeDialog(commande, medicaments, actions);
+                            dialog.showAndWait();
+                            loadData();
+                        }
+                    });
+                } catch (final SQLException e) {
+                    Platform.runLater(new Runnable() {
+                        public void run() {
+                            AlertUtils.showError("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
+                        }
+                    });
+                }
+            }
+        });
     }
 }

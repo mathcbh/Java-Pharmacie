@@ -1,9 +1,7 @@
-package com.pharmacie.controller;
+package com.pharmacie.view.dialogs;
 
-import com.pharmacie.controller.service.VenteService;
 import com.pharmacie.model.LigneVente;
 import com.pharmacie.model.Vente;
-import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.property.SimpleStringProperty;
@@ -22,30 +20,30 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.Callback;
 
-import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
-class VenteDetailsDialog extends Dialog<Void> {
+/**
+ * Dialog pour afficher les détails d'une vente.
+ */
+public class VenteDetailsDialog extends Dialog<Void> {
 
     private static final String APP_CSS = "/css/dashboard.css";
 
-    private VenteService venteService;
     private Vente vente;
 
     private ObservableList<LigneVente> lignes;
     private TableView<LigneVente> table;
 
-    public VenteDetailsDialog(VenteService venteService, Vente vente) {
-        this.venteService = venteService;
+    public VenteDetailsDialog(Vente vente, List<LigneVente> lignesVente) {
         this.vente = vente;
-        this.lignes = FXCollections.observableArrayList();
+        this.lignes = FXCollections.observableArrayList(lignesVente);
 
         setTitle("Vente N°" + vente.getId());
         setHeaderText("Détails de la vente");
 
         try {
-            getDialogPane().getStylesheets().add(getClass().getResource(APP_CSS).toExternalForm());
+            getDialogPane().getStylesheets().add(VenteDetailsDialog.class.getResource(APP_CSS).toExternalForm());
         } catch (Exception e) {
             // Ignore
         }
@@ -63,8 +61,6 @@ class VenteDetailsDialog extends Dialog<Void> {
         VBox.setVgrow(table, Priority.ALWAYS);
 
         getDialogPane().setContent(content);
-
-        loadData();
     }
 
     private VBox buildMetaRow() {
@@ -152,15 +148,4 @@ class VenteDetailsDialog extends Dialog<Void> {
         table.setPlaceholder(new Label("Aucune ligne trouvée"));
         return table;
     }
-
-    private void loadData() {
-        try {
-            List<LigneVente> data = venteService.listerLignesVente(vente.getId());
-            lignes.clear();
-            lignes.addAll(data);
-        } catch (SQLException e) {
-            AlertUtils.showError("Erreur", "Impossible de charger les lignes de vente: " + e.getMessage());
-        }
-    }
 }
-
