@@ -50,13 +50,4 @@ public interface IDao<T extends AbstractEntity> {
      * @throws SQLException erreur technique lors de la suppression
      */
     boolean delete(Integer id) throws SQLException;
-
-    /**
-     * Vérifie si l'entité a des enregistrements liés empêchant la suppression.
-     *
-     * @param id l'identifiant de l'entité
-     * @return description des dépendances trouvées, ou null si aucune
-     * @throws SQLException erreur technique lors de la vérification
-     */
-    String hasRelatedRecords(Integer id) throws SQLException;
 }

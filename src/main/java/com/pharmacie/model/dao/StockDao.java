@@ -318,11 +318,6 @@ public class StockDao extends AbstractDao<Stock> {
         }
     }
 
-    @Override
-    public String hasRelatedRecords(Integer id) throws SQLException {
-        return null;
-    }
-
     /**
      * Vérifie si le stock est en alerte (sous le seuil minimum) pour un médicament.
      *

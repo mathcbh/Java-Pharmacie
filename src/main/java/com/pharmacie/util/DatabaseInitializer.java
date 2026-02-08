@@ -8,11 +8,15 @@ import java.io.InputStreamReader;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Initialise la base de données au démarrage de l'application.
  */
 public class DatabaseInitializer {
+
+    private static final Logger LOGGER = Logger.getLogger(DatabaseInitializer.class.getName());
 
     /**
      * Initialise la base de données (schéma + données de test).
@@ -22,17 +26,16 @@ public class DatabaseInitializer {
             Connection connexion = DatabaseConnection.getInstance().getConnexion();
 
             if (baseDeDonneesVide(connexion)) {
-                System.out.println("Initialisation de la base de données...");
+                LOGGER.info("Initialisation de la base de données...");
                 creerSchema(connexion);
                 insererDonneesTest(connexion);
-                System.out.println("Base de données initialisée avec succès!");
+                LOGGER.info("Base de données initialisée avec succès!");
             } else {
-                System.out.println("Base de données déjà initialisée.");
+                LOGGER.info("Base de données déjà initialisée.");
             }
 
         } catch (Exception e) {
-            System.err.println("Erreur lors de l'initialisation de la base de données: " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.log(Level.SEVERE, "Erreur lors de l'initialisation de la base de données", e);
         }
     }
 
@@ -74,7 +77,7 @@ public class DatabaseInitializer {
             }
         }
 
-        System.out.println("Schéma créé avec succès.");
+        LOGGER.info("Schéma créé avec succès.");
     }
 
     /**
@@ -184,10 +187,10 @@ public class DatabaseInitializer {
             ps.executeUpdate();
         }
 
-        System.out.println("Données de test insérées avec succès.");
-        System.out.println("\nUtilisateurs de test créés:");
-        System.out.println("  - Login: admin / Mot de passe: admin123 (Pharmacien)");
-        System.out.println("  - Login: preparateur / Mot de passe: prep123 (Préparateur)");
+        LOGGER.info("Données de test insérées avec succès.");
+        LOGGER.info("Utilisateurs de test créés:");
+        LOGGER.info("  - Login: admin / Mot de passe: admin123 (Pharmacien)");
+        LOGGER.info("  - Login: preparateur / Mot de passe: prep123 (Préparateur)");
     }
 
     /**

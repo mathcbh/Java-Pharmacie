@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * DAO pour la gestion des ventes.
  */
-public class VenteDao extends AbstractDao<Vente> {
+public class VenteDao extends AbstractDao<Vente> implements IVerifiableDependances {
 
     @Override
     public boolean create(Vente vente) throws SQLException {

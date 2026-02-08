@@ -5,6 +5,7 @@ import com.pharmacie.exception.EnregistrementsLiesException;
 import com.pharmacie.model.AbstractEntity;
 import com.pharmacie.model.SecurityContext;
 import com.pharmacie.model.dao.IDao;
+import com.pharmacie.model.dao.IVerifiableDependances;
 import com.pharmacie.util.SecurityUtils;
 
 import java.sql.SQLException;
@@ -67,9 +68,11 @@ public abstract class AbstractCrudService<T extends AbstractEntity> {
             throws SQLException, DroitsInsuffisantsException, EnregistrementsLiesException {
         SecurityUtils.verifierDroitsPharmacien(getContexteSecurite());
 
-        String relatedRecords = dao.hasRelatedRecords(id);
-        if (relatedRecords != null) {
-            throw new EnregistrementsLiesException(relatedRecords);
+        if (dao instanceof IVerifiableDependances) {
+            String relatedRecords = ((IVerifiableDependances) dao).hasRelatedRecords(id);
+            if (relatedRecords != null) {
+                throw new EnregistrementsLiesException(relatedRecords);
+            }
         }
 
         return dao.delete(id);

@@ -1,5 +1,8 @@
 package com.pharmacie.controller;
 
+import com.pharmacie.controller.service.ICommandeService;
+import com.pharmacie.controller.service.IFournisseurService;
+import com.pharmacie.controller.service.IMedicamentService;
 import com.pharmacie.controller.service.CommandeService;
 import com.pharmacie.controller.service.FournisseurService;
 import com.pharmacie.controller.service.MedicamentService;
@@ -72,9 +75,9 @@ public class CommandesController {
 
     private ObservableList<Commande> commandesList;
     private FilteredList<Commande> filteredList;
-    private FournisseurService fournisseurService;
-    private CommandeService commandeService;
-    private MedicamentService medicamentService;
+    private IFournisseurService fournisseurService;
+    private ICommandeService commandeService;
+    private IMedicamentService medicamentService;
 
     private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 

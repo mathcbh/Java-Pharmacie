@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * Service de gestion des médicaments.
  */
-public class MedicamentService extends AbstractCrudService<Medicament> {
+public class MedicamentService extends AbstractCrudService<Medicament> implements IMedicamentService {
 
     public MedicamentService() {
         this.dao = new MedicamentDao();

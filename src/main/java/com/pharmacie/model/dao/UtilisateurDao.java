@@ -120,9 +120,4 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
             return lignesAffectees == 1;
         }
     }
-
-    @Override
-    public String hasRelatedRecords(Integer id) throws SQLException {
-        return null;
-    }
 }

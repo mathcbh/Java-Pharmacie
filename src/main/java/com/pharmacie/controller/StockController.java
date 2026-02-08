@@ -1,5 +1,7 @@
 package com.pharmacie.controller;
 
+import com.pharmacie.controller.service.IMedicamentService;
+import com.pharmacie.controller.service.IStockService;
 import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.controller.service.StockService;
 import com.pharmacie.view.components.DateCellFactory;
@@ -65,8 +67,8 @@ public class StockController {
 
     private ObservableList<Stock> stockList;
     private FilteredList<Stock> filteredList;
-    private StockService stockService;
-    private MedicamentService medicamentService;
+    private IStockService stockService;
+    private IMedicamentService medicamentService;
 
     private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 

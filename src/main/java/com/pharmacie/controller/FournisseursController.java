@@ -1,5 +1,6 @@
 package com.pharmacie.controller;
 
+import com.pharmacie.controller.service.IFournisseurService;
 import com.pharmacie.controller.service.FournisseurService;
 import com.pharmacie.view.components.DoubleClickRowFactory;
 import com.pharmacie.view.components.PermissionHelper;
@@ -49,7 +50,7 @@ public class FournisseursController {
 
     private ObservableList<Fournisseur> fournisseursList;
     private FilteredList<Fournisseur> filteredList;
-    private FournisseurService fournisseurService;
+    private IFournisseurService fournisseurService;
 
     private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 

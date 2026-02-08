@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * Service de gestion des fournisseurs.
  */
-public class FournisseurService extends AbstractCrudService<Fournisseur> {
+public class FournisseurService extends AbstractCrudService<Fournisseur> implements IFournisseurService {
 
     public FournisseurService() {
         this.dao = new FournisseurDao();

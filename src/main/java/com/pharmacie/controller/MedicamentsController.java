@@ -1,5 +1,6 @@
 package com.pharmacie.controller;
 
+import com.pharmacie.controller.service.IMedicamentService;
 import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.view.components.BooleanOuiNonCellFactory;
 import com.pharmacie.view.components.CurrencyCellFactory;
@@ -54,7 +55,7 @@ public class MedicamentsController {
 
     private ObservableList<Medicament> medicamentsList;
     private FilteredList<Medicament> filteredList;
-    private MedicamentService medicamentService;
+    private IMedicamentService medicamentService;
 
     private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 

@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * Service de gestion des utilisateurs.
  */
-public class UtilisateurService extends AbstractCrudService<Utilisateur> {
+public class UtilisateurService extends AbstractCrudService<Utilisateur> implements IUtilisateurService {
 
     public UtilisateurService() {
         this.dao = new UtilisateurDao();

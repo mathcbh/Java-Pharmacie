@@ -186,9 +186,4 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
             return lignesAffectees == 1;
         }
     }
-
-    @Override
-    public String hasRelatedRecords(Integer id) throws SQLException {
-        return null;
-    }
 }

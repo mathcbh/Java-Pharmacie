@@ -28,7 +28,7 @@ import java.util.Map;
 /**
  * Service de gestion des commandes fournisseurs.
  */
-public class CommandeService {
+public class CommandeService implements ICommandeService {
 
     private CommandeDao commandeDao;
     private LigneCommandeDao ligneCommandeDao;

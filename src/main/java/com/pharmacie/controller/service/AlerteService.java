@@ -7,6 +7,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Service de gestion des alertes stock.
@@ -15,6 +17,7 @@ import java.util.List;
  */
 public class AlerteService implements Runnable {
 
+    private static final Logger LOGGER = Logger.getLogger(AlerteService.class.getName());
     private final Object monitor = new Object();
     private StockService stockService;
     private List<Stock> alertesStockBas;
@@ -37,7 +40,7 @@ public class AlerteService implements Runnable {
         try {
             calculerAlertes();
         } catch (SQLException e) {
-            System.err.println("Erreur lors du calcul des alertes: " + e.getMessage());
+            LOGGER.log(Level.SEVERE, "Erreur lors du calcul des alertes", e);
         }
     }
 

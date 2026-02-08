@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * DAO pour la gestion des commandes.
  */
-public class CommandeDao extends AbstractDao<Commande> {
+public class CommandeDao extends AbstractDao<Commande> implements IVerifiableDependances {
 
     /**
      * Mappe une ligne du ResultSet vers un objet Commande.

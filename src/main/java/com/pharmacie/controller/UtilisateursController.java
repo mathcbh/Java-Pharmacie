@@ -1,5 +1,6 @@
 package com.pharmacie.controller;
 
+import com.pharmacie.controller.service.IUtilisateurService;
 import com.pharmacie.controller.service.UtilisateurService;
 import com.pharmacie.view.components.DoubleClickRowFactory;
 import com.pharmacie.view.dialogs.PasswordResetDialog;
@@ -55,7 +56,7 @@ public class UtilisateursController {
 
     private ObservableList<Utilisateur> utilisateursList;
     private FilteredList<Utilisateur> filteredList;
-    private UtilisateurService utilisateurService;
+    private IUtilisateurService utilisateurService;
 
     private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 

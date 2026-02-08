@@ -11,7 +11,7 @@ import java.sql.SQLException;
 /**
  * Service de gestion de l'authentification.
  */
-public class AuthentificationService {
+public class AuthentificationService implements IAuthentificationService {
 
     private UtilisateurDao utilisateurDao;
     private SessionManager sessionManager;
