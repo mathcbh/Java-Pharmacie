@@ -520,6 +520,11 @@ public class CommandesController {
                                     StockService stockService = new StockService();
                                     return stockService.listerStocksBas();
                                 }
+                                public int ajouterProduitsEnAlerte(List<LigneCommande> lignesExistantes) throws DroitsInsuffisantsException, SQLException {
+                                    StockService stockService = new StockService();
+                                    List<Stock> stocksBas = stockService.listerStocksBas();
+                                    return commandeService.ajouterProduitsEnAlerte(commande, lignesExistantes, stocksBas);
+                                }
                             };
 
                             LignesCommandeDialog dialog = new LignesCommandeDialog(commande, medicaments, actions);

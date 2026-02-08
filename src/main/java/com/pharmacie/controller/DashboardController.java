@@ -11,8 +11,6 @@ import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.SessionManager;
 import com.pharmacie.view.components.DashboardContentBuilder;
-import com.pharmacie.view.components.ProgressItem;
-import com.pharmacie.util.Icons;
 import javafx.animation.FadeTransition;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -111,42 +109,11 @@ public class DashboardController {
     }
 
     private void setupIcons() {
-        // Couleur accent violet
-        String accentColor = "#5856D6";
-        String grayColor = "#6E6E73";
-
-        // Notification icon
-        if (notificationIconContainer != null) {
-            notificationIconContainer.getChildren().add(Icons.withSize(Icons.withColor(Icons.notification(), grayColor), 18));
-        }
-
-        // Menu button icons
-        if (btnDashboard != null) {
-            btnDashboard.setGraphic(Icons.withSize(Icons.withColor(Icons.dashboard(), grayColor), 16));
-        }
-        if (btnMedicaments != null) {
-            btnMedicaments.setGraphic(Icons.withSize(Icons.withColor(Icons.medicament(), grayColor), 16));
-        }
-        if (btnVentes != null) {
-            btnVentes.setGraphic(Icons.withSize(Icons.withColor(Icons.sales(), grayColor), 16));
-        }
-        if (btnStock != null) {
-            btnStock.setGraphic(Icons.withSize(Icons.withColor(Icons.stock(), grayColor), 16));
-        }
-        if (btnCommandes != null) {
-            btnCommandes.setGraphic(Icons.withSize(Icons.withColor(Icons.orders(), grayColor), 16));
-        }
-        if (btnFournisseurs != null) {
-            btnFournisseurs.setGraphic(Icons.withSize(Icons.withColor(Icons.users(), grayColor), 16));
-        }
-        if (btnUtilisateurs != null) {
-            btnUtilisateurs.setGraphic(Icons.withSize(Icons.withColor(Icons.users(), grayColor), 16));
-        }
-
-        // Logout icon
-        if (logoutBtn != null) {
-            logoutBtn.setGraphic(Icons.withSize(Icons.withColor(Icons.logout(), "#FF3B30"), 16));
-        }
+        DashboardContentBuilder.setupMenuIcons(
+                notificationIconContainer,
+                btnDashboard, btnMedicaments, btnVentes,
+                btnStock, btnCommandes, btnFournisseurs,
+                btnUtilisateurs, logoutBtn);
     }
 
     private void setupUser() {
@@ -224,12 +191,16 @@ public class DashboardController {
 
     private void afficherDashboardContent() {
         dashboardBuilder = new DashboardContentBuilder();
-        dashboardBuilder.build(contentArea, new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                genererRapportPDF();
-            }
-        });
+        EventHandler<ActionEvent> onRapportPDF = null;
+        if (SecurityUtils.isPharmacien()) {
+            onRapportPDF = new EventHandler<ActionEvent>() {
+                @Override
+                public void handle(ActionEvent event) {
+                    genererRapportPDF();
+                }
+            };
+        }
+        dashboardBuilder.build(contentArea, onRapportPDF);
         chargerDashboardDonnees();
     }
 
@@ -311,41 +282,11 @@ public class DashboardController {
             }
         }
 
-        VBox stockLevelsBox = dashboardBuilder.getStockLevelsBox();
-        if (stockLevelsBox != null) {
-            stockLevelsBox.getChildren().clear();
-
-            double max = 0.0;
-            for (DashboardService.NameValue nv : topStock) {
-                if (nv.getValue() > max) {
-                    max = nv.getValue();
-                }
-            }
-
-            String[] palette = new String[] { "#5856D6", "#34C759", "#FF9500", "#AF52DE", "#5AC8FA" };
-            int colorIdx = 0;
-
-            for (DashboardService.NameValue nv : topStock) {
-                double progress = 0.0;
-                if (max > 0.0) {
-                    progress = nv.getValue() / max;
-                }
-                if (progress < 0.0) {
-                    progress = 0.0;
-                }
-                if (progress > 1.0) {
-                    progress = 1.0;
-                }
-                stockLevelsBox.getChildren().add(new ProgressItem(nv.getName(), progress, palette[colorIdx % palette.length]));
-                colorIdx++;
-            }
-
-            if (topStock.isEmpty()) {
-                Label empty = new Label("Aucune donnée de stock");
-                empty.getStyleClass().add("text-muted");
-                stockLevelsBox.getChildren().add(empty);
-            }
+        java.util.List<DashboardContentBuilder.NameValue> stockLevelsData = new java.util.ArrayList<DashboardContentBuilder.NameValue>();
+        for (DashboardService.NameValue nv : topStock) {
+            stockLevelsData.add(new DashboardContentBuilder.NameValue(nv.getName(), nv.getValue()));
         }
+        dashboardBuilder.applyStockLevels(stockLevelsData);
     }
 
     // ========== ALERTS LOADING ==========

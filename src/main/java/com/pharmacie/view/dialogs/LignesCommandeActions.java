@@ -17,4 +17,5 @@ public interface LignesCommandeActions {
     boolean modifierLigne(LigneCommande ligne) throws DroitsInsuffisantsException, SQLException;
     boolean supprimerLigne(int ligneId) throws DroitsInsuffisantsException, SQLException;
     List<Stock> listerStocksBas() throws SQLException;
+    int ajouterProduitsEnAlerte(List<LigneCommande> lignesExistantes) throws DroitsInsuffisantsException, SQLException;
 }

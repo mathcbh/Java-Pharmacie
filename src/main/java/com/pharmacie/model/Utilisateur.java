@@ -68,6 +68,16 @@ public abstract class Utilisateur extends AbstractEntity {
         this.prenom = prenom;
     }
 
+    /**
+     * Crée une instance du bon sous-type selon le rôle.
+     */
+    public static Utilisateur creerParRole(String role) {
+        if (Role.PHARMACIEN.name().equals(role)) {
+            return new Pharmacien();
+        }
+        return new Preparateur();
+    }
+
     public String getRole() {
         return role;
     }

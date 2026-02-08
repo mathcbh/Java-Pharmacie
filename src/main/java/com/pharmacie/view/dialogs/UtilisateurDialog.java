@@ -1,7 +1,5 @@
 package com.pharmacie.view.dialogs;
 
-import com.pharmacie.model.Pharmacien;
-import com.pharmacie.model.Preparateur;
 import com.pharmacie.model.Role;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.util.PasswordUtils;
@@ -148,18 +146,10 @@ public class UtilisateurDialog extends Dialog<Utilisateur> {
     }
 
     private Utilisateur createUtilisateur() {
-        String role = roleCombo.getValue();
-        Utilisateur u;
-
-        if (Role.PHARMACIEN.name().equals(role)) {
-            u = new Pharmacien();
-        } else {
-            u = new Preparateur();
-        }
+        Utilisateur u = Utilisateur.creerParRole(roleCombo.getValue());
 
         if (utilisateur != null) {
             u.setId(utilisateur.getId());
-            // Keep existing password if not changed
             if (passwordField.getText().isEmpty()) {
                 u.setPasswordHash(utilisateur.getPasswordHash());
             } else {
@@ -172,7 +162,7 @@ public class UtilisateurDialog extends Dialog<Utilisateur> {
         u.setLogin(loginField.getText().trim());
         u.setNom(nomField.getText().trim());
         u.setPrenom(prenomField.getText().trim());
-        u.setRole(role);
+        u.setRole(roleCombo.getValue());
 
         return u;
     }

@@ -1,7 +1,7 @@
 package com.pharmacie.view.components;
 
 import com.pharmacie.util.Icons;
-import com.pharmacie.util.SecurityUtils;
+import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
@@ -16,13 +16,21 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+
+import java.util.List;
 
 /**
  * Constructeur de l'interface du dashboard.
  * Sépare la construction UI du contrôleur.
  */
 public class DashboardContentBuilder {
+
+    private static final String ACCENT_COLOR = "#5856D6";
+    private static final String GRAY_COLOR = "#6E6E73";
+    private static final String DANGER_COLOR = "#FF3B30";
+    private static final String[] STOCK_PALETTE = { "#5856D6", "#34C759", "#FF9500", "#AF52DE", "#5AC8FA" };
 
     private WidgetCard medicamentsWidget;
     private WidgetCard ventesWidget;
@@ -72,7 +80,7 @@ public class DashboardContentBuilder {
         HBox.setHgrow(titlesBox, Priority.ALWAYS);
         headerRow.getChildren().add(titlesBox);
 
-        if (SecurityUtils.isPharmacien() && onRapportPDF != null) {
+        if (onRapportPDF != null) {
             Button btnRapport = new Button("Rapport PDF");
             btnRapport.getStyleClass().addAll("button", "accent");
             btnRapport.setGraphic(Icons.withSize(Icons.withColor(Icons.orders(), "#FFFFFF"), 14));
@@ -234,6 +242,107 @@ public class DashboardContentBuilder {
         chart.setPrefHeight(250);
         chart.getStyleClass().add("chart");
         return chart;
+    }
+
+    // ========== APPLICATION DES DONNÉES ==========
+
+    /**
+     * Représente une paire nom/valeur pour les graphiques.
+     */
+    public static class NameValue {
+        private final String name;
+        private final double value;
+        public NameValue(String name, double value) { this.name = name; this.value = value; }
+        public String getName() { return name; }
+        public double getValue() { return value; }
+    }
+
+    /**
+     * Représente une paire label/valeur pour les séries temporelles.
+     */
+    public static class DayValue {
+        private final String label;
+        private final double value;
+        public DayValue(String label, double value) { this.label = label; this.value = value; }
+        public String getLabel() { return label; }
+        public double getValue() { return value; }
+    }
+
+    /**
+     * Applique les niveaux de stock dans la section correspondante.
+     */
+    public void applyStockLevels(List<NameValue> topStock) {
+        if (stockLevelsBox == null) {
+            return;
+        }
+        stockLevelsBox.getChildren().clear();
+
+        double max = 0.0;
+        for (NameValue nv : topStock) {
+            if (nv.getValue() > max) {
+                max = nv.getValue();
+            }
+        }
+
+        int colorIdx = 0;
+        for (NameValue nv : topStock) {
+            double progress = 0.0;
+            if (max > 0.0) {
+                progress = nv.getValue() / max;
+            }
+            if (progress < 0.0) {
+                progress = 0.0;
+            }
+            if (progress > 1.0) {
+                progress = 1.0;
+            }
+            stockLevelsBox.getChildren().add(new ProgressItem(nv.getName(), progress, STOCK_PALETTE[colorIdx % STOCK_PALETTE.length]));
+            colorIdx++;
+        }
+
+        if (topStock.isEmpty()) {
+            Label empty = new Label("Aucune donnée de stock");
+            empty.getStyleClass().add("text-muted");
+            stockLevelsBox.getChildren().add(empty);
+        }
+    }
+
+    /**
+     * Configure les icônes du menu du dashboard.
+     */
+    public static void setupMenuIcons(
+            StackPane notificationIconContainer,
+            Button btnDashboard, Button btnMedicaments, Button btnVentes,
+            Button btnStock, Button btnCommandes, Button btnFournisseurs,
+            Button btnUtilisateurs, Button logoutBtn) {
+
+        if (notificationIconContainer != null) {
+            notificationIconContainer.getChildren().add(Icons.withSize(Icons.withColor(Icons.notification(), GRAY_COLOR), 18));
+        }
+        if (btnDashboard != null) {
+            btnDashboard.setGraphic(Icons.withSize(Icons.withColor(Icons.dashboard(), GRAY_COLOR), 16));
+        }
+        if (btnMedicaments != null) {
+            btnMedicaments.setGraphic(Icons.withSize(Icons.withColor(Icons.medicament(), GRAY_COLOR), 16));
+        }
+        if (btnVentes != null) {
+            btnVentes.setGraphic(Icons.withSize(Icons.withColor(Icons.sales(), GRAY_COLOR), 16));
+        }
+        if (btnStock != null) {
+            btnStock.setGraphic(Icons.withSize(Icons.withColor(Icons.stock(), GRAY_COLOR), 16));
+        }
+        if (btnCommandes != null) {
+            btnCommandes.setGraphic(Icons.withSize(Icons.withColor(Icons.orders(), GRAY_COLOR), 16));
+        }
+        if (btnFournisseurs != null) {
+            btnFournisseurs.setGraphic(Icons.withSize(Icons.withColor(Icons.users(), GRAY_COLOR), 16));
+        }
+        if (btnUtilisateurs != null) {
+            btnUtilisateurs.setGraphic(Icons.withSize(Icons.withColor(Icons.users(), GRAY_COLOR), 16));
+        }
+        if (logoutBtn != null) {
+            logoutBtn.setGraphic(Icons.withSize(Icons.withColor(Icons.logout(), DANGER_COLOR), 16));
+        }
     }
 
     // ========== UTILITAIRES ==========

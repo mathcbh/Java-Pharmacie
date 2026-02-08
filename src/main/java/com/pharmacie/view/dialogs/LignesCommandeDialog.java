@@ -5,7 +5,6 @@ import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.StatutCommande;
-import com.pharmacie.model.Stock;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.util.Icons;
@@ -182,9 +181,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         sousTotalCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneCommande, String>, ObservableValue<String>>() {
             @Override
             public ObservableValue<String> call(TableColumn.CellDataFeatures<LigneCommande, String> cellData) {
-                LigneCommande lc = cellData.getValue();
-                double sousTotal = lc.getQuantite() * lc.getPrixAchat();
-                return new SimpleStringProperty(String.format("%.2f €", sousTotal));
+                return new SimpleStringProperty(String.format("%.2f €", cellData.getValue().getSousTotal()));
             }
         });
         sousTotalCol.setPrefWidth(100);
@@ -210,46 +207,15 @@ public class LignesCommandeDialog extends Dialog<Void> {
 
     private void ajouterProduitsEnAlerte() {
         try {
-            List<Stock> stocksBas = actions.listerStocksBas();
-
-            if (stocksBas.isEmpty()) {
-                AlertUtils.showSuccess("Aucun produit en alerte de stock bas.");
-                return;
-            }
-
-            int ajoutees = 0;
-            for (Stock stock : stocksBas) {
-                Medicament medicament = stock.getMedicament();
-
-                // Vérifier si le médicament est déjà dans les lignes
-                boolean dejaPresent = false;
-                for (LigneCommande lc : lignesList) {
-                    if (lc.getMedicament().getId().equals(medicament.getId())) {
-                        dejaPresent = true;
-                        break;
-                    }
-                }
-
-                if (!dejaPresent) {
-                    int quantiteManquante = stock.getSeuilMinimum() - stock.getQuantite();
-                    if (quantiteManquante <= 0) {
-                        quantiteManquante = stock.getSeuilMinimum();
-                    }
-
-                    LigneCommande ligne = new LigneCommande();
-                    ligne.setCommande(commande);
-                    ligne.setMedicament(medicament);
-                    ligne.setQuantite(quantiteManquante);
-                    ligne.setPrixAchat(medicament.getPrixPublic() * 0.7);
-
-                    actions.creerLigne(ligne);
-                    ajoutees++;
-                }
-            }
+            List<LigneCommande> lignesExistantes = new java.util.ArrayList<LigneCommande>(lignesList);
+            int ajoutees = actions.ajouterProduitsEnAlerte(lignesExistantes);
 
             loadLignes();
-            AlertUtils.showSuccess(ajoutees + " produit(s) en alerte ajouté(s) à la commande.");
-
+            if (ajoutees == 0) {
+                AlertUtils.showSuccess("Aucun produit en alerte de stock bas à ajouter.");
+            } else {
+                AlertUtils.showSuccess(ajoutees + " produit(s) en alerte ajouté(s) à la commande.");
+            }
         } catch (DroitsInsuffisantsException e) {
             AlertUtils.showWarning("Droits insuffisants", e.getMessage());
         } catch (SQLException e) {
@@ -271,7 +237,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
     private void updateTotal() {
         double total = 0;
         for (LigneCommande lc : lignesList) {
-            total = total + (lc.getQuantite() * lc.getPrixAchat());
+            total = total + lc.getSousTotal();
         }
         totalLabel.setText(String.format("Total: %.2f €", total));
     }

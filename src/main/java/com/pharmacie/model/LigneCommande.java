@@ -63,6 +63,10 @@ public class LigneCommande extends AbstractEntity {
         this.prixAchat = prixAchat;
     }
 
+    public double getSousTotal() {
+        return quantite * prixAchat;
+    }
+
     @Override
     public String toString() {
         return "LigneCommande{" +

@@ -204,6 +204,53 @@ public class CommandeService {
     }
 
     /**
+     * Ajoute automatiquement des lignes de commande pour les produits en alerte de stock bas.
+     * Ignore les médicaments déjà présents dans les lignes existantes.
+     *
+     * @param commande la commande cible
+     * @param lignesExistantes les lignes déjà présentes dans la commande
+     * @param stocksBas la liste des stocks en alerte
+     * @return le nombre de lignes ajoutées
+     * @throws SQLException erreur technique
+     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
+     */
+    public int ajouterProduitsEnAlerte(Commande commande, List<LigneCommande> lignesExistantes, List<Stock> stocksBas)
+            throws SQLException, DroitsInsuffisantsException {
+
+        SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
+
+        int ajoutees = 0;
+        for (Stock stock : stocksBas) {
+            Medicament medicament = stock.getMedicament();
+
+            boolean dejaPresent = false;
+            for (LigneCommande lc : lignesExistantes) {
+                if (lc.getMedicament().getId().equals(medicament.getId())) {
+                    dejaPresent = true;
+                    break;
+                }
+            }
+
+            if (!dejaPresent) {
+                int quantiteManquante = stock.getSeuilMinimum() - stock.getQuantite();
+                if (quantiteManquante <= 0) {
+                    quantiteManquante = stock.getSeuilMinimum();
+                }
+
+                LigneCommande ligne = new LigneCommande();
+                ligne.setCommande(commande);
+                ligne.setMedicament(medicament);
+                ligne.setQuantite(quantiteManquante);
+                ligne.setPrixAchat(medicament.getPrixPublic() * 0.7);
+
+                ligneCommandeDao.create(ligne);
+                ajoutees++;
+            }
+        }
+        return ajoutees;
+    }
+
+    /**
      * Récupère toutes les commandes.
      *
      * @return la liste de toutes les commandes
