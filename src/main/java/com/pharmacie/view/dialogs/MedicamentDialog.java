@@ -1,6 +1,7 @@
 package com.pharmacie.view.dialogs;
 
 import com.pharmacie.model.Medicament;
+import com.pharmacie.util.ValidationUtils;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Insets;
@@ -129,21 +130,9 @@ public class MedicamentDialog extends Dialog<Medicament> {
             && !principeField.getText().trim().isEmpty()
             && !formeField.getText().trim().isEmpty()
             && !dosageField.getText().trim().isEmpty()
-            && isValidPrice(prixField.getText());
+            && ValidationUtils.isValidPrice(prixField.getText());
 
         saveButton.setDisable(!valid);
-    }
-
-    private boolean isValidPrice(String text) {
-        if (text == null || text.trim().isEmpty()) {
-            return false;
-        }
-        try {
-            double price = Double.parseDouble(text.replace(",", "."));
-            return price >= 0;
-        } catch (NumberFormatException e) {
-            return false;
-        }
     }
 
     private Medicament createMedicament() {
@@ -155,7 +144,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
         m.setPrincipeActif(principeField.getText().trim());
         m.setFormeGalenique(formeField.getText().trim());
         m.setDosage(dosageField.getText().trim());
-        m.setPrixPublic(Double.parseDouble(prixField.getText().replace(",", ".")));
+        m.setPrixPublic(ValidationUtils.parsePrice(prixField.getText()));
         m.setNecessiteOrdonnance(ordonnanceCheck.isSelected());
         return m;
     }

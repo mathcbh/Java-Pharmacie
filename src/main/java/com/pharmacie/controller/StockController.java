@@ -40,7 +40,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 
 /**
@@ -164,7 +163,7 @@ public class StockController {
         joursCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Stock, String>, ObservableValue<String>>() {
             @Override
             public ObservableValue<String> call(TableColumn.CellDataFeatures<Stock, String> cellData) {
-                long days = getDaysUntilExpiry(cellData.getValue().getDatePeremption());
+                long days = DateFormatConstants.joursAvantDate(cellData.getValue().getDatePeremption());
                 if (days < 0) {
                     return new SimpleStringProperty("EXPIRE (" + Math.abs(days) + "j)");
                 }
@@ -180,11 +179,6 @@ public class StockController {
                 applyFilters();
             }
         });
-    }
-
-    private long getDaysUntilExpiry(Date expiryDate) {
-        long diffInMillies = expiryDate.getTime() - new Date().getTime();
-        return TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS);
     }
 
     private void loadData() {
@@ -242,7 +236,7 @@ public class StockController {
                     if ("Stock bas".equals(filter)) {
                         matchesFilter = stock.estEnAlerte();
                     } else if (filter.startsWith("Péremption proche")) {
-                        matchesFilter = getDaysUntilExpiry(stock.getDatePeremption()) < DateFormatConstants.SEUIL_PEREMPTION_CRITIQUE_JOURS;
+                        matchesFilter = DateFormatConstants.joursAvantDate(stock.getDatePeremption()) < DateFormatConstants.SEUIL_PEREMPTION_CRITIQUE_JOURS;
                     } else if ("Stock critique".equals(filter)) {
                         matchesFilter = stock.getQuantite() == 0;
                     }

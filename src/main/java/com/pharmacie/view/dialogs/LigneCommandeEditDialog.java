@@ -3,6 +3,7 @@ package com.pharmacie.view.dialogs;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
+import com.pharmacie.util.ValidationUtils;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -142,20 +143,8 @@ public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
     }
 
     private void validateForm(Button saveButton) {
-        boolean valid = medicamentCombo.getValue() != null && isValidPrice(prixField.getText());
+        boolean valid = medicamentCombo.getValue() != null && ValidationUtils.isValidPrice(prixField.getText());
         saveButton.setDisable(!valid);
-    }
-
-    private boolean isValidPrice(String text) {
-        if (text == null || text.trim().isEmpty()) {
-            return false;
-        }
-        try {
-            double price = Double.parseDouble(text.replace(",", "."));
-            return price >= 0;
-        } catch (NumberFormatException e) {
-            return false;
-        }
     }
 
     private LigneCommande createLigneCommande() {
@@ -166,7 +155,7 @@ public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
         lc.setCommande(commande);
         lc.setMedicament(medicamentCombo.getValue());
         lc.setQuantite(quantiteSpinner.getValue());
-        lc.setPrixAchat(Double.parseDouble(prixField.getText().replace(",", ".")));
+        lc.setPrixAchat(ValidationUtils.parsePrice(prixField.getText()));
         return lc;
     }
 }
