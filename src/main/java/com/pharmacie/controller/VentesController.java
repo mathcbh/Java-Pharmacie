@@ -10,6 +10,7 @@ import com.pharmacie.view.components.DateCellFactory;
 import com.pharmacie.view.components.DoubleClickRowFactory;
 import com.pharmacie.view.components.MedicamentListCell;
 import com.pharmacie.view.components.NestedPropertyCellFactory;
+import com.pharmacie.view.components.VenteSearchHelper;
 import com.pharmacie.view.dialogs.VenteDetailsDialog;
 import com.pharmacie.controller.service.dto.LigneVenteDto;
 import com.pharmacie.controller.service.dto.VenteResultat;
@@ -45,7 +46,6 @@ import javafx.application.Platform;
 import javafx.util.Callback;
 
 import java.sql.SQLException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -251,43 +251,9 @@ public class VentesController {
                     return true;
                 }
 
-                String lowerSearch = search.toLowerCase();
-
-                // Recherche par date
-                SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
-                if (sdf.format(vente.getDateHeure()).toLowerCase().contains(lowerSearch)) {
-                    return true;
-                }
-
-                // Recherche par montant
-                if (String.format("%.2f", vente.getMontantTotal()).contains(lowerSearch)) {
-                    return true;
-                }
-
-                // Recherche par ordonnance
-                String ordonnanceText = vente.isSurOrdonnance() ? "oui" : "non";
-                if (ordonnanceText.contains(lowerSearch)) {
-                    return true;
-                }
-
-                // Recherche par ID
-                if (String.valueOf(vente.getId()).contains(lowerSearch)) {
-                    return true;
-                }
-
-                // Recherche par nom de médicament dans les lignes de vente (via cache)
-                if (lignesVenteCache != null) {
-                    List<com.pharmacie.model.LigneVente> lignesVente = lignesVenteCache.get(vente.getId());
-                    if (lignesVente != null) {
-                        for (com.pharmacie.model.LigneVente lv : lignesVente) {
-                            if (lv.getMedicament().getNomCommercial().toLowerCase().contains(lowerSearch)) {
-                                return true;
-                            }
-                        }
-                    }
-                }
-
-                return false;
+                java.util.List<com.pharmacie.model.LigneVente> lignes =
+                        lignesVenteCache != null ? lignesVenteCache.get(vente.getId()) : null;
+                return VenteSearchHelper.correspond(vente, search.toLowerCase(), lignes);
             }
         });
     }

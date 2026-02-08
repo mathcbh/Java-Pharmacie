@@ -2,6 +2,7 @@ package com.pharmacie.view.dialogs;
 
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
+import com.pharmacie.view.components.MedicamentListCell;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -65,22 +66,10 @@ public class StockDialog extends Dialog<Stock> {
         medicamentCombo.setCellFactory(new Callback<ListView<Medicament>, ListCell<Medicament>>() {
             @Override
             public ListCell<Medicament> call(ListView<Medicament> param) {
-                return new ListCell<Medicament>() {
-                    @Override
-                    protected void updateItem(Medicament item, boolean empty) {
-                        super.updateItem(item, empty);
-                        setText(empty || item == null ? null : item.getNomCommercial() + " - " + item.getDosage());
-                    }
-                };
+                return new MedicamentListCell();
             }
         });
-        medicamentCombo.setButtonCell(new ListCell<Medicament>() {
-            @Override
-            protected void updateItem(Medicament item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? null : item.getNomCommercial() + " - " + item.getDosage());
-            }
-        });
+        medicamentCombo.setButtonCell(new MedicamentListCell());
 
         // Spinners
         quantiteSpinner = new Spinner<Integer>(0, 10000, 0);

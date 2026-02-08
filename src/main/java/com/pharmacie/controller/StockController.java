@@ -3,12 +3,13 @@ package com.pharmacie.controller;
 import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.controller.service.StockService;
 import com.pharmacie.view.components.DateCellFactory;
+import com.pharmacie.view.components.JoursPeremptionCellFactory;
 import com.pharmacie.view.components.NestedPropertyCellFactory;
 import com.pharmacie.view.components.PermissionHelper;
+import com.pharmacie.view.components.StockStatusCellFactory;
 import com.pharmacie.view.dialogs.StockDialog;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Medicament;
-import com.pharmacie.model.StatutStock;
 import com.pharmacie.model.Stock;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
@@ -17,7 +18,6 @@ import com.pharmacie.util.Icons;
 import com.pharmacie.util.TableViewHelper;
 import com.pharmacie.view.components.DatePeremptionCell;
 import com.pharmacie.view.components.StatutStockCell;
-import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -127,19 +127,7 @@ public class StockController {
         quantiteCol.setCellValueFactory(new PropertyValueFactory<Stock, Integer>("quantite"));
         seuilCol.setCellValueFactory(new PropertyValueFactory<Stock, Integer>("seuilMinimum"));
 
-        statutCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Stock, String>, ObservableValue<String>>() {
-            @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Stock, String> cellData) {
-                Stock stock = cellData.getValue();
-                if (stock.getQuantite() == 0) {
-                    return new SimpleStringProperty(StatutStock.RUPTURE.name());
-                } else if (stock.estEnAlerte()) {
-                    return new SimpleStringProperty(StatutStock.BAS.name());
-                } else {
-                    return new SimpleStringProperty(StatutStock.OK.name());
-                }
-            }
-        });
+        statutCol.setCellValueFactory(new StockStatusCellFactory());
         statutCol.setCellFactory(new Callback<TableColumn<Stock, String>, javafx.scene.control.TableCell<Stock, String>>() {
             @Override
             public javafx.scene.control.TableCell<Stock, String> call(TableColumn<Stock, String> col) {
@@ -160,16 +148,12 @@ public class StockController {
             }
         });
 
-        joursCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Stock, String>, ObservableValue<String>>() {
+        joursCol.setCellValueFactory(new JoursPeremptionCellFactory<Stock>(new JoursPeremptionCellFactory.DateExtractor<Stock>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<Stock, String> cellData) {
-                long days = DateFormatConstants.joursAvantDate(cellData.getValue().getDatePeremption());
-                if (days < 0) {
-                    return new SimpleStringProperty("EXPIRE (" + Math.abs(days) + "j)");
-                }
-                return new SimpleStringProperty(days + " jours");
+            public java.util.Date extract(Stock s) {
+                return s.getDatePeremption();
             }
-        });
+        }));
     }
 
     private void setupSearch() {

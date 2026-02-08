@@ -44,7 +44,6 @@ import javafx.util.Callback;
 import com.pharmacie.controller.service.dto.LigneCommandeDto;
 
 import java.sql.SQLException;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;

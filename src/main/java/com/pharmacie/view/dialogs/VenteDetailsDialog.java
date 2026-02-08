@@ -4,8 +4,8 @@ import com.pharmacie.model.LigneVente;
 import com.pharmacie.model.Vente;
 import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.util.TableViewHelper;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.value.ObservableValue;
+import com.pharmacie.view.components.CurrencyCellFactory;
+import com.pharmacie.view.components.NestedPropertyCellFactory;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
@@ -14,11 +14,11 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.util.Callback;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
@@ -95,48 +95,43 @@ public class VenteDetailsDialog extends Dialog<Void> {
 
         TableColumn<LigneVente, String> medCol = new TableColumn<LigneVente, String>("Médicament");
         medCol.setPrefWidth(280);
-        medCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneVente, String>, ObservableValue<String>>() {
+        medCol.setCellValueFactory(new NestedPropertyCellFactory<LigneVente>(new NestedPropertyCellFactory.StringExtractor<LigneVente>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<LigneVente, String> cellData) {
-                return new SimpleStringProperty(cellData.getValue().getMedicament().getNomCommercial());
+            public String extract(LigneVente lv) {
+                return lv.getMedicament().getNomCommercial();
             }
-        });
+        }));
 
         TableColumn<LigneVente, String> dosageCol = new TableColumn<LigneVente, String>("Dosage");
         dosageCol.setPrefWidth(140);
-        dosageCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneVente, String>, ObservableValue<String>>() {
+        dosageCol.setCellValueFactory(new NestedPropertyCellFactory<LigneVente>(new NestedPropertyCellFactory.StringExtractor<LigneVente>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<LigneVente, String> cellData) {
-                return new SimpleStringProperty(cellData.getValue().getMedicament().getDosage());
+            public String extract(LigneVente lv) {
+                return lv.getMedicament().getDosage();
             }
-        });
+        }));
 
-        TableColumn<LigneVente, String> qteCol = new TableColumn<LigneVente, String>("Qté");
+        TableColumn<LigneVente, Integer> qteCol = new TableColumn<LigneVente, Integer>("Qté");
         qteCol.setPrefWidth(70);
-        qteCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneVente, String>, ObservableValue<String>>() {
-            @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<LigneVente, String> cellData) {
-                return new SimpleStringProperty(String.valueOf(cellData.getValue().getQuantite()));
-            }
-        });
+        qteCol.setCellValueFactory(new PropertyValueFactory<LigneVente, Integer>("quantite"));
 
         TableColumn<LigneVente, String> puCol = new TableColumn<LigneVente, String>("Prix unit.");
         puCol.setPrefWidth(120);
-        puCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneVente, String>, ObservableValue<String>>() {
+        puCol.setCellValueFactory(new CurrencyCellFactory<LigneVente>(new CurrencyCellFactory.ValueExtractor<LigneVente>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<LigneVente, String> cellData) {
-                return new SimpleStringProperty(String.format("%.2f €", cellData.getValue().getPrixUnitaire()));
+            public double extract(LigneVente lv) {
+                return lv.getPrixUnitaire();
             }
-        });
+        }));
 
         TableColumn<LigneVente, String> stCol = new TableColumn<LigneVente, String>("Sous-total");
         stCol.setPrefWidth(140);
-        stCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneVente, String>, ObservableValue<String>>() {
+        stCol.setCellValueFactory(new CurrencyCellFactory<LigneVente>(new CurrencyCellFactory.ValueExtractor<LigneVente>() {
             @Override
-            public ObservableValue<String> call(TableColumn.CellDataFeatures<LigneVente, String> cellData) {
-                return new SimpleStringProperty(String.format("%.2f €", cellData.getValue().getSousTotal()));
+            public double extract(LigneVente lv) {
+                return lv.getSousTotal();
             }
-        });
+        }));
 
         table.getColumns().add(medCol);
         table.getColumns().add(dosageCol);
