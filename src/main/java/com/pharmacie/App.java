@@ -6,6 +6,7 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 /**
@@ -17,6 +18,14 @@ public class App extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
+        // Charger la police Inter (bundlée) pour éviter les problèmes de rendu SF Pro
+        Font.loadFont(getClass().getResourceAsStream("/fonts/Inter-Regular.ttf"), 13);
+        Font.loadFont(getClass().getResourceAsStream("/fonts/Inter-Medium.ttf"), 13);
+        Font.loadFont(getClass().getResourceAsStream("/fonts/Inter-SemiBold.ttf"), 13);
+        Font.loadFont(getClass().getResourceAsStream("/fonts/Inter-Bold.ttf"), 13);
+        Font.loadFont(getClass().getResourceAsStream("/fonts/Inter-ExtraBold.ttf"), 13);
+        Font.loadFont(getClass().getResourceAsStream("/fonts/Inter-Black.ttf"), 13);
+
         Application.setUserAgentStylesheet(new CupertinoLight().getUserAgentStylesheet());
 
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/login.fxml"));
