@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * Service de gestion du stock.
  */
-public class StockService implements IStockService {
+public class StockService {
 
     private StockDao stockDao;
 

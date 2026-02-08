@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * DAO pour la gestion des fournisseurs.
  */
-public class FournisseurDao extends AbstractDao<Fournisseur> implements IVerifiableDependances {
+public class FournisseurDao extends AbstractDao<Fournisseur> {
 
     @Override
     public boolean create(Fournisseur fournisseur) throws SQLException {

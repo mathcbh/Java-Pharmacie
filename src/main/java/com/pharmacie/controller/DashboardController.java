@@ -1,7 +1,6 @@
 package com.pharmacie.controller;
 
 import com.pharmacie.controller.service.AlerteService;
-import com.pharmacie.controller.service.IAuthentificationService;
 import com.pharmacie.controller.service.AuthentificationService;
 import com.pharmacie.controller.service.DashboardService;
 import com.pharmacie.controller.service.RapportService;
@@ -47,15 +46,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
  * Contrôleur pour le dashboard principal - Style DashboardFx.
  */
 public class DashboardController {
 
-    private static final Logger LOGGER = Logger.getLogger(DashboardController.class.getName());
     private static final String APP_CSS = "/css/dashboard.css";
     private static final int LOGIN_WIDTH = 900;
     private static final int LOGIN_HEIGHT = 600;
@@ -93,7 +89,7 @@ public class DashboardController {
     @FXML private VBox contentArea;
 
     private SessionManager sessionManager;
-    private IAuthentificationService authentificationService;
+    private AuthentificationService authentificationService;
     private AlerteService alerteService;
     private DashboardService dashboardService;
     private RapportService rapportService;
@@ -327,7 +323,7 @@ public class DashboardController {
                         }
                     });
                 } catch (Exception e) {
-                    LOGGER.log(Level.SEVERE, "Erreur dashboard BDD", e);
+                    System.err.println("Erreur dashboard BDD: " + e.getMessage());
                 }
             }
         });
@@ -451,7 +447,7 @@ public class DashboardController {
             contentArea.getChildren().add(view);
             DashboardContentBuilder.animateContentIn(view);
         } catch (IOException e) {
-            LOGGER.log(Level.SEVERE, "Erreur lors du chargement de " + fxmlPath, e);
+            System.err.println("Erreur lors du chargement de " + fxmlPath + ": " + e.getMessage());
         }
     }
 
@@ -694,7 +690,7 @@ public class DashboardController {
             stage.centerOnScreen();
 
         } catch (IOException e) {
-            LOGGER.log(Level.SEVERE, "Erreur lors du retour à l'écran de connexion", e);
+            System.err.println("Erreur lors du retour à l'écran de connexion: " + e.getMessage());
         }
     }
 }

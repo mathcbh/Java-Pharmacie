@@ -205,4 +205,9 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
             return lignesAffectees == 1;
         }
     }
+
+    @Override
+    public String hasRelatedRecords(Integer id) throws SQLException {
+        return null;
+    }
 }

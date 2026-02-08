@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * DAO pour la gestion des médicaments.
  */
-public class MedicamentDao extends AbstractDao<Medicament> implements IVerifiableDependances {
+public class MedicamentDao extends AbstractDao<Medicament> {
 
     @Override
     public boolean create(Medicament medicament) throws SQLException {

@@ -1,7 +1,5 @@
 package com.pharmacie.controller;
 
-import com.pharmacie.controller.service.IMedicamentService;
-import com.pharmacie.controller.service.IVenteService;
 import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.controller.service.VenteService;
 import com.pharmacie.model.LigneVente;
@@ -89,8 +87,8 @@ public class VentesController {
     private ObservableList<Vente> ventesList;
     private FilteredList<Vente> filteredVentesList;
     private ObservableList<LigneVenteTemp> cartItems;
-    private IVenteService venteService;
-    private IMedicamentService medicamentService;
+    private VenteService venteService;
+    private MedicamentService medicamentService;
     /** Cache des lignes de vente par ID de vente, pré-chargé pour éviter des requêtes DB dans le filtre. */
     private Map<Integer, List<com.pharmacie.model.LigneVente>> lignesVenteCache;
 

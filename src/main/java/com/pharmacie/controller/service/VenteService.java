@@ -29,7 +29,7 @@ import java.util.List;
  * Service de gestion des ventes.
  * Contient la logique métier pour la création et validation des ventes.
  */
-public class VenteService implements IVenteService {
+public class VenteService {
 
     private VenteDao venteDao;
     private LigneVenteDao ligneVenteDao;

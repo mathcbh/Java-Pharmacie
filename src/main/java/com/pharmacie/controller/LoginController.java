@@ -1,6 +1,5 @@
 package com.pharmacie.controller;
 
-import com.pharmacie.controller.service.IAuthentificationService;
 import com.pharmacie.controller.service.AuthentificationService;
 import com.pharmacie.exception.AuthentificationException;
 import com.pharmacie.model.Utilisateur;
@@ -42,7 +41,7 @@ public class LoginController {
     @FXML
     private Button loginButton;
 
-    private IAuthentificationService authentificationService;
+    private AuthentificationService authentificationService;
     private final ExecutorService executor = ExecutorFactory.creerExecutor(1);
 
     public LoginController() {

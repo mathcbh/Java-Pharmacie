@@ -341,4 +341,9 @@ public class StockDao extends AbstractDao<Stock> {
             }
         }
     }
+
+    @Override
+    public String hasRelatedRecords(Integer id) throws SQLException {
+        return null;
+    }
 }

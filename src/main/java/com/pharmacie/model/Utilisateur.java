@@ -85,7 +85,9 @@ public abstract class Utilisateur extends AbstractEntity {
     public void setRole(String role) {
         try {
             Role.valueOf(role);
-        } catch (IllegalArgumentException | NullPointerException e) {
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Le rôle doit être PHARMACIEN ou PREPARATEUR");
+        } catch (NullPointerException e) {
             throw new IllegalArgumentException("Le rôle doit être PHARMACIEN ou PREPARATEUR");
         }
         this.role = role;

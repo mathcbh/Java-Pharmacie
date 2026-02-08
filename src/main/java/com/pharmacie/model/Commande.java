@@ -68,7 +68,9 @@ public class Commande extends AbstractEntity {
     public void setStatut(String statut) {
         try {
             StatutCommande.valueOf(statut);
-        } catch (IllegalArgumentException | NullPointerException e) {
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Le statut doit être EN_COURS, RECUE ou ANNULEE");
+        } catch (NullPointerException e) {
             throw new IllegalArgumentException("Le statut doit être EN_COURS, RECUE ou ANNULEE");
         }
         this.statut = statut;
