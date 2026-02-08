@@ -4,6 +4,7 @@ import com.pharmacie.controller.LignesCommandeActions;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
+import com.pharmacie.model.StatutCommande;
 import com.pharmacie.util.AlertUtils;
 import com.pharmacie.util.DateFormatConstants;
 import com.pharmacie.util.FormatUtils;
@@ -66,8 +67,8 @@ public class LignesCommandeDialog extends Dialog<Void> {
         this.commande = commande;
         this.lignesList = FXCollections.observableArrayList();
 
-        setTitle("Commande N°" + commande.getId());
-        setHeaderText("Gestion des lignes de commande");
+        setTitle("Commande N\u00B0" + commande.getId());
+        setHeaderText(null);
 
         try {
             getDialogPane().getStylesheets().add(LignesCommandeDialog.class.getResource(APP_CSS).toExternalForm());
@@ -76,29 +77,75 @@ public class LignesCommandeDialog extends Dialog<Void> {
         }
 
         getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-        getDialogPane().setPrefWidth(700);
-        getDialogPane().setPrefHeight(500);
+        getDialogPane().setPrefWidth(780);
+        getDialogPane().setPrefHeight(600);
 
-        VBox content = new VBox(15);
-        content.setPadding(new Insets(10));
+        VBox content = new VBox(12);
+        content.setPadding(new Insets(4, 0, 0, 0));
 
-        // Order info
-        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
-        VBox infoBox = new VBox(5);
-        infoBox.getStyleClass().add("tile");
-        infoBox.getChildren().addAll(
-            new Label("Fournisseur: " + commande.getFournisseur().getNom()),
-            new Label("Date: " + sdf.format(commande.getDateCommande())),
-            new Label("Statut: " + commande.getStatut())
+        // En-tête compact : infos commande sur une ligne horizontale
+        HBox infoBar = new HBox(16);
+        infoBar.setAlignment(Pos.CENTER_LEFT);
+        infoBar.setPadding(new Insets(12, 16, 12, 16));
+        infoBar.setStyle(
+            "-fx-background-color: -color-bg-secondary;" +
+            "-fx-background-radius: 12;" +
+            "-fx-border-color: -color-border;" +
+            "-fx-border-radius: 12;" +
+            "-fx-border-width: 1;"
         );
 
-        // Toolbar for line items
-        HBox toolbar = new HBox(10);
+        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
+
+        Label fournisseurLabel = new Label(commande.getFournisseur().getNom());
+        fournisseurLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: 700; -fx-text-fill: -color-text-primary;");
+
+        Label separateur1 = new Label("\u00B7");
+        separateur1.setStyle("-fx-text-fill: -color-text-muted; -fx-font-size: 16px;");
+
+        Label dateLabel = new Label(sdf.format(commande.getDateCommande()));
+        dateLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: -color-text-secondary;");
+
+        Label separateur2 = new Label("\u00B7");
+        separateur2.setStyle("-fx-text-fill: -color-text-muted; -fx-font-size: 16px;");
+
+        Label statutLabel = new Label(commande.getStatut());
+        String statutStyle = getStatutStyle(commande.getStatut());
+        statutLabel.setStyle(statutStyle);
+
+        Region infoSpacer = new Region();
+        HBox.setHgrow(infoSpacer, Priority.ALWAYS);
+
+        totalLabel = new Label(FormatUtils.formatTotal(0));
+        totalLabel.setStyle(
+            "-fx-font-size: 18px; -fx-font-weight: 700; -fx-text-fill: -color-accent;"
+        );
+
+        infoBar.getChildren().addAll(fournisseurLabel, separateur1, dateLabel, separateur2, statutLabel, infoSpacer, totalLabel);
+
+        // Barre d'avertissement si non modifiable
+        if (!editable) {
+            Label warningLabel = new Label("  Cette commande n'est plus modifiable (statut: " + commande.getStatut() + ")");
+            warningLabel.setGraphic(Icons.withColor(Icons.info(), "#EF4444"));
+            warningLabel.setStyle(
+                "-fx-text-fill: -color-danger;" +
+                "-fx-font-size: 12px;" +
+                "-fx-font-weight: 500;" +
+                "-fx-padding: 8 12;" +
+                "-fx-background-color: -color-danger-light;" +
+                "-fx-background-radius: 8;"
+            );
+            warningLabel.setMaxWidth(Double.MAX_VALUE);
+            content.getChildren().add(warningLabel);
+        }
+
+        // Toolbar compact
+        HBox toolbar = new HBox(8);
         toolbar.setAlignment(Pos.CENTER_LEFT);
 
-        Button addBtn = new Button("Ajouter ligne");
+        Button addBtn = new Button("Ajouter");
         addBtn.setGraphic(Icons.add());
-        addBtn.getStyleClass().add("btn-primary");
+        addBtn.getStyleClass().addAll("btn-primary", "btn-compact");
         addBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
@@ -108,6 +155,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
 
         Button editBtn = new Button("Modifier");
         editBtn.setGraphic(Icons.edit());
+        editBtn.getStyleClass().add("btn-compact");
         editBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
@@ -117,7 +165,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
 
         Button deleteBtn = new Button("Supprimer");
         deleteBtn.setGraphic(Icons.delete());
-        deleteBtn.getStyleClass().add("btn-danger");
+        deleteBtn.getStyleClass().addAll("btn-danger", "btn-compact");
         deleteBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
@@ -127,6 +175,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
 
         Button alertBtn = new Button("Produits en alerte");
         alertBtn.setGraphic(Icons.warning());
+        alertBtn.getStyleClass().add("btn-compact");
         alertBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
@@ -139,28 +188,23 @@ public class LignesCommandeDialog extends Dialog<Void> {
         deleteBtn.setDisable(!editable);
         alertBtn.setDisable(!editable);
 
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
+        toolbar.getChildren().addAll(addBtn, editBtn, deleteBtn, alertBtn);
 
-        totalLabel = new Label(FormatUtils.formatTotal(0));
-        totalLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
-
-        toolbar.getChildren().addAll(addBtn, editBtn, deleteBtn, alertBtn, spacer, totalLabel);
-
-        // Table
+        // Table — occupe tout l'espace restant
         lignesTable = new TableView<LigneCommande>();
         TableViewHelper.configureNoReorder(lignesTable);
+        lignesTable.setFixedCellSize(56);
         lignesTable.setPlaceholder(new Label("Aucune ligne de commande"));
         VBox.setVgrow(lignesTable, Priority.ALWAYS);
 
-        TableColumn<LigneCommande, String> medicamentCol = new TableColumn<LigneCommande, String>("Médicament");
+        TableColumn<LigneCommande, String> medicamentCol = new TableColumn<LigneCommande, String>("M\u00E9dicament");
         medicamentCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneCommande, String>, ObservableValue<String>>() {
             @Override
             public ObservableValue<String> call(TableColumn.CellDataFeatures<LigneCommande, String> cellData) {
                 return new SimpleStringProperty(cellData.getValue().getMedicament().getNomCommercial());
             }
         });
-        medicamentCol.setPrefWidth(200);
+        medicamentCol.setPrefWidth(220);
 
         TableColumn<LigneCommande, String> dosageCol = new TableColumn<LigneCommande, String>("Dosage");
         dosageCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneCommande, String>, ObservableValue<String>>() {
@@ -169,11 +213,11 @@ public class LignesCommandeDialog extends Dialog<Void> {
                 return new SimpleStringProperty(cellData.getValue().getMedicament().getDosage());
             }
         });
-        dosageCol.setPrefWidth(100);
+        dosageCol.setPrefWidth(110);
 
-        TableColumn<LigneCommande, Integer> quantiteCol = new TableColumn<LigneCommande, Integer>("Quantité");
+        TableColumn<LigneCommande, Integer> quantiteCol = new TableColumn<LigneCommande, Integer>("Qté");
         quantiteCol.setCellValueFactory(new PropertyValueFactory<LigneCommande, Integer>("quantite"));
-        quantiteCol.setPrefWidth(80);
+        quantiteCol.setPrefWidth(60);
 
         TableColumn<LigneCommande, String> prixCol = new TableColumn<LigneCommande, String>("Prix Achat");
         prixCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneCommande, String>, ObservableValue<String>>() {
@@ -182,7 +226,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
                 return new SimpleStringProperty(FormatUtils.formatMonnaie(cellData.getValue().getPrixAchat()));
             }
         });
-        prixCol.setPrefWidth(100);
+        prixCol.setPrefWidth(110);
 
         TableColumn<LigneCommande, String> sousTotalCol = new TableColumn<LigneCommande, String>("Sous-total");
         sousTotalCol.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<LigneCommande, String>, ObservableValue<String>>() {
@@ -191,7 +235,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
                 return new SimpleStringProperty(FormatUtils.formatMonnaie(cellData.getValue().getSousTotal()));
             }
         });
-        sousTotalCol.setPrefWidth(100);
+        sousTotalCol.setPrefWidth(110);
 
         lignesTable.getColumns().add(medicamentCol);
         lignesTable.getColumns().add(dosageCol);
@@ -200,16 +244,23 @@ public class LignesCommandeDialog extends Dialog<Void> {
         lignesTable.getColumns().add(sousTotalCol);
         lignesTable.setItems(lignesList);
 
-        if (!editable) {
-            Label warningLabel = new Label("Cette commande n'est plus modifiable (statut: " + commande.getStatut() + ")");
-            warningLabel.setStyle("-fx-text-fill: #e74c3c; -fx-font-style: italic;");
-            content.getChildren().add(warningLabel);
-        }
-
-        content.getChildren().addAll(infoBox, toolbar, lignesTable);
+        content.getChildren().addAll(infoBar, toolbar, lignesTable);
         getDialogPane().setContent(content);
 
         refreshLignes();
+    }
+
+    /**
+     * Retourne le style CSS d'un badge de statut selon la valeur du statut.
+     */
+    private String getStatutStyle(String statut) {
+        String base = "-fx-padding: 4 10; -fx-background-radius: 12; -fx-font-size: 11px; -fx-font-weight: 600;";
+        if (StatutCommande.RECUE.name().equals(statut)) {
+            return base + "-fx-background-color: -color-success-light; -fx-text-fill: -color-success;";
+        } else if (StatutCommande.ANNULEE.name().equals(statut)) {
+            return base + "-fx-background-color: -color-danger-light; -fx-text-fill: -color-danger;";
+        }
+        return base + "-fx-background-color: -color-warning-light; -fx-text-fill: #B45309;";
     }
 
     /**
