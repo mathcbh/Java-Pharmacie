@@ -5,6 +5,7 @@ import org.junit.Test;
 import java.util.Date;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 /**
  * Tests unitaires pour le modèle Stock.
@@ -45,5 +46,11 @@ public class StockTest {
     public void testEvaluerStatutStockOk() {
         Stock stock = new Stock(4, creerMedicament(), 50, 10, new Date());
         assertEquals(StatutStock.OK, stock.evaluerStatutStock());
+    }
+
+    @Test
+    public void testGetDatePeremptionNullAvecConstructeurParDefaut() {
+        Stock stock = new Stock();
+        assertNull(stock.getDatePeremption());
     }
 }
