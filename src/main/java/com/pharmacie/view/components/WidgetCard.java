@@ -10,7 +10,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
- * WidgetCard component - Design moderne avec icone coloree.
+ * WidgetCard component - Design moderne avec icône colorée.
  * Layout: [Icon Box] [Value + Label]
  */
 public class WidgetCard extends HBox {
@@ -20,14 +20,14 @@ public class WidgetCard extends HBox {
     private StackPane iconBox;
 
     /**
-     * Constructeur avec couleur d'accent personnalisee.
+     * Constructeur avec couleur d'accent personnalisée.
      */
     public WidgetCard(Node icon, String value, String text, String accentColor) {
         getStyleClass().add("widget-card");
         setAlignment(Pos.CENTER_LEFT);
         setSpacing(20);
 
-        // Icon box avec fond colore
+        // Icon box avec fond coloré
         iconBox = new StackPane();
         iconBox.getStyleClass().add("widget-icon-box");
         iconBox.setStyle("-fx-background-color: " + accentColor + "15;");
@@ -50,28 +50,28 @@ public class WidgetCard extends HBox {
     }
 
     /**
-     * Constructeur par defaut (accent emeraude).
+     * Constructeur par défaut (accent émeraude).
      */
     public WidgetCard(Node icon, String value, String text) {
         this(icon, value, text, "#059669");
     }
 
     /**
-     * Constructeur de compatibilite (ignore le style enum).
+     * Constructeur de compatibilité (ignore le style enum).
      */
     public WidgetCard(Node icon, String value, String text, Style style) {
         this(icon, value, text, style.getColor());
     }
 
     /**
-     * Constructeur de compatibilite (ignore trend).
+     * Constructeur de compatibilité (ignore trend).
      */
     public WidgetCard(Node icon, String value, String text, Style style, String trend) {
         this(icon, value, text, style);
     }
 
     /**
-     * Enum avec couleurs associees.
+     * Enum avec couleurs associées.
      */
     public enum Style {
         INFO("#6366F1"),

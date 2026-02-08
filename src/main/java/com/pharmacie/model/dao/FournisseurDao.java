@@ -98,11 +98,11 @@ public class FournisseurDao extends AbstractDao<Fournisseur> {
     }
 
     /**
-     * Verifie si un fournisseur a des commandes liees.
+     * Vérifie si un fournisseur a des commandes liées.
      *
      * @param id l'identifiant du fournisseur
-     * @return un message decrivant les liens ou null si aucun lien
-     * @throws SQLException en cas d'erreur d'acces aux donnees
+     * @return un message décrivant les liens ou null si aucun lien
+     * @throws SQLException en cas d'erreur d'accès aux données
      */
     @Override
     public String hasRelatedRecords(Integer id) throws SQLException {

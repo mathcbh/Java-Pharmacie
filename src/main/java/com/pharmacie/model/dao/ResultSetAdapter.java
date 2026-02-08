@@ -21,7 +21,7 @@ import java.util.Date;
 public class ResultSetAdapter {
 
     /**
-     * Convertit un ResultSet en Medicament.
+     * Convertit un ResultSet en Médicament.
      */
     public static Medicament toMedicament(ResultSet rs) throws SQLException {
         return new Medicament(

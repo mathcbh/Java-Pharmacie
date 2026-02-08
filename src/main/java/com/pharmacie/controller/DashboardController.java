@@ -20,7 +20,6 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -37,7 +36,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -611,7 +609,7 @@ public class DashboardController {
      * Charge une vue FXML dans la zone de contenu.
      *
      * @param fxmlPath Chemin vers le fichier FXML
-     * @param menuBtn Bouton du menu a selectionner
+     * @param menuBtn Bouton du menu à sélectionner
      * @param breadcrumb Texte du fil d'Ariane
      */
     private void loadView(String fxmlPath, Button menuBtn, String breadcrumb) {

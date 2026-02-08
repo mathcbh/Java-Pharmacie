@@ -38,7 +38,6 @@ public class App extends Application {
     public void init() throws Exception {
         super.init();
         DatabaseInitializer.initialiser();
-        // TODO: Lancer le thread de prédiction ML (bonus - Phase 8)
     }
 
     public static void main(String[] args) {
