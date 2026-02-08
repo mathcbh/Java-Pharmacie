@@ -38,7 +38,7 @@ public class Medicament extends AbstractEntity {
         setFormeGalenique(formeGalenique);
         setDosage(dosage);
         setPrixPublic(prixPublic);
-        this.necessiteOrdonnance = necessiteOrdonnance;
+        setNecessiteOrdonnance(necessiteOrdonnance);
     }
 
     // Getters et Setters

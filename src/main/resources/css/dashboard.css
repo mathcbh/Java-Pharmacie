@@ -1026,12 +1026,6 @@
     -fx-text-fill: -color-text-primary;
 }
 
-.total-label {
-    -fx-font-size: 22px;
-    -fx-font-weight: 700;
-    -fx-text-fill: -color-text-primary;
-}
-
 .button.button-lg {
     -fx-font-size: 14px;
     -fx-padding: 14 28;
