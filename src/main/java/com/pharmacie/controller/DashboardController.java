@@ -12,6 +12,8 @@ import com.pharmacie.util.FormatUtils;
 import com.pharmacie.util.SecurityUtils;
 import com.pharmacie.util.SessionManager;
 import com.pharmacie.view.components.DashboardContentBuilder;
+import com.pharmacie.view.components.MenuHelper;
+import com.pharmacie.view.components.PermissionHelper;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -134,14 +136,8 @@ public class DashboardController {
             userAvatarLabel.setText(initials.toUpperCase());
 
             // Hide admin menus for non-pharmaciens
-            if (!SecurityUtils.isPharmacien()) {
-                btnUtilisateurs.setVisible(false);
-                btnUtilisateurs.setManaged(false);
-                if (btnFournisseurs != null) {
-                    btnFournisseurs.setVisible(false);
-                    btnFournisseurs.setManaged(false);
-                }
-            }
+            PermissionHelper.masquerSiNonAutorise(
+                    SecurityUtils.isPharmacien(), btnUtilisateurs, btnFournisseurs);
         }
     }
 
@@ -150,36 +146,20 @@ public class DashboardController {
     }
 
     private void selectMenu(Button btn, String breadcrumb) {
-        // Deselect previous
-        if (currentSelectedMenu != null) {
-            currentSelectedMenu.getStyleClass().remove("selected");
-        }
-        // Select new
-        btn.getStyleClass().add("selected");
+        MenuHelper.selectionnerBouton(currentSelectedMenu, btn);
         currentSelectedMenu = btn;
-        // Update breadcrumb
         breadcrumbLabel.setText(breadcrumb);
     }
 
     private void setupSearch() {
         if (searchField != null) {
+            final Button[] boutonsRestreints = SecurityUtils.isPharmacien()
+                    ? new Button[0]
+                    : new Button[]{btnUtilisateurs, btnFournisseurs};
             searchField.textProperty().addListener(new ChangeListener<String>() {
                 @Override
                 public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
-                    String search = newVal.toLowerCase();
-                    boolean estPharmacien = SecurityUtils.isPharmacien();
-                    for (javafx.scene.Node node : menuContainer.getChildren()) {
-                        if (node instanceof Button) {
-                            Button btn = (Button) node;
-                            // Ne pas ré-afficher les boutons masqués par les permissions
-                            if (!estPharmacien && (btn == btnUtilisateurs || btn == btnFournisseurs)) {
-                                continue;
-                            }
-                            boolean visible = btn.getText().toLowerCase().contains(search);
-                            btn.setVisible(visible);
-                            btn.setManaged(visible);
-                        }
-                    }
+                    MenuHelper.filtrerBoutons(menuContainer, newVal, boutonsRestreints);
                 }
             });
         }

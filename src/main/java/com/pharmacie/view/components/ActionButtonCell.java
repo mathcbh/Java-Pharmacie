@@ -5,6 +5,8 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.util.Callback;
 
 /**
  * Cellule de tableau avec un bouton d'action (suppression).
@@ -15,6 +17,24 @@ import javafx.scene.control.TableCell;
 public class ActionButtonCell<S> extends TableCell<S, Void> {
 
     private final Button deleteBtn = new Button("X");
+
+    /**
+     * Crée un Callback de cell factory pour une colonne d'action (suppression).
+     *
+     * @param items la liste observable à modifier lors du clic
+     * @param onRemove action à exécuter après suppression (peut être null)
+     * @param <S> le type de la ligne du tableau
+     * @return le Callback prêt à être utilisé avec setCellFactory
+     */
+    public static <S> Callback<TableColumn<S, Void>, TableCell<S, Void>> factory(
+            final ObservableList<S> items, final Runnable onRemove) {
+        return new Callback<TableColumn<S, Void>, TableCell<S, Void>>() {
+            @Override
+            public TableCell<S, Void> call(TableColumn<S, Void> param) {
+                return new ActionButtonCell<S>(items, onRemove);
+            }
+        };
+    }
 
     /**
      * @param items la liste observable à modifier lors du clic

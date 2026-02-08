@@ -44,7 +44,6 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.application.Platform;
-import javafx.util.Callback;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -174,17 +173,12 @@ public class VentesController {
             }
         }));
 
-        cartActionCol.setCellFactory(new Callback<TableColumn<LigneVenteTemp, Void>, javafx.scene.control.TableCell<LigneVenteTemp, Void>>() {
+        cartActionCol.setCellFactory(ActionButtonCell.factory(cartItems, new Runnable() {
             @Override
-            public javafx.scene.control.TableCell<LigneVenteTemp, Void> call(TableColumn<LigneVenteTemp, Void> param) {
-                return new ActionButtonCell<LigneVenteTemp>(cartItems, new Runnable() {
-                    @Override
-                    public void run() {
-                        updateTotal();
-                    }
-                });
+            public void run() {
+                updateTotal();
             }
-        });
+        }));
 
         cartTable.setItems(cartItems);
     }
