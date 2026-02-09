@@ -7,7 +7,6 @@ import java.util.Optional;
 
 /**
  * Classe utilitaire pour afficher des alertes JavaFX.
- * Centralise les méthodes d'affichage pour éviter la duplication dans les contrôleurs.
  */
 public class AlertUtils {
 

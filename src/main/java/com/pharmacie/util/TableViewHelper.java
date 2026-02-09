@@ -15,15 +15,12 @@ import java.util.function.Function;
 
 /**
  * Classe utilitaire pour configurer les TableView selon les meilleures pratiques.
- * Style macOS / Linux avec comportement professionnel.
  */
 public class TableViewHelper {
 
     /**
-     * Configure une TableView avec les paramètres optimaux pour une application professionnelle.
-     * - Désactive le réordonnancement des colonnes
-     * - Configure la politique de redimensionnement
-     * - Applique les styles appropriés
+     * Configure une TableView.
+     * @param table la TableView à configurer
      */
     public static <T> void configure(TableView<T> table) {
         // Style de base

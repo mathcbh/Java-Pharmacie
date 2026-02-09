@@ -9,19 +9,19 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Factory class for creating styled charts for the pharmacy dashboard.
- * Provides methods to create various chart types with consistent styling.
+ * Classe utilitaire (factory) pour créer des graphiques stylisés destinés au tableau de bord de la pharmacie.
+ * Fournit des méthodes pour produire différents types de graphiques avec un style cohérent.
  */
 public class ChartFactory {
 
     /**
-     * Create a styled line chart for showing trends over time.
+     * Crée un graphique en courbes stylisé permettant de visualiser des tendances dans le temps.
      *
-     * @param title Chart title
-     * @param xLabel X-axis label
-     * @param yLabel Y-axis label
-     * @param data Map of X values to Y values
-     * @return Configured LineChart
+     * @param title   Le titre du graphique
+     * @param xLabel  Le libellé de l'axe des abscisses
+     * @param yLabel  Le libellé de l'axe des ordonnées
+     * @param data    Dictionnaire associant chaque valeur X à sa valeur Y
+     * @return        Un objet LineChart configuré
      */
     public static LineChart<String, Number> createTrendChart(
             String title,
@@ -49,7 +49,7 @@ public class ChartFactory {
             XYChart.Data<String, Number> dataPoint = new XYChart.Data<String, Number>(x, y);
             series.getData().add(dataPoint);
 
-            // Add tooltip and marker
+            // Ajoute un tooltip et un marqueur
             Circle marker = new Circle(5);
             Tooltip tooltip = new Tooltip(x + ": " + y);
             Tooltip.install(marker, tooltip);
@@ -63,11 +63,11 @@ public class ChartFactory {
     }
 
     /**
-     * Create a pie chart for showing distribution.
+     * Crée un graphique en secteurs pour présenter une répartition.
      *
-     * @param title Chart title
-     * @param data Map of category names to values
-     * @return Configured PieChart
+     * @param title Le titre du graphique
+     * @param data  Dictionnaire associant chaque catégorie à sa valeur
+     * @return      Un objet PieChart configuré
      */
     public static PieChart createDistributionChart(String title, Map<String, Number> data) {
         PieChart chart = new PieChart();
@@ -88,13 +88,13 @@ public class ChartFactory {
     }
 
     /**
-     * Create a bar chart for comparing categories.
+     * Crée un graphique en barres pour comparer visuellement différentes catégories.
      *
-     * @param title Chart title
-     * @param xLabel X-axis label
-     * @param yLabel Y-axis label
-     * @param data Map of category names to values
-     * @return Configured BarChart
+     * @param title   Le titre du graphique
+     * @param xLabel  Le libellé de l'axe des abscisses
+     * @param yLabel  Le libellé de l'axe des ordonnées
+     * @param data    Dictionnaire associant chaque catégorie à sa valeur
+     * @return        Un objet BarChart configuré
      */
     public static BarChart<String, Number> createComparisonChart(
             String title,
@@ -129,11 +129,11 @@ public class ChartFactory {
     }
 
     /**
-     * Create a monthly sales trend chart.
-     * Helper method specifically for pharmacy sales data.
+     * Crée un graphique de tendance sur les ventes mensuelles.
+     * Méthode utilitaire prévue spécifiquement pour les données de ventes de la pharmacie.
      *
-     * @param monthlySales Map of month (YYYY-MM) to sales amount
-     * @return Configured LineChart
+     * @param monthlySales Dictionnaire associant le mois (YYYY-MM) au montant des ventes
+     * @return             Un LineChart configuré
      */
     public static LineChart<String, Number> createMonthlySalesChart(Map<String, Double> monthlySales) {
         return createTrendChart(
@@ -145,10 +145,10 @@ public class ChartFactory {
     }
 
     /**
-     * Create a medication category distribution chart.
+     * Crée un graphique de la répartition des médicaments par catégorie.
      *
-     * @param categoryDistribution Map of category name to count
-     * @return Configured PieChart
+     * @param categoryDistribution Dictionnaire associant un nom de catégorie au nombre de médicaments
+     * @return                    Un PieChart configuré
      */
     public static PieChart createCategoryDistributionChart(Map<String, Integer> categoryDistribution) {
         return createDistributionChart(
@@ -158,10 +158,10 @@ public class ChartFactory {
     }
 
     /**
-     * Create a top selling medications chart.
+     * Crée un graphique des médicaments les plus vendus.
      *
-     * @param topMedications Map of medication name to sales count
-     * @return Configured BarChart
+     * @param topMedications Dictionnaire associant le nom du médicament au nombre de ventes
+     * @return               Un BarChart configuré
      */
     public static BarChart<String, Number> createTopMedicationsChart(Map<String, Integer> topMedications) {
         return createComparisonChart(

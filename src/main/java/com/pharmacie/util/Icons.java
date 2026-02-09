@@ -5,16 +5,12 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.shape.SVGPath;
 
-/**
- * Icônes SVG pour l'application - Style minimaliste Linux/GTK.
- * Remplace tous les emojis par des icônes vectorielles cohérentes.
- */
+
 public class Icons {
 
     private static final String DEFAULT_FILL = "#1d1d1f";
     private static final double DEFAULT_SIZE = 16;
 
-    // ==================== NAVIGATION ====================
 
     public static Node dashboard() {
         return createIcon("M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z", 24);
@@ -43,8 +39,6 @@ public class Icons {
     public static Node logout() {
         return createIcon("M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z", 24);
     }
-
-    // ==================== ACTIONS ====================
 
     public static Node add() {
         return createIcon("M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z", 24);
@@ -82,7 +76,6 @@ public class Icons {
         return createIcon("M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z", 24);
     }
 
-    // ==================== STATUS ====================
 
     public static Node notification() {
         return createIcon("M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z", 24);
@@ -103,8 +96,6 @@ public class Icons {
     public static Node error() {
         return createIcon("M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm5 13.59L15.59 17 12 13.41 8.41 17 7 15.59 10.59 12 7 8.41 8.41 7 12 10.59 15.59 7 17 8.41 13.41 12 17 15.59z", 24);
     }
-
-    // ==================== MISC ====================
 
     public static Node pill() {
         return createIcon("M4.22 11.29l6.07-6.07a4.5 4.5 0 016.36 6.36l-6.07 6.07a4.5 4.5 0 01-6.36-6.36zm1.42 1.42a2.5 2.5 0 003.54 3.54l2.12-2.12-3.54-3.54-2.12 2.12z", 24);
@@ -130,32 +121,19 @@ public class Icons {
         return createIcon("M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z", 24);
     }
 
-    // ==================== BRANDING ====================
-
-    /**
-     * Croix de pharmacie - Logo principal.
-     * Design minimaliste style Apple.
-     */
     public static Node pharmacyCross() {
         // Croix grecque simple (forme de +)
         return createIcon("M11 2v7H4v6h7v7h6v-7h7V9h-7V2h-6z", 24);
     }
 
-    /**
-     * Croix de pharmacie avec couleur verte traditionnelle.
-     */
     public static Node pharmacyCrossGreen() {
         return withColor(pharmacyCross(), "#34C759");
     }
 
-    /**
-     * Croix de pharmacie avec couleur accent (violet).
-     */
     public static Node pharmacyCrossAccent() {
         return withColor(pharmacyCross(), "#5856D6");
     }
 
-    // ==================== SETUP METHODS ====================
 
     /**
      * Configure les icônes CRUD standard (ajouter, modifier, supprimer, rafraîchir).
@@ -180,7 +158,6 @@ public class Icons {
         }
     }
 
-    // ==================== HELPER METHODS ====================
 
     private static Node createIcon(String svgPath, double viewBoxSize) {
         return createIcon(svgPath, viewBoxSize, DEFAULT_SIZE, DEFAULT_FILL);

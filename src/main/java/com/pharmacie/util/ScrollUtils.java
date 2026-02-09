@@ -8,19 +8,19 @@ import javafx.scene.control.ScrollPane;
 import javafx.util.Duration;
 
 /**
- * Utility class for smooth scrolling animations.
- * Adapted from DashboardFx project.
+ * Classe utilitaire pour des animations de défilement fluide.
+ * Adapté du projet DashboardFx.
  *
  * @author Gleidson Neves da Silveira (original)
  */
 public class ScrollUtils {
 
     /**
-     * Smoothly scroll to a specific node within a ScrollPane.
+     * Fait défiler en douceur vers un nœud spécifique à l'intérieur d'un ScrollPane.
      *
-     * @param scrollPane The ScrollPane to scroll
-     * @param node The target node to scroll to
-     * @return The Timeline animation (can be used to chain actions)
+     * @param scrollPane Le ScrollPane à faire défiler
+     * @param node Le nœud cible vers lequel défiler
+     * @return L'animation Timeline (peut être utilisée pour enchainer des actions)
      */
     public static Timeline scrollTo(ScrollPane scrollPane, Node node) {
         double heightViewPort = scrollPane.getViewportBounds().getHeight();
@@ -44,11 +44,11 @@ public class ScrollUtils {
     }
 
     /**
-     * Calculate the scroll position for a given Y coordinate.
+     * Calcule la position de défilement pour une coordonnée Y donnée.
      *
-     * @param scrollPane The ScrollPane
-     * @param node The target node
-     * @return The calculated scroll position (0.0 to 1.0)
+     * @param scrollPane Le ScrollPane
+     * @param node Le nœud cible
+     * @return La position de défilement calculée (de 0.0 à 1.0)
      */
     public static double getScrollPosition(ScrollPane scrollPane, Node node) {
         double heightViewPort = scrollPane.getViewportBounds().getHeight();
@@ -62,13 +62,13 @@ public class ScrollUtils {
         double yEnd;
 
         if (y < (heightViewPort / 2)) {
-            // Node is in top half - scroll to top
+            // Le nœud est dans la moitié supérieure - défiler en haut
             yEnd = 0;
         } else if ((y >= (heightViewPort / 2)) && (y <= (heightScrollPane - heightViewPort / 2))) {
-            // Node is in middle - center it
+            // Le nœud est au milieu - le centrer
             yEnd = (y - (heightViewPort / 2)) / (heightScrollPane - heightViewPort);
         } else {
-            // Node is in bottom half - scroll to bottom
+            // Le nœud est dans la moitié inférieure - défiler en bas
             yEnd = 1;
         }
 
