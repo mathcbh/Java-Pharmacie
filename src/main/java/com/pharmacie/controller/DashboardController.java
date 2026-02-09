@@ -26,15 +26,21 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
+import javafx.scene.Node;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -42,10 +48,12 @@ import javafx.util.Duration;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
+import java.util.prefs.Preferences;
 
 /**
  * Contrôleur pour le dashboard principal - Style DashboardFx.
@@ -57,6 +65,7 @@ public class DashboardController {
     private static final int LOGIN_HEIGHT = 600;
 
     // Drawer elements
+    @FXML private BorderPane rootContainer;
     @FXML private VBox drawer;
     @FXML private Button sidebarToggleBtn;
     @FXML private Label logoIcon;
@@ -81,6 +90,7 @@ public class DashboardController {
     @FXML private Label messageCount;
     @FXML private StackPane notificationIconContainer;
     @FXML private Label notificationCount;
+    @FXML private Button themeToggleBtn;
     @FXML private Label userAvatarLabel;
     @FXML private Label userNameLabel;
     @FXML private Label userRoleLabel;
@@ -102,7 +112,14 @@ public class DashboardController {
     private boolean sidebarCollapsed = false;
     private static final double SIDEBAR_EXPANDED_WIDTH = 260;
     private static final double SIDEBAR_COLLAPSED_WIDTH = 64;
+    private static final String DARK_THEME_CLASS = "theme-dark";
+    private static final String PREF_DARK_MODE = "darkModeEnabled";
     private Map<Button, String> originalButtonTexts = new HashMap<Button, String>();
+    private final List<Button> sidebarButtons = new ArrayList<Button>();
+    private final Map<Node, Boolean> collapsedRestoreVisible = new HashMap<Node, Boolean>();
+    private final Map<Node, Boolean> collapsedRestoreManaged = new HashMap<Node, Boolean>();
+    private final Preferences preferences = Preferences.userNodeForPackage(DashboardController.class);
+    private boolean darkModeEnabled = false;
 
     private final ExecutorService executor = ExecutorFactory.creerExecutor(3);
 
@@ -117,7 +134,9 @@ public class DashboardController {
     @FXML
     public void initialize() {
         setupIcons();
+        setupThemeToggle();
         setupSidebarToggle();
+        setupDrawerClip();
         setupUser();
         setupMenuSelection();
         setupSearch();
@@ -189,6 +208,53 @@ public class DashboardController {
                 btnDashboard, btnMedicaments, btnVentes,
                 btnStock, btnCommandes, btnFournisseurs,
                 btnUtilisateurs, logoutBtn);
+    }
+
+    private void setupThemeToggle() {
+        if (rootContainer == null || themeToggleBtn == null) {
+            return;
+        }
+        darkModeEnabled = preferences.getBoolean(PREF_DARK_MODE, false);
+        applyTheme(darkModeEnabled);
+        themeToggleBtn.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                darkModeEnabled = !darkModeEnabled;
+                applyTheme(darkModeEnabled);
+                preferences.putBoolean(PREF_DARK_MODE, darkModeEnabled);
+            }
+        });
+    }
+
+    private void applyTheme(boolean darkEnabled) {
+        if (rootContainer == null) {
+            return;
+        }
+        List<String> styleClasses = rootContainer.getStyleClass();
+        if (darkEnabled) {
+            if (!styleClasses.contains(DARK_THEME_CLASS)) {
+                styleClasses.add(DARK_THEME_CLASS);
+            }
+        } else {
+            styleClasses.remove(DARK_THEME_CLASS);
+        }
+        updateThemeToggleAppearance();
+    }
+
+    private void updateThemeToggleAppearance() {
+        if (themeToggleBtn == null) {
+            return;
+        }
+        Node icon = darkModeEnabled
+                ? Icons.withSize(Icons.withColor(Icons.sun(), "#FBBF24"), 16)
+                : Icons.withSize(Icons.withColor(Icons.moon(), "#475569"), 16);
+        themeToggleBtn.setGraphic(icon);
+        Tooltip tooltip = themeToggleBtn.getTooltip();
+        if (tooltip == null) {
+            tooltip = new Tooltip();
+            themeToggleBtn.setTooltip(tooltip);
+        }
+        tooltip.setText(darkModeEnabled ? "Passer en mode clair" : "Passer en mode sombre");
     }
 
     private void setupUser() {
@@ -508,6 +574,14 @@ public class DashboardController {
             originalButtonTexts.put(btnFournisseurs, btnFournisseurs.getText());
             originalButtonTexts.put(btnUtilisateurs, btnUtilisateurs.getText());
             originalButtonTexts.put(logoutBtn, logoutBtn.getText());
+            sidebarButtons.add(btnDashboard);
+            sidebarButtons.add(btnMedicaments);
+            sidebarButtons.add(btnVentes);
+            sidebarButtons.add(btnStock);
+            sidebarButtons.add(btnCommandes);
+            sidebarButtons.add(btnFournisseurs);
+            sidebarButtons.add(btnUtilisateurs);
+            sidebarButtons.add(logoutBtn);
 
             sidebarToggleBtn.setOnAction(new EventHandler<ActionEvent>() {
                 @Override
@@ -516,6 +590,20 @@ public class DashboardController {
                 }
             });
         }
+    }
+
+    /**
+     * Force le découpage visuel du drawer pendant l'animation.
+     * Évite le débordement des boutons quand la sidebar est repliée.
+     */
+    private void setupDrawerClip() {
+        if (drawer == null) {
+            return;
+        }
+        Rectangle clip = new Rectangle();
+        clip.widthProperty().bind(drawer.widthProperty());
+        clip.heightProperty().bind(drawer.heightProperty());
+        drawer.setClip(clip);
     }
 
     /**
@@ -531,57 +619,77 @@ public class DashboardController {
         Timeline timeline = new Timeline(
                 new KeyFrame(Duration.millis(200),
                         new KeyValue(drawer.prefWidthProperty(), targetWidth),
-                        new KeyValue(drawer.minWidthProperty(), targetWidth)
+                        new KeyValue(drawer.minWidthProperty(), targetWidth),
+                        new KeyValue(drawer.maxWidthProperty(), targetWidth)
                 )
         );
 
         if (sidebarCollapsed) {
-            // Masquer les éléments textuels immédiatement
-            logoTextContainer.setVisible(false);
-            logoTextContainer.setManaged(false);
-            searchField.setVisible(false);
-            searchField.setManaged(false);
-            sectionPrincipal.setVisible(false);
-            sectionPrincipal.setManaged(false);
-            sectionGestion.setVisible(false);
-            sectionGestion.setManaged(false);
-            sectionAdmin.setVisible(false);
-            sectionAdmin.setManaged(false);
+            drawer.getStyleClass().add("collapsed");
+            cacheAndHide(logoTextContainer);
+            cacheAndHide(logoIcon);
+            cacheAndHide(searchField);
+            cacheAndHide(sectionPrincipal);
+            cacheAndHide(sectionGestion);
+            cacheAndHide(sectionAdmin);
 
-            // Vider les textes des boutons (garder les icônes)
-            btnDashboard.setText("");
-            btnMedicaments.setText("");
-            btnVentes.setText("");
-            btnStock.setText("");
-            btnCommandes.setText("");
-            btnFournisseurs.setText("");
-            btnUtilisateurs.setText("");
-            logoutBtn.setText("");
+            // Passer en mode icône-only
+            for (Button button : sidebarButtons) {
+                if (button == null) {
+                    continue;
+                }
+                button.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+                button.setAlignment(Pos.CENTER);
+                button.setGraphicTextGap(0);
+            }
         } else {
-            // Restaurer après l'animation
             timeline.setOnFinished(new EventHandler<ActionEvent>() {
                 @Override
                 public void handle(ActionEvent event) {
-                    logoTextContainer.setVisible(true);
-                    logoTextContainer.setManaged(true);
-                    searchField.setVisible(true);
-                    searchField.setManaged(true);
-                    sectionPrincipal.setVisible(true);
-                    sectionPrincipal.setManaged(true);
-                    sectionGestion.setVisible(true);
-                    sectionGestion.setManaged(true);
-                    sectionAdmin.setVisible(true);
-                    sectionAdmin.setManaged(true);
+                    drawer.getStyleClass().remove("collapsed");
+                    restoreNode(logoTextContainer);
+                    restoreNode(logoIcon);
+                    restoreNode(searchField);
+                    restoreNode(sectionPrincipal);
+                    restoreNode(sectionGestion);
+                    restoreNode(sectionAdmin);
 
-                    // Restaurer les textes des boutons
                     for (Map.Entry<Button, String> entry : originalButtonTexts.entrySet()) {
                         entry.getKey().setText(entry.getValue());
+                    }
+                    for (Button button : sidebarButtons) {
+                        if (button == null) {
+                            continue;
+                        }
+                        button.setContentDisplay(ContentDisplay.LEFT);
+                        button.setAlignment(Pos.CENTER_LEFT);
+                        button.setGraphicTextGap(8);
                     }
                 }
             });
         }
 
         timeline.play();
+    }
+
+    private void cacheAndHide(Node node) {
+        if (node == null) {
+            return;
+        }
+        collapsedRestoreVisible.put(node, node.isVisible());
+        collapsedRestoreManaged.put(node, node.isManaged());
+        node.setVisible(false);
+        node.setManaged(false);
+    }
+
+    private void restoreNode(Node node) {
+        if (node == null) {
+            return;
+        }
+        Boolean visible = collapsedRestoreVisible.get(node);
+        Boolean managed = collapsedRestoreManaged.get(node);
+        node.setVisible(visible != null ? visible.booleanValue() : true);
+        node.setManaged(managed != null ? managed.booleanValue() : true);
     }
 
     // ========== CHANGEMENT MOT DE PASSE (Idea 19) ==========

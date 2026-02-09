@@ -60,7 +60,7 @@
                     </VBox>
                 </placeholder>
                 <columns>
-                    <TableColumn fx:id="idCol" text="N\u00BA" prefWidth="70" minWidth="60"/>
+                    <TableColumn fx:id="idCol" text="ID" prefWidth="70" minWidth="60"/>
                     <TableColumn fx:id="fournisseurCol" text="Fournisseur" prefWidth="240" minWidth="180"/>
                     <TableColumn fx:id="dateCommandeCol" text="Date Commande" prefWidth="140" minWidth="120"/>
                     <TableColumn fx:id="dateReceptionCol" text="Date Réception" prefWidth="140" minWidth="120"/>

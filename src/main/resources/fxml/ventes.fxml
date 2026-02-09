@@ -84,7 +84,7 @@
             </VBox>
 
             <!-- Section Historique -->
-            <VBox styleClass="tile" spacing="16" VBox.vgrow="ALWAYS">
+            <VBox styleClass="tile" spacing="16" VBox.vgrow="ALWAYS" style="-fx-min-height: 620;">
                 <HBox alignment="CENTER_LEFT" spacing="12">
                     <Label text="Historique des Ventes" styleClass="card-title"/>
                     <Region HBox.hgrow="ALWAYS"/>
@@ -95,7 +95,7 @@
                     </Button>
                 </HBox>
 
-                <TableView fx:id="historyTable" VBox.vgrow="ALWAYS">
+                <TableView fx:id="historyTable" VBox.vgrow="ALWAYS" prefHeight="500">
                     <placeholder>
                         <Label text="Aucune vente enregistrée" styleClass="text-muted"/>
                     </placeholder>

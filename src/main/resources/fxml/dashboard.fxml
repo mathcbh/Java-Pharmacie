@@ -13,6 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:id="rootContainer"
             fx:controller="com.pharmacie.controller.DashboardController"
             styleClass="main-container">
 
@@ -101,6 +102,10 @@
                     <Label fx:id="notificationCount" text="0" styleClass="badge"
                            StackPane.alignment="TOP_RIGHT" translateX="8" translateY="-4"/>
                 </StackPane>
+
+                <Button fx:id="themeToggleBtn" styleClass="theme-toggle-btn">
+                    <tooltip><Tooltip text="Activer le mode sombre"/></tooltip>
+                </Button>
 
                 <!-- User -->
                 <HBox fx:id="userSection" styleClass="navbar-user" alignment="CENTER" spacing="8">

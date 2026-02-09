@@ -121,6 +121,14 @@ public class Icons {
         return createIcon("M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z", 24);
     }
 
+    public static Node moon() {
+        return createIcon("M9.37 5.51A7 7 0 0 0 16.49 14.63 7.5 7.5 0 1 1 9.37 5.51z", 24);
+    }
+
+    public static Node sun() {
+        return createIcon("M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.8 1.42-1.42zm10.45 14.32l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM12 4V1h-1v3h1zm0 19h-1v-3h1v3zm8-11h3v-1h-3v1zM4 12H1v-1h3v1zm12.24-7.16l1.41-1.41-1.79-1.8-1.42 1.42 1.8 1.79zM4.22 19.78l1.79 1.8 1.41-1.42-1.8-1.79-1.4 1.41zM12 6.5A5.5 5.5 0 1 0 17.5 12 5.5 5.5 0 0 0 12 6.5zm0 9A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z", 24);
+    }
+
     public static Node pharmacyCross() {
         // Croix grecque simple (forme de +)
         return createIcon("M11 2v7H4v6h7v7h6v-7h7V9h-7V2h-6z", 24);
