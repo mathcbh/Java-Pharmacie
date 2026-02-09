@@ -128,7 +128,7 @@ public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
         medicamentCombo.valueProperty().addListener(new ChangeListener<Medicament>() {
             @Override
             public void changed(ObservableValue<? extends Medicament> obs, Medicament old, Medicament newVal) {
-                validateForm(saveButton);
+                validerFormulaire(saveButton);
             }
         });
         medicamentCombo.valueProperty().addListener(new ChangeListener<Medicament>() {
@@ -142,17 +142,17 @@ public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
         prixField.textProperty().addListener(new ChangeListener<String>() {
             @Override
             public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
-                validateForm(saveButton);
+                validerFormulaire(saveButton);
             }
         });
 
-        validateForm(saveButton);
+        validerFormulaire(saveButton);
 
         setResultConverter(new Callback<ButtonType, LigneCommande>() {
             @Override
             public LigneCommande call(ButtonType dialogButton) {
                 if (dialogButton == saveButtonType) {
-                    return createLigneCommande();
+                    return creerLigneCommande();
                 }
                 return null;
             }
@@ -166,12 +166,12 @@ public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
         });
     }
 
-    private void validateForm(Button saveButton) {
-        boolean valid = medicamentCombo.getValue() != null && ValidationUtils.isValidPrice(prixField.getText());
+    private void validerFormulaire(Button saveButton) {
+        boolean valid = medicamentCombo.getValue() != null && ValidationUtils.estPrixValide(prixField.getText());
         saveButton.setDisable(!valid);
     }
 
-    private LigneCommande createLigneCommande() {
+    private LigneCommande creerLigneCommande() {
         LigneCommande lc = new LigneCommande();
         if (ligne != null) {
             lc.setId(ligne.getId());
@@ -179,7 +179,7 @@ public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
         lc.setCommande(commande);
         lc.setMedicament(medicamentCombo.getValue());
         lc.setQuantite(quantiteSpinner.getValue());
-        lc.setPrixAchat(ValidationUtils.parsePrice(prixField.getText()));
+        lc.setPrixAchat(ValidationUtils.extrairePrix(prixField.getText()));
         return lc;
     }
 }

@@ -38,7 +38,7 @@ public class StockDaoTest extends BaseDaoTest {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock stock = creerStock(medicament, 100, 20, dateDansMois(6));
 
-        boolean resultat = stockDao.create(stock);
+        boolean resultat = stockDao.creer(stock);
 
         assertTrue("Le create doit retourner true", resultat);
         assertNotNull("L'ID doit être généré", stock.getId());
@@ -50,10 +50,10 @@ public class StockDaoTest extends BaseDaoTest {
         Stock lot1 = creerStock(medicament, 50, 20, dateDansMois(3));
         Stock lot2 = creerStock(medicament, 100, 20, dateDansMois(6));
 
-        stockDao.create(lot1);
-        stockDao.create(lot2);
+        stockDao.creer(lot1);
+        stockDao.creer(lot2);
 
-        List<Stock> stocks = stockDao.findAllByMedicamentId(medicament.getId());
+        List<Stock> stocks = stockDao.listerParMedicamentId(medicament.getId());
         assertEquals("Doit avoir 2 lots", 2, stocks.size());
     }
 
@@ -63,9 +63,9 @@ public class StockDaoTest extends BaseDaoTest {
     public void testFindById_Existe() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock original = creerStock(medicament, 100, 20, dateDansMois(6));
-        stockDao.create(original);
+        stockDao.creer(original);
 
-        Stock trouve = stockDao.findById(original.getId());
+        Stock trouve = stockDao.trouverParId(original.getId());
 
         assertNotNull("Le stock doit être trouvé", trouve);
         assertEquals(100, trouve.getQuantite());
@@ -76,14 +76,14 @@ public class StockDaoTest extends BaseDaoTest {
 
     @Test
     public void testFindById_NExistePas() throws SQLException {
-        Stock trouve = stockDao.findById(999);
+        Stock trouve = stockDao.trouverParId(999);
 
         assertNull("Doit retourner null si non trouvé", trouve);
     }
 
     @Test
     public void testFindAll_ListeVide() throws SQLException {
-        List<Stock> stocks = stockDao.findAll();
+        List<Stock> stocks = stockDao.listerTous();
 
         assertNotNull(stocks);
         assertTrue("La liste doit être vide", stocks.isEmpty());
@@ -93,10 +93,10 @@ public class StockDaoTest extends BaseDaoTest {
     public void testFindAll_AvecDonnees() throws SQLException {
         Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Medicament m2 = creerMedicamentEnBase("Ibuprofène", "Ibuprofène");
-        stockDao.create(creerStock(m1, 100, 20, dateDansMois(6)));
-        stockDao.create(creerStock(m2, 50, 10, dateDansMois(3)));
+        stockDao.creer(creerStock(m1, 100, 20, dateDansMois(6)));
+        stockDao.creer(creerStock(m2, 50, 10, dateDansMois(3)));
 
-        List<Stock> stocks = stockDao.findAll();
+        List<Stock> stocks = stockDao.listerTous();
 
         assertEquals(2, stocks.size());
     }
@@ -104,9 +104,9 @@ public class StockDaoTest extends BaseDaoTest {
     @Test
     public void testFindByMedicamentId() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
-        stockDao.create(creerStock(medicament, 100, 20, dateDansMois(6)));
+        stockDao.creer(creerStock(medicament, 100, 20, dateDansMois(6)));
 
-        Stock trouve = stockDao.findByMedicamentId(medicament.getId());
+        Stock trouve = stockDao.trouverParMedicamentId(medicament.getId());
 
         assertNotNull(trouve);
         assertEquals(100, trouve.getQuantite());
@@ -117,10 +117,10 @@ public class StockDaoTest extends BaseDaoTest {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock lotLoin = creerStock(medicament, 100, 20, dateDansMois(12));
         Stock lotProche = creerStock(medicament, 50, 20, dateDansMois(3));
-        stockDao.create(lotLoin);
-        stockDao.create(lotProche);
+        stockDao.creer(lotLoin);
+        stockDao.creer(lotProche);
 
-        List<Stock> stocks = stockDao.findAllByMedicamentId(medicament.getId());
+        List<Stock> stocks = stockDao.listerParMedicamentId(medicament.getId());
 
         assertEquals(2, stocks.size());
         // Le lot le plus proche de la péremption doit être en premier (FIFO)
@@ -134,15 +134,15 @@ public class StockDaoTest extends BaseDaoTest {
     public void testUpdate_Success() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock stock = creerStock(medicament, 100, 20, dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         stock.setQuantite(150);
         stock.setSeuilMinimum(30);
-        boolean resultat = stockDao.update(stock);
+        boolean resultat = stockDao.modifier(stock);
 
         assertTrue("Le update doit retourner true", resultat);
 
-        Stock mis_a_jour = stockDao.findById(stock.getId());
+        Stock mis_a_jour = stockDao.trouverParId(stock.getId());
         assertEquals(150, mis_a_jour.getQuantite());
         assertEquals(30, mis_a_jour.getSeuilMinimum());
     }
@@ -153,7 +153,7 @@ public class StockDaoTest extends BaseDaoTest {
         Stock stock = creerStock(medicament, 100, 20, dateDansMois(6));
         stock.setId(999);
 
-        boolean resultat = stockDao.update(stock);
+        boolean resultat = stockDao.modifier(stock);
 
         assertFalse("Le update doit retourner false si ID n'existe pas", resultat);
     }
@@ -164,18 +164,18 @@ public class StockDaoTest extends BaseDaoTest {
     public void testDelete_Success() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock stock = creerStock(medicament, 100, 20, dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
         Integer id = stock.getId();
 
-        boolean resultat = stockDao.delete(id);
+        boolean resultat = stockDao.supprimer(id);
 
         assertTrue("Le delete doit retourner true", resultat);
-        assertNull("Le stock ne doit plus exister", stockDao.findById(id));
+        assertNull("Le stock ne doit plus exister", stockDao.trouverParId(id));
     }
 
     @Test
     public void testDelete_IdInexistant() throws SQLException {
-        boolean resultat = stockDao.delete(999);
+        boolean resultat = stockDao.supprimer(999);
 
         assertFalse("Le delete doit retourner false si ID n'existe pas", resultat);
     }
@@ -186,12 +186,12 @@ public class StockDaoTest extends BaseDaoTest {
     public void testDecrementerQuantite() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock stock = creerStock(medicament, 100, 20, dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         boolean resultat = stockDao.decrementerQuantite(medicament.getId(), 30);
 
         assertTrue(resultat);
-        Stock mis_a_jour = stockDao.findById(stock.getId());
+        Stock mis_a_jour = stockDao.trouverParId(stock.getId());
         assertEquals(70, mis_a_jour.getQuantite());
     }
 
@@ -199,12 +199,12 @@ public class StockDaoTest extends BaseDaoTest {
     public void testDecrementerQuantite_StockInsuffisant() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock stock = creerStock(medicament, 20, 10, dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         boolean resultat = stockDao.decrementerQuantite(medicament.getId(), 50);
 
         assertFalse("Ne doit pas pouvoir décrémenter plus que le stock disponible", resultat);
-        Stock nonModifie = stockDao.findById(stock.getId());
+        Stock nonModifie = stockDao.trouverParId(stock.getId());
         assertEquals(20, nonModifie.getQuantite());
     }
 
@@ -212,20 +212,20 @@ public class StockDaoTest extends BaseDaoTest {
     public void testIncrementerQuantite() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock stock = creerStock(medicament, 50, 20, dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         boolean resultat = stockDao.incrementerQuantite(stock.getId(), 25);
 
         assertTrue(resultat);
-        Stock mis_a_jour = stockDao.findById(stock.getId());
+        Stock mis_a_jour = stockDao.trouverParId(stock.getId());
         assertEquals(75, mis_a_jour.getQuantite());
     }
 
     @Test
     public void testGetQuantiteTotaleDisponible() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
-        stockDao.create(creerStock(medicament, 50, 20, dateDansMois(3)));
-        stockDao.create(creerStock(medicament, 100, 20, dateDansMois(6)));
+        stockDao.creer(creerStock(medicament, 50, 20, dateDansMois(3)));
+        stockDao.creer(creerStock(medicament, 100, 20, dateDansMois(6)));
 
         int total = stockDao.getQuantiteTotaleDisponible(medicament.getId());
 
@@ -235,8 +235,8 @@ public class StockDaoTest extends BaseDaoTest {
     @Test
     public void testGetQuantiteTotaleDisponible_ExclutsPerimes() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
-        stockDao.create(creerStock(medicament, 50, 20, dateDansMois(6)));
-        stockDao.create(creerStock(medicament, 100, 20, datePassee(30))); // Périmé
+        stockDao.creer(creerStock(medicament, 50, 20, dateDansMois(6)));
+        stockDao.creer(creerStock(medicament, 100, 20, datePassee(30))); // Périmé
 
         int total = stockDao.getQuantiteTotaleDisponible(medicament.getId());
 
@@ -246,9 +246,9 @@ public class StockDaoTest extends BaseDaoTest {
     @Test
     public void testIsEnAlerte_SousLeSeuil() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
-        stockDao.create(creerStock(medicament, 15, 20, dateDansMois(6)));
+        stockDao.creer(creerStock(medicament, 15, 20, dateDansMois(6)));
 
-        boolean enAlerte = stockDao.isEnAlerte(medicament.getId());
+        boolean enAlerte = stockDao.estEnAlerte(medicament.getId());
 
         assertTrue("Doit être en alerte car 15 < 20", enAlerte);
     }
@@ -256,9 +256,9 @@ public class StockDaoTest extends BaseDaoTest {
     @Test
     public void testIsEnAlerte_AuDessusDuSeuil() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
-        stockDao.create(creerStock(medicament, 50, 20, dateDansMois(6)));
+        stockDao.creer(creerStock(medicament, 50, 20, dateDansMois(6)));
 
-        boolean enAlerte = stockDao.isEnAlerte(medicament.getId());
+        boolean enAlerte = stockDao.estEnAlerte(medicament.getId());
 
         assertFalse("Ne doit pas être en alerte car 50 > 20", enAlerte);
     }
@@ -268,14 +268,14 @@ public class StockDaoTest extends BaseDaoTest {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock lotProche = creerStock(medicament, 30, 20, dateDansMois(1));
         Stock lotLoin = creerStock(medicament, 50, 20, dateDansMois(6));
-        stockDao.create(lotProche);
-        stockDao.create(lotLoin);
+        stockDao.creer(lotProche);
+        stockDao.creer(lotLoin);
 
         boolean resultat = stockDao.decrementerQuantiteFIFO(medicament.getId(), 40);
 
         assertTrue(resultat);
-        Stock lotProcheApres = stockDao.findById(lotProche.getId());
-        Stock lotLoinApres = stockDao.findById(lotLoin.getId());
+        Stock lotProcheApres = stockDao.trouverParId(lotProche.getId());
+        Stock lotLoinApres = stockDao.trouverParId(lotLoin.getId());
         assertEquals("Le lot proche doit être épuisé", 0, lotProcheApres.getQuantite());
         assertEquals("Le lot loin doit avoir 40 restants", 40, lotLoinApres.getQuantite());
     }
@@ -290,7 +290,7 @@ public class StockDaoTest extends BaseDaoTest {
         m.setDosage("1000mg");
         m.setPrixPublic(3.50);
         m.setNecessiteOrdonnance(false);
-        medicamentDao.create(m);
+        medicamentDao.creer(m);
         return m;
     }
 

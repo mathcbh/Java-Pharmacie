@@ -101,32 +101,32 @@ public class VentesController {
         this.ventesList = FXCollections.observableArrayList();
         this.cartItems = FXCollections.observableArrayList();
 
-        setupIcons();
-        setupSpinner();
-        setupMedicamentCombo();
-        setupCartTable();
-        setupHistoryTable();
-        setupSearch();
-        com.pharmacie.view.components.SearchField.wrap(searchField);
-        loadData();
+        configurerIcones();
+        configurerSpinner();
+        configurerComboMedicament();
+        configurerTablePanier();
+        configurerTableHistorique();
+        configurerRecherche();
+        com.pharmacie.view.components.SearchField.encapsuler(searchField);
+        chargerDonnees();
     }
 
-    private void setupIcons() {
+    private void configurerIcones() {
         if (addToCartBtn != null) {
-            addToCartBtn.setGraphic(Icons.add());
+            addToCartBtn.setGraphic(Icons.ajouter());
         }
         if (refreshBtn != null) {
-            refreshBtn.setGraphic(Icons.refresh());
+            refreshBtn.setGraphic(Icons.rafraichir());
         }
     }
 
-    private void setupSpinner() {
+    private void configurerSpinner() {
         quantiteSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 100, 1));
         quantiteSpinner.setEditable(true);
     }
 
-    private void setupMedicamentCombo() {
-        medicamentCombo.setCellFactory(MedicamentListCell.factory());
+    private void configurerComboMedicament() {
+        medicamentCombo.setCellFactory(MedicamentListCell.fabrique());
         medicamentCombo.setButtonCell(new MedicamentListCell());
 
         executor.execute(new Runnable() {
@@ -141,7 +141,7 @@ public class VentesController {
                 } catch (final SQLException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            AlertUtils.showError("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
+                            AlertUtils.afficherErreur("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
                         }
                     });
                 }
@@ -149,72 +149,72 @@ public class VentesController {
         });
     }
 
-    private void setupCartTable() {
-        TableViewHelper.configureNoReorder(cartTable);
+    private void configurerTablePanier() {
+        TableViewHelper.configurerSansReordonnancement(cartTable);
 
-        cartNomCol.setCellValueFactory(new NestedPropertyCellFactory<LigneVenteTemp>(new NestedPropertyCellFactory.StringExtractor<LigneVenteTemp>() {
+        cartNomCol.setCellValueFactory(new NestedPropertyCellFactory<LigneVenteTemp>(new NestedPropertyCellFactory.ExtracteurChaine<LigneVenteTemp>() {
             @Override
-            public String extract(LigneVenteTemp item) {
+            public String extraire(LigneVenteTemp item) {
                 return item.getMedicament().getNomCommercial();
             }
         }));
 
         cartQteCol.setCellValueFactory(new PropertyValueFactory<LigneVenteTemp, Integer>("quantite"));
 
-        cartPrixUnitCol.setCellValueFactory(new CurrencyCellFactory<LigneVenteTemp>(new CurrencyCellFactory.ValueExtractor<LigneVenteTemp>() {
+        cartPrixUnitCol.setCellValueFactory(new CurrencyCellFactory<LigneVenteTemp>(new CurrencyCellFactory.ExtracteurValeur<LigneVenteTemp>() {
             @Override
-            public double extract(LigneVenteTemp item) {
+            public double extraire(LigneVenteTemp item) {
                 return item.getPrixUnitaire();
             }
         }));
 
-        cartSousTotalCol.setCellValueFactory(new CurrencyCellFactory<LigneVenteTemp>(new CurrencyCellFactory.ValueExtractor<LigneVenteTemp>() {
+        cartSousTotalCol.setCellValueFactory(new CurrencyCellFactory<LigneVenteTemp>(new CurrencyCellFactory.ExtracteurValeur<LigneVenteTemp>() {
             @Override
-            public double extract(LigneVenteTemp item) {
+            public double extraire(LigneVenteTemp item) {
                 return item.getSousTotal();
             }
         }));
 
-        cartActionCol.setCellFactory(ActionButtonCell.factory(cartItems, new Runnable() {
+        cartActionCol.setCellFactory(ActionButtonCell.fabrique(cartItems, new Runnable() {
             @Override
             public void run() {
-                updateTotal();
+                mettreAJourTotal();
             }
         }));
 
         cartTable.setItems(cartItems);
     }
 
-    private void setupHistoryTable() {
-        TableViewHelper.configureNoReorder(historyTable);
+    private void configurerTableHistorique() {
+        TableViewHelper.configurerSansReordonnancement(historyTable);
 
         histIdCol.setCellValueFactory(new PropertyValueFactory<Vente, Integer>("id"));
 
-        histDateCol.setCellValueFactory(new DateCellFactory<Vente>(new DateCellFactory.DateExtractor<Vente>() {
+        histDateCol.setCellValueFactory(new DateCellFactory<Vente>(new DateCellFactory.ExtracteurDate<Vente>() {
             @Override
-            public Date extract(Vente v) {
+            public Date extraire(Vente v) {
                 return v.getDateHeure();
             }
-        }, DateFormatConstants.UI_DATE_HEURE));
+        }, DateFormatConstants.FORMAT_DATE_HEURE_IU));
 
-        histMontantCol.setCellValueFactory(new CurrencyCellFactory<Vente>(new CurrencyCellFactory.ValueExtractor<Vente>() {
+        histMontantCol.setCellValueFactory(new CurrencyCellFactory<Vente>(new CurrencyCellFactory.ExtracteurValeur<Vente>() {
             @Override
-            public double extract(Vente v) {
+            public double extraire(Vente v) {
                 return v.getMontantTotal();
             }
         }));
 
-        histOrdonnanceCol.setCellValueFactory(new BooleanOuiNonCellFactory<Vente>(new BooleanOuiNonCellFactory.BooleanExtractor<Vente>() {
+        histOrdonnanceCol.setCellValueFactory(new BooleanOuiNonCellFactory<Vente>(new BooleanOuiNonCellFactory.ExtracteurBooleen<Vente>() {
             @Override
-            public boolean extract(Vente v) {
+            public boolean extraire(Vente v) {
                 return v.isSurOrdonnance();
             }
         }));
 
-        historyTable.setRowFactory(new DoubleClickRowFactory<Vente>(new DoubleClickRowFactory.RowAction<Vente>() {
+        historyTable.setRowFactory(new DoubleClickRowFactory<Vente>(new DoubleClickRowFactory.ActionLigne<Vente>() {
             @Override
-            public void execute(Vente item) {
-                showVenteDetails(item);
+            public void executer(Vente item) {
+                afficherDetailsVente(item);
             }
         }));
 
@@ -223,7 +223,7 @@ public class VentesController {
         detailsItem.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
-                showVenteDetails(historyTable.getSelectionModel().getSelectedItem());
+                afficherDetailsVente(historyTable.getSelectionModel().getSelectedItem());
             }
         });
         javafx.scene.control.MenuItem histRefreshItem = new javafx.scene.control.MenuItem("Actualiser");
@@ -238,18 +238,18 @@ public class VentesController {
 
     }
 
-    private void setupSearch() {
+    private void configurerRecherche() {
         if (searchField != null) {
             searchField.textProperty().addListener(new ChangeListener<String>() {
                 @Override
                 public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
-                    filterHistory(newVal);
+                    filtrerHistorique(newVal);
                 }
             });
         }
     }
 
-    private void filterHistory(final String search) {
+    private void filtrerHistorique(final String search) {
         if (filteredVentesList == null) {
             return;
         }
@@ -268,7 +268,7 @@ public class VentesController {
         });
     }
 
-    private void showVenteDetails(Vente vente) {
+    private void afficherDetailsVente(Vente vente) {
         if (vente == null) {
             return;
         }
@@ -281,7 +281,7 @@ public class VentesController {
         dialog.showAndWait();
     }
 
-    private void loadData() {
+    private void chargerDonnees() {
         executor.execute(new Runnable() {
             public void run() {
                 try {
@@ -316,7 +316,7 @@ public class VentesController {
                 } catch (final SQLException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            AlertUtils.showError("Erreur", "Impossible de charger l'historique: " + e.getMessage());
+                            AlertUtils.afficherErreur("Erreur", "Impossible de charger l'historique: " + e.getMessage());
                         }
                     });
                 }
@@ -325,10 +325,10 @@ public class VentesController {
     }
 
     @FXML
-    private void handleAddToCart() {
+    private void handleAjouterAuPanier() {
         Medicament selected = medicamentCombo.getValue();
         if (selected == null) {
-            AlertUtils.showWarning("Sélection requise", "Veuillez sélectionner un médicament.");
+            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un médicament.");
             return;
         }
 
@@ -342,32 +342,32 @@ public class VentesController {
                 item.setQuantite(item.getQuantite() + quantite);
                 item.setSousTotal(item.getPrixUnitaire() * item.getQuantite());
                 cartTable.refresh();
-                updateTotal();
+                mettreAJourTotal();
                 return;
             }
         }
 
         LigneVenteTemp ligne = new LigneVenteTemp(selected, quantite, prixUnit, sousTotal);
         cartItems.add(ligne);
-        updateTotal();
+        mettreAJourTotal();
 
         // Reset form
         medicamentCombo.setValue(null);
         quantiteSpinner.getValueFactory().setValue(1);
     }
 
-    private void updateTotal() {
+    private void mettreAJourTotal() {
         double total = 0;
         for (LigneVenteTemp item : cartItems) {
             total = total + item.getSousTotal();
         }
-        totalLabel.setText(FormatUtils.formatTotal(total));
+        totalLabel.setText(FormatUtils.formaterTotal(total));
     }
 
     @FXML
-    private void handleValidateSale() {
+    private void handleValiderVente() {
         if (cartItems.isEmpty()) {
-            AlertUtils.showWarning("Panier vide", "Ajoutez des médicaments au panier avant de valider.");
+            AlertUtils.afficherAvertissement("Panier vide", "Ajoutez des médicaments au panier avant de valider.");
             return;
         }
 
@@ -417,35 +417,35 @@ public class VentesController {
                         if (exceptionHolder[0] != null) {
                             Exception ex = exceptionHolder[0];
                             if (ex instanceof OrdonnanceRequiseException) {
-                                AlertUtils.showWarning("Ordonnance requise", ex.getMessage());
+                                AlertUtils.afficherAvertissement("Ordonnance requise", ex.getMessage());
                             } else if (ex instanceof StockInsuffisantException) {
-                                AlertUtils.showWarning("Stock insuffisant", ex.getMessage());
+                                AlertUtils.afficherAvertissement("Stock insuffisant", ex.getMessage());
                             } else if (ex instanceof MedicamentPerimeException) {
-                                AlertUtils.showWarning("Stock indisponible", ex.getMessage());
+                                AlertUtils.afficherAvertissement("Stock indisponible", ex.getMessage());
                             } else if (ex instanceof SQLException) {
-                                AlertUtils.showError("Erreur", "Impossible d'enregistrer la vente: " + ex.getMessage());
+                                AlertUtils.afficherErreur("Erreur", "Impossible d'enregistrer la vente: " + ex.getMessage());
                             } else {
-                                AlertUtils.showError("Erreur", ex.getMessage());
+                                AlertUtils.afficherErreur("Erreur", ex.getMessage());
                             }
                             return;
                         }
 
                         VenteResultat resultat = resultatHolder[0];
-                        AlertUtils.showSuccess("Vente enregistrée avec succès! (N° " + resultat.getVente().getId() + ")");
+                        AlertUtils.afficherSucces("Vente enregistrée avec succès! (N° " + resultat.getVente().getId() + ")");
 
-                        if (resultat.hasAlertes()) {
+                        if (resultat.aDesAlertes()) {
                             StringBuilder alertesStock = new StringBuilder();
                             for (String nomMedicament : resultat.getAlertesStockBas()) {
                                 alertesStock.append("- ").append(nomMedicament).append("\n");
                             }
-                            AlertUtils.showWarning("Alerte Stock Bas",
+                            AlertUtils.afficherAvertissement("Alerte Stock Bas",
                                 "Les médicaments suivants sont sous le seuil minimum:\n" + alertesStock.toString());
                         }
 
                         cartItems.clear();
                         ordonnanceCheck.setSelected(false);
-                        updateTotal();
-                        loadData();
+                        mettreAJourTotal();
+                        chargerDonnees();
                     }
                 });
             }
@@ -454,16 +454,16 @@ public class VentesController {
 
     @FXML
     private void handleActualiser() {
-        loadData();
+        chargerDonnees();
     }
 
     @FXML
     private void handleViderPanier() {
         if (cartItems.isEmpty()) return;
-        boolean confirm = AlertUtils.showConfirm("Vider le panier", "Voulez-vous vraiment vider tout le panier ?");
+        boolean confirm = AlertUtils.confirmer("Vider le panier", "Voulez-vous vraiment vider tout le panier ?");
         if (confirm) {
             cartItems.clear();
-            updateTotal();
+            mettreAJourTotal();
         }
     }
 

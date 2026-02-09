@@ -37,7 +37,7 @@ public class StockService {
      */
     public boolean creerStock(Stock stock) throws SQLException, DroitsInsuffisantsException {
         SecurityUtils.verifierDroitsPharmacien(SecurityContext.STOCK);
-        return stockDao.create(stock);
+        return stockDao.creer(stock);
     }
 
     /**
@@ -50,7 +50,7 @@ public class StockService {
      */
     public boolean modifierStock(Stock stock) throws SQLException, DroitsInsuffisantsException {
         SecurityUtils.verifierDroitsPharmacien(SecurityContext.STOCK);
-        return stockDao.update(stock);
+        return stockDao.modifier(stock);
     }
 
     /**
@@ -63,7 +63,7 @@ public class StockService {
      */
     public boolean supprimerStock(Integer id) throws SQLException, DroitsInsuffisantsException {
         SecurityUtils.verifierDroitsPharmacien(SecurityContext.STOCK);
-        return stockDao.delete(id);
+        return stockDao.supprimer(id);
     }
 
     /**
@@ -73,7 +73,7 @@ public class StockService {
      * @throws SQLException erreur technique lors de la récupération
      */
     public List<Stock> listerStock() throws SQLException {
-        return stockDao.findAll();
+        return stockDao.listerTous();
     }
 
     /**
@@ -84,7 +84,7 @@ public class StockService {
      * @throws SQLException erreur technique lors de la recherche
      */
     public Stock trouverStockParId(Integer id) throws SQLException {
-        return stockDao.findById(id);
+        return stockDao.trouverParId(id);
     }
 
     /**
@@ -94,7 +94,7 @@ public class StockService {
      * @throws SQLException erreur technique lors de la récupération
      */
     public List<Stock> listerStocksBas() throws SQLException {
-        List<Stock> stocksBas = new ArrayList<Stock>(stockDao.findAll());
+        List<Stock> stocksBas = new ArrayList<Stock>(stockDao.listerTous());
         Iterator<Stock> it = stocksBas.iterator();
         while (it.hasNext()) {
             Stock stock = it.next();
@@ -112,7 +112,7 @@ public class StockService {
      * @throws SQLException erreur technique lors de la récupération
      */
     public List<Stock> listerStocksPeremptionProche() throws SQLException {
-        List<Stock> tousLesStocks = stockDao.findAll();
+        List<Stock> tousLesStocks = stockDao.listerTous();
         List<Stock> stocksPeremptionProche = new ArrayList<Stock>();
 
         Date maintenant = new Date();
@@ -143,10 +143,10 @@ public class StockService {
      * @throws SQLException erreur technique lors de la mise à jour
      */
     public void decrementerStock(Integer stockId, int quantite) throws SQLException {
-        Stock stock = stockDao.findById(stockId);
+        Stock stock = stockDao.trouverParId(stockId);
         if (stock != null) {
             stock.setQuantite(stock.getQuantite() - quantite);
-            stockDao.update(stock);
+            stockDao.modifier(stock);
         }
     }
 
@@ -158,10 +158,10 @@ public class StockService {
      * @throws SQLException erreur technique lors de la mise à jour
      */
     public void incrementerStock(Integer stockId, int quantite) throws SQLException {
-        Stock stock = stockDao.findById(stockId);
+        Stock stock = stockDao.trouverParId(stockId);
         if (stock != null) {
             stock.setQuantite(stock.getQuantite() + quantite);
-            stockDao.update(stock);
+            stockDao.modifier(stock);
         }
     }
 
@@ -184,7 +184,7 @@ public class StockService {
      * @throws SQLException erreur technique lors de la récupération
      */
     public List<Stock> listerStocksNonPerimes(Integer medicamentId) throws SQLException {
-        return stockDao.findNonPerimesByMedicamentId(medicamentId);
+        return stockDao.trouverNonPerimesParMedicamentId(medicamentId);
     }
 
     /**
@@ -206,8 +206,8 @@ public class StockService {
      * @return true si le stock est en alerte
      * @throws SQLException erreur technique lors de la vérification
      */
-    public boolean isEnAlerte(Integer medicamentId) throws SQLException {
-        return stockDao.isEnAlerte(medicamentId);
+    public boolean estEnAlerte(Integer medicamentId) throws SQLException {
+        return stockDao.estEnAlerte(medicamentId);
     }
 
     /**
@@ -218,6 +218,6 @@ public class StockService {
      * @throws SQLException erreur technique lors de la récupération
      */
     public List<Stock> listerStocksParMedicament(Integer medicamentId) throws SQLException {
-        return stockDao.findAllByMedicamentId(medicamentId);
+        return stockDao.listerParMedicamentId(medicamentId);
     }
 }

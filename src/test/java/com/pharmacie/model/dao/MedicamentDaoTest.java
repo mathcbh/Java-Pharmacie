@@ -31,7 +31,7 @@ public class MedicamentDaoTest extends BaseDaoTest {
     public void testCreate_Success() throws SQLException {
         Medicament medicament = creerMedicamentTest("Doliprane", "Paracétamol", "Comprimé", "1000mg", 3.50, false);
 
-        boolean resultat = dao.create(medicament);
+        boolean resultat = dao.creer(medicament);
 
         assertTrue("Le create doit retourner true", resultat);
         assertNotNull("L'ID doit être généré", medicament.getId());
@@ -42,10 +42,10 @@ public class MedicamentDaoTest extends BaseDaoTest {
     public void testCreate_AvecOrdonnance() throws SQLException {
         Medicament medicament = creerMedicamentTest("Amoxicilline", "Amoxicilline", "Gélule", "500mg", 8.50, true);
 
-        boolean resultat = dao.create(medicament);
+        boolean resultat = dao.creer(medicament);
 
         assertTrue(resultat);
-        Medicament trouve = dao.findById(medicament.getId());
+        Medicament trouve = dao.trouverParId(medicament.getId());
         assertTrue("Le médicament doit nécessiter une ordonnance", trouve.isNecessiteOrdonnance());
     }
 
@@ -55,11 +55,11 @@ public class MedicamentDaoTest extends BaseDaoTest {
         Medicament m2 = creerMedicamentTest("Ibuprofène", "Ibuprofène", "Comprimé", "400mg", 4.20, false);
         Medicament m3 = creerMedicamentTest("Aspirine", "Acide acétylsalicylique", "Comprimé", "500mg", 2.80, false);
 
-        dao.create(m1);
-        dao.create(m2);
-        dao.create(m3);
+        dao.creer(m1);
+        dao.creer(m2);
+        dao.creer(m3);
 
-        List<Medicament> tous = dao.findAll();
+        List<Medicament> tous = dao.listerTous();
         assertEquals("Doit avoir 3 médicaments", 3, tous.size());
     }
 
@@ -68,9 +68,9 @@ public class MedicamentDaoTest extends BaseDaoTest {
     @Test
     public void testFindById_Existe() throws SQLException {
         Medicament original = creerMedicamentTest("Doliprane", "Paracétamol", "Comprimé", "1000mg", 3.50, false);
-        dao.create(original);
+        dao.creer(original);
 
-        Medicament trouve = dao.findById(original.getId());
+        Medicament trouve = dao.trouverParId(original.getId());
 
         assertNotNull("Le médicament doit être trouvé", trouve);
         assertEquals("Doliprane", trouve.getNomCommercial());
@@ -83,14 +83,14 @@ public class MedicamentDaoTest extends BaseDaoTest {
 
     @Test
     public void testFindById_NExistePas() throws SQLException {
-        Medicament trouve = dao.findById(999);
+        Medicament trouve = dao.trouverParId(999);
 
         assertNull("Doit retourner null si non trouvé", trouve);
     }
 
     @Test
     public void testFindAll_ListeVide() throws SQLException {
-        List<Medicament> tous = dao.findAll();
+        List<Medicament> tous = dao.listerTous();
 
         assertNotNull(tous);
         assertTrue("La liste doit être vide", tous.isEmpty());
@@ -98,21 +98,21 @@ public class MedicamentDaoTest extends BaseDaoTest {
 
     @Test
     public void testFindAll_AvecDonnees() throws SQLException {
-        dao.create(creerMedicamentTest("Doliprane", "Paracétamol", "Comprimé", "1000mg", 3.50, false));
-        dao.create(creerMedicamentTest("Ibuprofène", "Ibuprofène", "Comprimé", "400mg", 4.20, false));
+        dao.creer(creerMedicamentTest("Doliprane", "Paracétamol", "Comprimé", "1000mg", 3.50, false));
+        dao.creer(creerMedicamentTest("Ibuprofène", "Ibuprofène", "Comprimé", "400mg", 4.20, false));
 
-        List<Medicament> tous = dao.findAll();
+        List<Medicament> tous = dao.listerTous();
 
         assertEquals(2, tous.size());
     }
 
     @Test
     public void testFindAll_TrieParNom() throws SQLException {
-        dao.create(creerMedicamentTest("Zoloft", "Sertraline", "Comprimé", "50mg", 12.00, true));
-        dao.create(creerMedicamentTest("Aspirine", "Acide acétylsalicylique", "Comprimé", "500mg", 2.80, false));
-        dao.create(creerMedicamentTest("Doliprane", "Paracétamol", "Comprimé", "1000mg", 3.50, false));
+        dao.creer(creerMedicamentTest("Zoloft", "Sertraline", "Comprimé", "50mg", 12.00, true));
+        dao.creer(creerMedicamentTest("Aspirine", "Acide acétylsalicylique", "Comprimé", "500mg", 2.80, false));
+        dao.creer(creerMedicamentTest("Doliprane", "Paracétamol", "Comprimé", "1000mg", 3.50, false));
 
-        List<Medicament> tous = dao.findAll();
+        List<Medicament> tous = dao.listerTous();
 
         assertEquals("Aspirine", tous.get(0).getNomCommercial());
         assertEquals("Doliprane", tous.get(1).getNomCommercial());
@@ -124,15 +124,15 @@ public class MedicamentDaoTest extends BaseDaoTest {
     @Test
     public void testUpdate_Success() throws SQLException {
         Medicament medicament = creerMedicamentTest("Doliprane", "Paracétamol", "Comprimé", "1000mg", 3.50, false);
-        dao.create(medicament);
+        dao.creer(medicament);
 
         medicament.setNomCommercial("Doliprane Forte");
         medicament.setPrixPublic(4.50);
-        boolean resultat = dao.update(medicament);
+        boolean resultat = dao.modifier(medicament);
 
         assertTrue("Le update doit retourner true", resultat);
 
-        Medicament mis_a_jour = dao.findById(medicament.getId());
+        Medicament mis_a_jour = dao.trouverParId(medicament.getId());
         assertEquals("Doliprane Forte", mis_a_jour.getNomCommercial());
         assertEquals(4.50, mis_a_jour.getPrixPublic(), 0.001);
     }
@@ -140,12 +140,12 @@ public class MedicamentDaoTest extends BaseDaoTest {
     @Test
     public void testUpdate_ChangerOrdonnance() throws SQLException {
         Medicament medicament = creerMedicamentTest("TestMed", "TestActif", "Comprimé", "100mg", 5.00, false);
-        dao.create(medicament);
+        dao.creer(medicament);
 
         medicament.setNecessiteOrdonnance(true);
-        dao.update(medicament);
+        dao.modifier(medicament);
 
-        Medicament mis_a_jour = dao.findById(medicament.getId());
+        Medicament mis_a_jour = dao.trouverParId(medicament.getId());
         assertTrue("Doit maintenant nécessiter une ordonnance", mis_a_jour.isNecessiteOrdonnance());
     }
 
@@ -154,7 +154,7 @@ public class MedicamentDaoTest extends BaseDaoTest {
         Medicament medicament = creerMedicamentTest("Test", "Test", "Test", "Test", 1.0, false);
         medicament.setId(999);
 
-        boolean resultat = dao.update(medicament);
+        boolean resultat = dao.modifier(medicament);
 
         assertFalse("Le update doit retourner false si ID n'existe pas", resultat);
     }
@@ -164,18 +164,18 @@ public class MedicamentDaoTest extends BaseDaoTest {
     @Test
     public void testDelete_Success() throws SQLException {
         Medicament medicament = creerMedicamentTest("Doliprane", "Paracétamol", "Comprimé", "1000mg", 3.50, false);
-        dao.create(medicament);
+        dao.creer(medicament);
         Integer id = medicament.getId();
 
-        boolean resultat = dao.delete(id);
+        boolean resultat = dao.supprimer(id);
 
         assertTrue("Le delete doit retourner true", resultat);
-        assertNull("Le médicament ne doit plus exister", dao.findById(id));
+        assertNull("Le médicament ne doit plus exister", dao.trouverParId(id));
     }
 
     @Test
     public void testDelete_IdInexistant() throws SQLException {
-        boolean resultat = dao.delete(999);
+        boolean resultat = dao.supprimer(999);
 
         assertFalse("Le delete doit retourner false si ID n'existe pas", resultat);
     }
@@ -184,12 +184,12 @@ public class MedicamentDaoTest extends BaseDaoTest {
     public void testDelete_VerifierAutresMedicaments() throws SQLException {
         Medicament m1 = creerMedicamentTest("Doliprane", "Paracétamol", "Comprimé", "1000mg", 3.50, false);
         Medicament m2 = creerMedicamentTest("Ibuprofène", "Ibuprofène", "Comprimé", "400mg", 4.20, false);
-        dao.create(m1);
-        dao.create(m2);
+        dao.creer(m1);
+        dao.creer(m2);
 
-        dao.delete(m1.getId());
+        dao.supprimer(m1.getId());
 
-        List<Medicament> restants = dao.findAll();
+        List<Medicament> restants = dao.listerTous();
         assertEquals("Il doit rester 1 médicament", 1, restants.size());
         assertEquals("Ibuprofène", restants.get(0).getNomCommercial());
     }
@@ -199,9 +199,9 @@ public class MedicamentDaoTest extends BaseDaoTest {
     @Test
     public void testHasRelatedRecords_SansLiens() throws SQLException {
         Medicament medicament = creerMedicamentTest("Doliprane", "Paracétamol", "Comprimé", "1000mg", 3.50, false);
-        dao.create(medicament);
+        dao.creer(medicament);
 
-        String liens = dao.hasRelatedRecords(medicament.getId());
+        String liens = dao.aEnregistrementsLies(medicament.getId());
 
         assertNull("Doit retourner null si pas de liens", liens);
     }

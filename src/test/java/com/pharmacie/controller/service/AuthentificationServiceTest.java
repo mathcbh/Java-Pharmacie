@@ -124,7 +124,7 @@ public class AuthentificationServiceTest extends BaseServiceTest {
         p.setPasswordHash(BCrypt.hashpw(password, BCrypt.gensalt()));
         p.setNom(nom);
         p.setPrenom(prenom);
-        utilisateurDao.create(p);
+        utilisateurDao.creer(p);
         return p;
     }
 }

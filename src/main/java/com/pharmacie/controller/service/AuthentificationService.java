@@ -18,7 +18,7 @@ public class AuthentificationService {
 
     public AuthentificationService() {
         this.utilisateurDao = new UtilisateurDao();
-        this.sessionManager = SessionManager.getInstance();
+        this.sessionManager = SessionManager.obtenirInstance();
     }
 
     /**
@@ -39,7 +39,7 @@ public class AuthentificationService {
         }
 
         try {
-            Utilisateur utilisateur = utilisateurDao.findByLogin(login);
+            Utilisateur utilisateur = utilisateurDao.trouverParLogin(login);
 
             if (utilisateur == null) {
                 throw new AuthentificationException("Login ou mot de passe incorrect");
@@ -93,7 +93,7 @@ public class AuthentificationService {
     public void changerMotDePasse(int userId, String ancienMdp, String nouveauMdp)
             throws AuthentificationException {
         try {
-            Utilisateur user = utilisateurDao.findById(userId);
+            Utilisateur user = utilisateurDao.trouverParId(userId);
             if (user == null) {
                 throw new AuthentificationException("Utilisateur introuvable");
             }
@@ -101,7 +101,7 @@ public class AuthentificationService {
                 throw new AuthentificationException("Ancien mot de passe incorrect");
             }
             String newHash = BCrypt.hashpw(nouveauMdp, BCrypt.gensalt());
-            utilisateurDao.updatePassword(userId, newHash);
+            utilisateurDao.modifierMotDePasse(userId, newHash);
         } catch (SQLException e) {
             throw new AuthentificationException("Erreur lors du changement de mot de passe", e);
         }

@@ -33,7 +33,7 @@
                     <Button fx:id="refreshBtn" text="Actualiser" onAction="#handleActualiser">
                         <tooltip><Tooltip text="Recharger les données"/></tooltip>
                     </Button>
-                    <Button fx:id="resetPwdBtn" text="Réinit. MDP" onAction="#handleResetPassword">
+                    <Button fx:id="resetPwdBtn" text="Réinit. MDP" onAction="#handleReinitialiserMotDePasse">
                         <tooltip><Tooltip text="Réinitialiser le mot de passe"/></tooltip>
                     </Button>
                     <Button fx:id="editBtn" text="Modifier" onAction="#handleModifier">

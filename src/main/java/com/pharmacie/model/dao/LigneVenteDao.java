@@ -29,7 +29,7 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
      */
     private LigneVente mapResultSet(ResultSet rs) throws SQLException {
         try {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
             Vente vente = new Vente(
                 rs.getInt("vente_id_val"),
                 formatDateHeure.parse(rs.getString("date_heure")),
@@ -61,7 +61,7 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
     }
 
     @Override
-    public boolean create(LigneVente ligneVente) throws SQLException {
+    public boolean creer(LigneVente ligneVente) throws SQLException {
         String sql = "INSERT INTO ligne_vente (vente_id, medicament_id, quantite, prix_unitaire, sous_total) VALUES (?, ?, ?, ?, ?)";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -90,7 +90,7 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
     }
 
     @Override
-    public LigneVente findById(Integer id) throws SQLException {
+    public LigneVente trouverParId(Integer id) throws SQLException {
         String sql = "SELECT lv.id AS lv_id, lv.vente_id, lv.medicament_id, lv.quantite, lv.prix_unitaire, lv.sous_total, " +
                      "v.id AS vente_id_val, v.date_heure, v.montant_total, v.sur_ordonnance, " +
                      "m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, m.dosage, m.prix_public, m.necessite_ordonnance " +
@@ -117,7 +117,7 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
      * @return la liste des lignes de vente
      * @throws SQLException erreur technique lors de la récupération
      */
-    public List<LigneVente> findByVenteId(Integer venteId) throws SQLException {
+    public List<LigneVente> trouverParVenteId(Integer venteId) throws SQLException {
         String sql = "SELECT lv.id AS lv_id, lv.vente_id, lv.medicament_id, lv.quantite, lv.prix_unitaire, lv.sous_total, " +
                      "v.id AS vente_id_val, v.date_heure, v.montant_total, v.sur_ordonnance, " +
                      "m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, m.dosage, m.prix_public, m.necessite_ordonnance " +
@@ -139,7 +139,7 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
     }
 
     @Override
-    public List<LigneVente> findAll() throws SQLException {
+    public List<LigneVente> listerTous() throws SQLException {
         String sql = "SELECT lv.id AS lv_id, lv.vente_id, lv.medicament_id, lv.quantite, lv.prix_unitaire, lv.sous_total, " +
                      "v.id AS vente_id_val, v.date_heure, v.montant_total, v.sur_ordonnance, " +
                      "m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, m.dosage, m.prix_public, m.necessite_ordonnance " +
@@ -159,7 +159,7 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
     }
 
     @Override
-    public boolean update(LigneVente ligneVente) throws SQLException {
+    public boolean modifier(LigneVente ligneVente) throws SQLException {
         String sql = "UPDATE ligne_vente SET vente_id = ?, medicament_id = ?, quantite = ?, prix_unitaire = ?, sous_total = ? WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -176,7 +176,7 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
     }
 
     @Override
-    public boolean delete(Integer id) throws SQLException {
+    public boolean supprimer(Integer id) throws SQLException {
         String sql = "DELETE FROM ligne_vente WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -188,7 +188,7 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
     }
 
     @Override
-    public String hasRelatedRecords(Integer id) throws SQLException {
+    public String aEnregistrementsLies(Integer id) throws SQLException {
         return null;
     }
 }

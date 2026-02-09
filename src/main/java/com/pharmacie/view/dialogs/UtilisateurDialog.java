@@ -97,35 +97,35 @@ public class UtilisateurDialog extends Dialog<Utilisateur> {
         loginField.textProperty().addListener(new ChangeListener<String>() {
             @Override
             public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
-                validateForm(saveButton);
+                validerFormulaire(saveButton);
             }
         });
         passwordField.textProperty().addListener(new ChangeListener<String>() {
             @Override
             public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
-                validateForm(saveButton);
+                validerFormulaire(saveButton);
             }
         });
         nomField.textProperty().addListener(new ChangeListener<String>() {
             @Override
             public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
-                validateForm(saveButton);
+                validerFormulaire(saveButton);
             }
         });
         prenomField.textProperty().addListener(new ChangeListener<String>() {
             @Override
             public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
-                validateForm(saveButton);
+                validerFormulaire(saveButton);
             }
         });
 
-        validateForm(saveButton);
+        validerFormulaire(saveButton);
 
         setResultConverter(new Callback<ButtonType, Utilisateur>() {
             @Override
             public Utilisateur call(ButtonType dialogButton) {
                 if (dialogButton == saveButtonType) {
-                    return createUtilisateur();
+                    return creerUtilisateur();
                 }
                 return null;
             }
@@ -139,7 +139,7 @@ public class UtilisateurDialog extends Dialog<Utilisateur> {
         });
     }
 
-    private void validateForm(Button saveButton) {
+    private void validerFormulaire(Button saveButton) {
         boolean valid = !loginField.getText().trim().isEmpty()
             && !nomField.getText().trim().isEmpty()
             && !prenomField.getText().trim().isEmpty();
@@ -152,7 +152,7 @@ public class UtilisateurDialog extends Dialog<Utilisateur> {
         saveButton.setDisable(!valid);
     }
 
-    private Utilisateur createUtilisateur() {
+    private Utilisateur creerUtilisateur() {
         Utilisateur u = Utilisateur.creerParRole(roleCombo.getValue());
 
         if (utilisateur != null) {
@@ -160,10 +160,10 @@ public class UtilisateurDialog extends Dialog<Utilisateur> {
             if (passwordField.getText().isEmpty()) {
                 u.setPasswordHash(utilisateur.getPasswordHash());
             } else {
-                u.setPasswordHash(PasswordUtils.hashPassword(passwordField.getText()));
+                u.setPasswordHash(PasswordUtils.hacherMotDePasse(passwordField.getText()));
             }
         } else {
-            u.setPasswordHash(PasswordUtils.hashPassword(passwordField.getText()));
+            u.setPasswordHash(PasswordUtils.hacherMotDePasse(passwordField.getText()));
         }
 
         u.setLogin(loginField.getText().trim());

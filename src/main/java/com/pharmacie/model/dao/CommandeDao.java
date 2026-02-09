@@ -26,7 +26,7 @@ public class CommandeDao extends AbstractDao<Commande> {
      */
     private Commande mapResultSet(ResultSet rs) throws SQLException {
         try {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
 
             Fournisseur fournisseur = new Fournisseur(
                 rs.getInt("fourn_id"),
@@ -54,11 +54,11 @@ public class CommandeDao extends AbstractDao<Commande> {
     }
 
     @Override
-    public boolean create(Commande commande) throws SQLException {
+    public boolean creer(Commande commande) throws SQLException {
         String sql = "INSERT INTO commande (fournisseur_id, date_commande, date_reception, statut) VALUES (?, ?, ?, ?)";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
             stmt.setInt(1, commande.getFournisseur().getId());
             stmt.setString(2, formatDateHeure.format(commande.getDateCommande()));
             if (commande.getDateReception() != null) {
@@ -87,7 +87,7 @@ public class CommandeDao extends AbstractDao<Commande> {
     }
 
     @Override
-    public Commande findById(Integer id) throws SQLException {
+    public Commande trouverParId(Integer id) throws SQLException {
         String sql = "SELECT c.id AS cmd_id, c.fournisseur_id, c.date_commande, c.date_reception, c.statut, " +
                      "f.id AS fourn_id, f.nom, f.contact, f.adresse " +
                      "FROM commande c " +
@@ -106,7 +106,7 @@ public class CommandeDao extends AbstractDao<Commande> {
     }
 
     @Override
-    public List<Commande> findAll() throws SQLException {
+    public List<Commande> listerTous() throws SQLException {
         String sql = "SELECT c.id AS cmd_id, c.fournisseur_id, c.date_commande, c.date_reception, c.statut, " +
                      "f.id AS fourn_id, f.nom, f.contact, f.adresse " +
                      "FROM commande c " +
@@ -124,11 +124,11 @@ public class CommandeDao extends AbstractDao<Commande> {
     }
 
     @Override
-    public boolean update(Commande commande) throws SQLException {
+    public boolean modifier(Commande commande) throws SQLException {
         String sql = "UPDATE commande SET fournisseur_id = ?, date_commande = ?, date_reception = ?, statut = ? WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
             stmt.setInt(1, commande.getFournisseur().getId());
             stmt.setString(2, formatDateHeure.format(commande.getDateCommande()));
             if (commande.getDateReception() != null) {
@@ -145,7 +145,7 @@ public class CommandeDao extends AbstractDao<Commande> {
     }
 
     @Override
-    public boolean delete(Integer id) throws SQLException {
+    public boolean supprimer(Integer id) throws SQLException {
         String sql = "DELETE FROM commande WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -157,7 +157,7 @@ public class CommandeDao extends AbstractDao<Commande> {
     }
 
     @Override
-    public String hasRelatedRecords(Integer id) throws SQLException {
+    public String aEnregistrementsLies(Integer id) throws SQLException {
         String sql = "SELECT COUNT(*) AS cnt FROM ligne_commande WHERE commande_id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {

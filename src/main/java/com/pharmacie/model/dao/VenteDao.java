@@ -17,11 +17,11 @@ import java.util.List;
 public class VenteDao extends AbstractDao<Vente> {
 
     @Override
-    public boolean create(Vente vente) throws SQLException {
+    public boolean creer(Vente vente) throws SQLException {
         String sql = "INSERT INTO vente (date_heure, montant_total, sur_ordonnance) VALUES (?, ?, ?)";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
 
             stmt.setString(1, formatDateHeure.format(vente.getDateHeure()));
             stmt.setDouble(2, vente.getMontantTotal());
@@ -46,14 +46,14 @@ public class VenteDao extends AbstractDao<Vente> {
     }
 
     @Override
-    public Vente findById(Integer id) throws SQLException {
+    public Vente trouverParId(Integer id) throws SQLException {
         String sql = "SELECT * FROM vente WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return ResultSetMapper.toVente(rs);
+                    return ResultSetMapper.versVente(rs);
                 }
                 return null;
             }
@@ -61,25 +61,25 @@ public class VenteDao extends AbstractDao<Vente> {
     }
 
     @Override
-    public List<Vente> findAll() throws SQLException {
+    public List<Vente> listerTous() throws SQLException {
         String sql = "SELECT * FROM vente ORDER BY date_heure DESC";
         List<Vente> ventes = new ArrayList<Vente>();
 
         try (Statement stmt = connexion.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                ventes.add(ResultSetMapper.toVente(rs));
+                ventes.add(ResultSetMapper.versVente(rs));
             }
             return ventes;
         }
     }
 
     @Override
-    public boolean update(Vente vente) throws SQLException {
+    public boolean modifier(Vente vente) throws SQLException {
         String sql = "UPDATE vente SET date_heure = ?, montant_total = ?, sur_ordonnance = ? WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
 
             stmt.setString(1, formatDateHeure.format(vente.getDateHeure()));
             stmt.setDouble(2, vente.getMontantTotal());
@@ -92,7 +92,7 @@ public class VenteDao extends AbstractDao<Vente> {
     }
 
     @Override
-    public boolean delete(Integer id) throws SQLException {
+    public boolean supprimer(Integer id) throws SQLException {
         String sql = "DELETE FROM vente WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -104,7 +104,7 @@ public class VenteDao extends AbstractDao<Vente> {
     }
 
     @Override
-    public String hasRelatedRecords(Integer id) throws SQLException {
+    public String aEnregistrementsLies(Integer id) throws SQLException {
         String sql = "SELECT COUNT(*) AS cnt FROM ligne_vente WHERE vente_id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {

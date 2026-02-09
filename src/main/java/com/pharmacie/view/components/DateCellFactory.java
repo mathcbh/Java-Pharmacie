@@ -17,7 +17,7 @@ import java.util.Date;
  */
 public class DateCellFactory<S> implements Callback<TableColumn.CellDataFeatures<S, String>, ObservableValue<String>> {
 
-    private final DateExtractor<S> extractor;
+    private final ExtracteurDate<S> extractor;
     private final String pattern;
     private final String nullText;
 
@@ -26,15 +26,15 @@ public class DateCellFactory<S> implements Callback<TableColumn.CellDataFeatures
      *
      * @param <S> le type de l'objet source
      */
-    public interface DateExtractor<S> {
-        Date extract(S item);
+    public interface ExtracteurDate<S> {
+        Date extraire(S item);
     }
 
     /**
      * @param extractor extracteur de la date depuis l'objet de la ligne
      * @param pattern   le pattern de format de date (ex: "dd/MM/yyyy HH:mm")
      */
-    public DateCellFactory(DateExtractor<S> extractor, String pattern) {
+    public DateCellFactory(ExtracteurDate<S> extractor, String pattern) {
         this(extractor, pattern, "-");
     }
 
@@ -43,7 +43,7 @@ public class DateCellFactory<S> implements Callback<TableColumn.CellDataFeatures
      * @param pattern   le pattern de format de date (ex: "dd/MM/yyyy HH:mm")
      * @param nullText  texte à afficher si la date est null
      */
-    public DateCellFactory(DateExtractor<S> extractor, String pattern, String nullText) {
+    public DateCellFactory(ExtracteurDate<S> extractor, String pattern, String nullText) {
         this.extractor = extractor;
         this.pattern = pattern;
         this.nullText = nullText;
@@ -51,7 +51,7 @@ public class DateCellFactory<S> implements Callback<TableColumn.CellDataFeatures
 
     @Override
     public ObservableValue<String> call(TableColumn.CellDataFeatures<S, String> cellData) {
-        Date date = extractor.extract(cellData.getValue());
+        Date date = extractor.extraire(cellData.getValue());
         if (date == null) {
             return new SimpleStringProperty(nullText);
         }

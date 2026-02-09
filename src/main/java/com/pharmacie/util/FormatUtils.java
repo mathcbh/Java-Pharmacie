@@ -13,7 +13,7 @@ public class FormatUtils {
      * @param montant le montant à formater
      * @return la chaîne formatée
      */
-    public static String formatMonnaie(double montant) {
+    public static String formaterMonnaie(double montant) {
         return String.format("%.2f €", montant);
     }
 
@@ -24,7 +24,7 @@ public class FormatUtils {
      * @param montant le montant à formater
      * @return la chaîne formatée
      */
-    public static String formatMonnaieEntiere(double montant) {
+    public static String formaterMonnaieEntiere(double montant) {
         return String.format("%.0f €", montant);
     }
 
@@ -35,7 +35,7 @@ public class FormatUtils {
      * @param montant le montant à formater
      * @return la chaîne formatée avec préfixe
      */
-    public static String formatTotal(double montant) {
-        return "Total: " + formatMonnaie(montant);
+    public static String formaterTotal(double montant) {
+        return "Total: " + formaterMonnaie(montant);
     }
 }

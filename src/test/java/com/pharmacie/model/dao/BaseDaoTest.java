@@ -21,13 +21,13 @@ public abstract class BaseDaoTest {
     @Before
     public void setUp() throws Exception {
         // Reset le singleton avant chaque test
-        DatabaseConnection.resetForTesting();
+        DatabaseConnection.reinitialiserPourTests();
 
         // Créer une nouvelle connexion SQLite en mémoire
         connexion = java.sql.DriverManager.getConnection("jdbc:sqlite::memory:");
 
         // Injecter la connexion de test dans le singleton
-        DatabaseConnection.setConnexionForTesting(connexion);
+        DatabaseConnection.setConnexionPourTests(connexion);
 
         // Initialiser le schéma
         initialiserSchema();
@@ -38,7 +38,7 @@ public abstract class BaseDaoTest {
         if (connexion != null && !connexion.isClosed()) {
             connexion.close();
         }
-        DatabaseConnection.resetForTesting();
+        DatabaseConnection.reinitialiserPourTests();
     }
 
     /**

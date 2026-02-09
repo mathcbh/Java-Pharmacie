@@ -23,7 +23,7 @@ public class ResultSetMapper {
     /**
      * Convertit un ResultSet en Médicament.
      */
-    public static Medicament toMedicament(ResultSet rs) throws SQLException {
+    public static Medicament versMedicament(ResultSet rs) throws SQLException {
         return new Medicament(
             rs.getInt("id"),
             rs.getString("nom_commercial"),
@@ -38,7 +38,7 @@ public class ResultSetMapper {
     /**
      * Convertit un ResultSet en Fournisseur.
      */
-    public static Fournisseur toFournisseur(ResultSet rs) throws SQLException {
+    public static Fournisseur versFournisseur(ResultSet rs) throws SQLException {
         return new Fournisseur(
             rs.getInt("id"),
             rs.getString("nom"),
@@ -50,7 +50,7 @@ public class ResultSetMapper {
     /**
      * Convertit un ResultSet en Utilisateur (Pharmacien ou Preparateur).
      */
-    public static Utilisateur toUtilisateur(ResultSet rs) throws SQLException {
+    public static Utilisateur versUtilisateur(ResultSet rs) throws SQLException {
         String role = rs.getString("role");
 
         if (Role.PHARMACIEN.name().equals(role)) {
@@ -75,8 +75,8 @@ public class ResultSetMapper {
     /**
      * Convertit un ResultSet en Vente.
      */
-    public static Vente toVente(ResultSet rs) throws SQLException {
-        SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.DB_DATE_HEURE);
+    public static Vente versVente(ResultSet rs) throws SQLException {
+        SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
         try {
             Date dateHeure = formatDateHeure.parse(rs.getString("date_heure"));
             return new Vente(

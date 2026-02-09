@@ -114,7 +114,7 @@ public class RapportService {
         table.setSpacingAfter(15);
 
         ajouterLigneResume(table, "Nombre de médicaments", String.valueOf(nbMedicaments));
-        ajouterLigneResume(table, "Chiffre d'affaires du jour", FormatUtils.formatMonnaie(caJour));
+        ajouterLigneResume(table, "Chiffre d'affaires du jour", FormatUtils.formaterMonnaie(caJour));
         ajouterLigneResume(table, "Alertes stock bas", String.valueOf(stocksBas.size()));
         ajouterLigneResume(table, "Alertes péremption proche", String.valueOf(peremptionProche.size()));
 
@@ -142,7 +142,7 @@ public class RapportService {
         document.add(new Paragraph("Évolution du chiffre d'affaires (30 derniers jours)", SECTION_FONT));
         document.add(new Paragraph(" "));
 
-        List<DashboardService.DayValue> ca30j = dashboardService.chiffreAffairesDerniersJours(30);
+        List<DashboardService.JourValeur> ca30j = dashboardService.chiffreAffairesDerniersJours(30);
 
         PdfPTable table = new PdfPTable(2);
         table.setWidthPercentage(60);
@@ -153,10 +153,10 @@ public class RapportService {
 
         double totalPeriode = 0.0;
         int ligne = 0;
-        for (DashboardService.DayValue dv : ca30j) {
-            if (dv.getValue() > 0) {
-                PdfPCell cellDate = new PdfPCell(new Phrase(dv.getLabel(), NORMAL_FONT));
-                PdfPCell cellMontant = new PdfPCell(new Phrase(FormatUtils.formatMonnaie(dv.getValue()), NORMAL_FONT));
+        for (DashboardService.JourValeur dv : ca30j) {
+            if (dv.getValeur() > 0) {
+                PdfPCell cellDate = new PdfPCell(new Phrase(dv.getLibelle(), NORMAL_FONT));
+                PdfPCell cellMontant = new PdfPCell(new Phrase(FormatUtils.formaterMonnaie(dv.getValeur()), NORMAL_FONT));
                 cellMontant.setHorizontalAlignment(Element.ALIGN_RIGHT);
 
                 if (ligne % 2 == 0) {
@@ -170,12 +170,12 @@ public class RapportService {
                 table.addCell(cellMontant);
                 ligne++;
             }
-            totalPeriode += dv.getValue();
+            totalPeriode += dv.getValeur();
         }
 
         // Ligne total
         PdfPCell cellTotalLabel = new PdfPCell(new Phrase("Total période", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10)));
-        PdfPCell cellTotalValeur = new PdfPCell(new Phrase(FormatUtils.formatMonnaie(totalPeriode), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10)));
+        PdfPCell cellTotalValeur = new PdfPCell(new Phrase(FormatUtils.formaterMonnaie(totalPeriode), FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10)));
         cellTotalLabel.setPadding(4);
         cellTotalValeur.setPadding(4);
         cellTotalValeur.setHorizontalAlignment(Element.ALIGN_RIGHT);
@@ -194,7 +194,7 @@ public class RapportService {
         document.add(new Paragraph("Top 10 des médicaments les plus vendus", SECTION_FONT));
         document.add(new Paragraph(" "));
 
-        List<DashboardService.NameValue> topVentes = dashboardService.topMedicamentsVendus(10);
+        List<DashboardService.NomValeur> topVentes = dashboardService.topMedicamentsVendus(10);
 
         if (topVentes.isEmpty()) {
             document.add(new Paragraph("Aucune vente enregistrée.", NORMAL_FONT));
@@ -211,12 +211,12 @@ public class RapportService {
         ajouterEnTeteTable(table, new String[]{"#", "Médicament", "Quantité vendue"});
 
         int rang = 1;
-        for (DashboardService.NameValue nv : topVentes) {
+        for (DashboardService.NomValeur nv : topVentes) {
             Color bg = (rang % 2 == 0) ? COULEUR_LIGNE_PAIRE : Color.WHITE;
 
             ajouterCellule(table, String.valueOf(rang), bg, Element.ALIGN_CENTER);
-            ajouterCellule(table, nv.getName(), bg, Element.ALIGN_LEFT);
-            ajouterCellule(table, String.valueOf((int) nv.getValue()), bg, Element.ALIGN_RIGHT);
+            ajouterCellule(table, nv.getNom(), bg, Element.ALIGN_LEFT);
+            ajouterCellule(table, String.valueOf((int) nv.getValeur()), bg, Element.ALIGN_RIGHT);
 
             rang++;
         }
@@ -231,7 +231,7 @@ public class RapportService {
         document.add(new Paragraph("Dernières ventes", SECTION_FONT));
         document.add(new Paragraph(" "));
 
-        List<Vente> ventes = venteDao.findAll();
+        List<Vente> ventes = venteDao.listerTous();
         int limite = Math.min(ventes.size(), 20);
 
         if (ventes.isEmpty()) {
@@ -255,7 +255,7 @@ public class RapportService {
 
             ajouterCellule(table, String.valueOf(vente.getId()), bg, Element.ALIGN_CENTER);
             ajouterCellule(table, formatDate.format(vente.getDateHeure()), bg, Element.ALIGN_LEFT);
-            ajouterCellule(table, FormatUtils.formatMonnaie(vente.getMontantTotal()), bg, Element.ALIGN_RIGHT);
+            ajouterCellule(table, FormatUtils.formaterMonnaie(vente.getMontantTotal()), bg, Element.ALIGN_RIGHT);
             ajouterCellule(table, vente.isSurOrdonnance() ? "Oui" : "Non", bg, Element.ALIGN_CENTER);
         }
 

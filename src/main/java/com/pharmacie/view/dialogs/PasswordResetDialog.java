@@ -74,7 +74,7 @@ public class PasswordResetDialog extends Dialog<String> {
         ChangeListener<String> validationListener = new ChangeListener<String>() {
             @Override
             public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
-                validateForm(saveButton);
+                validerFormulaire(saveButton);
             }
         };
 
@@ -99,29 +99,29 @@ public class PasswordResetDialog extends Dialog<String> {
         });
     }
 
-    private void validateForm(Button saveButton) {
+    private void validerFormulaire(Button saveButton) {
         String password = passwordField.getText();
         String confirm = confirmField.getText();
 
         if (password.length() < MIN_PASSWORD_LENGTH) {
-            showError("Le mot de passe doit contenir au moins " + MIN_PASSWORD_LENGTH + " caractères");
+            afficherErreur("Le mot de passe doit contenir au moins " + MIN_PASSWORD_LENGTH + " caractères");
             saveButton.setDisable(true);
         } else if (!password.equals(confirm)) {
-            showError("Les mots de passe ne correspondent pas");
+            afficherErreur("Les mots de passe ne correspondent pas");
             saveButton.setDisable(true);
         } else {
-            hideError();
+            masquerErreur();
             saveButton.setDisable(false);
         }
     }
 
-    private void showError(String message) {
+    private void afficherErreur(String message) {
         errorLabel.setText(message);
         errorLabel.setVisible(true);
         errorLabel.setManaged(true);
     }
 
-    private void hideError() {
+    private void masquerErreur() {
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
     }

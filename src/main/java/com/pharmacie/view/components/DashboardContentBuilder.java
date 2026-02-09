@@ -51,20 +51,20 @@ public class DashboardContentBuilder {
      * @param contentArea le conteneur cible
      * @param onRapportPDF action déclenchée par le bouton Rapport PDF (peut être null)
      */
-    public void build(VBox contentArea, EventHandler<ActionEvent> onRapportPDF) {
+    public void construire(VBox contentArea, EventHandler<ActionEvent> onRapportPDF) {
         contentArea.getChildren().clear();
 
-        VBox header = createHeader(onRapportPDF);
-        HBox widgetsRow = createWidgetsRow();
-        GridPane chartsGrid = createChartsGrid();
-        GridPane dataGrid = createDataGrid();
+        VBox header = creerEntete(onRapportPDF);
+        HBox widgetsRow = creerLigneWidgets();
+        GridPane chartsGrid = creerGrilleGraphiques();
+        GridPane dataGrid = creerGrilleDonnees();
 
         contentArea.getChildren().addAll(header, widgetsRow, chartsGrid, dataGrid);
     }
 
     // ========== HEADER ==========
 
-    private VBox createHeader(EventHandler<ActionEvent> onRapportPDF) {
+    private VBox creerEntete(EventHandler<ActionEvent> onRapportPDF) {
         VBox header = new VBox(5);
         header.getStyleClass().add("page-header");
 
@@ -84,7 +84,7 @@ public class DashboardContentBuilder {
         if (onRapportPDF != null) {
             Button btnRapport = new Button("Rapport PDF");
             btnRapport.getStyleClass().addAll("button", "accent");
-            btnRapport.setGraphic(Icons.withSize(Icons.withColor(Icons.orders(), "#FFFFFF"), 14));
+            btnRapport.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.commandes(), "#FFFFFF"), 14));
             btnRapport.setOnAction(onRapportPDF);
             headerRow.getChildren().add(btnRapport);
         }
@@ -95,7 +95,7 @@ public class DashboardContentBuilder {
 
     // ========== WIDGETS ROW ==========
 
-    private HBox createWidgetsRow() {
+    private HBox creerLigneWidgets() {
         HBox row = new HBox(20);
         row.getStyleClass().add("widgets-row");
 
@@ -115,7 +115,7 @@ public class DashboardContentBuilder {
 
     // ========== CHARTS GRID ==========
 
-    private GridPane createChartsGrid() {
+    private GridPane creerGrilleGraphiques() {
         GridPane grid = new GridPane();
         grid.setHgap(20);
         grid.setVgap(20);
@@ -139,7 +139,7 @@ public class DashboardContentBuilder {
 
     // ========== DATA GRID ==========
 
-    private GridPane createDataGrid() {
+    private GridPane creerGrilleDonnees() {
         GridPane grid = new GridPane();
         grid.setHgap(20);
         grid.setVgap(20);
@@ -163,14 +163,14 @@ public class DashboardContentBuilder {
 
         HBox alerteStockBox = new HBox(8);
         alerteStockBox.getStyleClass().add("alert-row");
-        alerteStockBox.getChildren().add(Icons.withColor(Icons.warning(), "#F59E0B"));
+        alerteStockBox.getChildren().add(Icons.avecCouleur(Icons.avertissement(), "#F59E0B"));
         alerteStockLabel = new Label("Stock bas: Chargement...");
         alerteStockLabel.getStyleClass().add("alert-text");
         alerteStockBox.getChildren().add(alerteStockLabel);
 
         HBox alertePeremptionBox = new HBox(8);
         alertePeremptionBox.getStyleClass().add("alert-row");
-        alertePeremptionBox.getChildren().add(Icons.withColor(Icons.calendar(), "#EF4444"));
+        alertePeremptionBox.getChildren().add(Icons.avecCouleur(Icons.calendrier(), "#EF4444"));
         alertePeremptionLabel = new Label("Péremption proche: Chargement...");
         alertePeremptionLabel.getStyleClass().add("alert-text");
         alertePeremptionBox.getChildren().add(alertePeremptionLabel);
@@ -248,23 +248,23 @@ public class DashboardContentBuilder {
     /**
      * Représente une paire nom/valeur pour les graphiques.
      */
-    public static class NameValue {
+    public static class NomValeur {
         private final String name;
         private final double value;
-        public NameValue(String name, double value) { this.name = name; this.value = value; }
-        public String getName() { return name; }
-        public double getValue() { return value; }
+        public NomValeur(String name, double value) { this.name = name; this.value = value; }
+        public String getNom() { return name; }
+        public double getValeur() { return value; }
     }
 
     /**
      * Représente une paire label/valeur pour les séries temporelles.
      */
-    public static class DayValue {
+    public static class JourValeur {
         private final String label;
         private final double value;
-        public DayValue(String label, double value) { this.label = label; this.value = value; }
-        public String getLabel() { return label; }
-        public double getValue() { return value; }
+        public JourValeur(String label, double value) { this.label = label; this.value = value; }
+        public String getLibelle() { return label; }
+        public double getValeur() { return value; }
     }
 
     /**
@@ -272,18 +272,18 @@ public class DashboardContentBuilder {
      *
      * @param data liste de paires label/valeur pour chaque jour
      */
-    public void updateVentesChart(List<DayValue> data) {
+    public void mettreAJourGraphiqueVentes(List<JourValeur> data) {
         if (ventesSeries == null || ventesXAxis == null) {
             return;
         }
         ventesSeries.getData().clear();
         java.util.ArrayList<String> labels = new java.util.ArrayList<String>();
-        for (DayValue dv : data) {
-            labels.add(dv.getLabel());
+        for (JourValeur dv : data) {
+            labels.add(dv.getLibelle());
         }
         ventesXAxis.setCategories(FXCollections.observableArrayList(labels));
-        for (DayValue dv : data) {
-            ventesSeries.getData().add(new XYChart.Data<String, Number>(dv.getLabel(), dv.getValue()));
+        for (JourValeur dv : data) {
+            ventesSeries.getData().add(new XYChart.Data<String, Number>(dv.getLibelle(), dv.getValeur()));
         }
     }
 
@@ -292,19 +292,19 @@ public class DashboardContentBuilder {
      *
      * @param data liste de paires nom/valeur
      */
-    public void updateTopMedicamentsChart(List<NameValue> data) {
+    public void mettreAJourGraphiqueTopMedicaments(List<NomValeur> data) {
         if (topMedicamentsSeries == null || topMedicamentsXAxis == null) {
             return;
         }
         topMedicamentsSeries.getData().clear();
         java.util.ArrayList<String> labels = new java.util.ArrayList<String>();
-        for (NameValue nv : data) {
-            labels.add(shortenLabel(nv.getName(), 14));
+        for (NomValeur nv : data) {
+            labels.add(tronquerLibelle(nv.getNom(), 14));
         }
         topMedicamentsXAxis.setCategories(FXCollections.observableArrayList(labels));
-        for (NameValue nv : data) {
+        for (NomValeur nv : data) {
             topMedicamentsSeries.getData().add(
-                    new XYChart.Data<String, Number>(shortenLabel(nv.getName(), 14), nv.getValue())
+                    new XYChart.Data<String, Number>(tronquerLibelle(nv.getNom(), 14), nv.getValeur())
             );
         }
     }
@@ -314,13 +314,13 @@ public class DashboardContentBuilder {
      *
      * @param data liste de paires nom/valeur
      */
-    public void updateDistributionChart(List<NameValue> data) {
+    public void mettreAJourGraphiqueDistribution(List<NomValeur> data) {
         if (distributionStockChart == null) {
             return;
         }
         distributionStockChart.getData().clear();
-        for (NameValue nv : data) {
-            distributionStockChart.getData().add(new PieChart.Data(nv.getName(), nv.getValue()));
+        for (NomValeur nv : data) {
+            distributionStockChart.getData().add(new PieChart.Data(nv.getNom(), nv.getValeur()));
         }
     }
 
@@ -330,7 +330,7 @@ public class DashboardContentBuilder {
      * @param stocksBas nombre de produits en stock bas
      * @param peremptionProche nombre de produits en péremption proche
      */
-    public void updateAlertes(int stocksBas, int peremptionProche) {
+    public void mettreAJourAlertes(int stocksBas, int peremptionProche) {
         if (alerteStockLabel != null) {
             alerteStockLabel.setText("Stock bas: " + stocksBas + " produit(s)");
         }
@@ -342,24 +342,24 @@ public class DashboardContentBuilder {
     /**
      * Applique les niveaux de stock dans la section correspondante.
      */
-    public void applyStockLevels(List<NameValue> topStock) {
+    public void appliquerNiveauxStock(List<NomValeur> topStock) {
         if (stockLevelsBox == null) {
             return;
         }
         stockLevelsBox.getChildren().clear();
 
         double max = 0.0;
-        for (NameValue nv : topStock) {
-            if (nv.getValue() > max) {
-                max = nv.getValue();
+        for (NomValeur nv : topStock) {
+            if (nv.getValeur() > max) {
+                max = nv.getValeur();
             }
         }
 
         int colorIdx = 0;
-        for (NameValue nv : topStock) {
+        for (NomValeur nv : topStock) {
             double progress = 0.0;
             if (max > 0.0) {
-                progress = nv.getValue() / max;
+                progress = nv.getValeur() / max;
             }
             if (progress < 0.0) {
                 progress = 0.0;
@@ -367,7 +367,7 @@ public class DashboardContentBuilder {
             if (progress > 1.0) {
                 progress = 1.0;
             }
-            stockLevelsBox.getChildren().add(new ProgressItem(nv.getName(), progress, STOCK_PALETTE[colorIdx % STOCK_PALETTE.length]));
+            stockLevelsBox.getChildren().add(new ProgressItem(nv.getNom(), progress, STOCK_PALETTE[colorIdx % STOCK_PALETTE.length]));
             colorIdx++;
         }
 
@@ -381,38 +381,38 @@ public class DashboardContentBuilder {
     /**
      * Configure les icônes du menu du dashboard.
      */
-    public static void setupMenuIcons(
+    public static void configurerIconesMenu(
             StackPane notificationIconContainer,
             Button btnDashboard, Button btnMedicaments, Button btnVentes,
             Button btnStock, Button btnCommandes, Button btnFournisseurs,
             Button btnUtilisateurs, Button logoutBtn) {
 
         if (notificationIconContainer != null) {
-            notificationIconContainer.getChildren().add(Icons.withSize(Icons.withColor(Icons.notification(), GRAY_COLOR), 18));
+            notificationIconContainer.getChildren().add(Icons.avecTaille(Icons.avecCouleur(Icons.notification(), GRAY_COLOR), 18));
         }
         if (btnDashboard != null) {
-            btnDashboard.setGraphic(Icons.withSize(Icons.withColor(Icons.dashboard(), GRAY_COLOR), 16));
+            btnDashboard.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.dashboard(), GRAY_COLOR), 16));
         }
         if (btnMedicaments != null) {
-            btnMedicaments.setGraphic(Icons.withSize(Icons.withColor(Icons.medicament(), GRAY_COLOR), 16));
+            btnMedicaments.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.medicament(), GRAY_COLOR), 16));
         }
         if (btnVentes != null) {
-            btnVentes.setGraphic(Icons.withSize(Icons.withColor(Icons.sales(), GRAY_COLOR), 16));
+            btnVentes.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.ventes(), GRAY_COLOR), 16));
         }
         if (btnStock != null) {
-            btnStock.setGraphic(Icons.withSize(Icons.withColor(Icons.stock(), GRAY_COLOR), 16));
+            btnStock.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.stock(), GRAY_COLOR), 16));
         }
         if (btnCommandes != null) {
-            btnCommandes.setGraphic(Icons.withSize(Icons.withColor(Icons.orders(), GRAY_COLOR), 16));
+            btnCommandes.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.commandes(), GRAY_COLOR), 16));
         }
         if (btnFournisseurs != null) {
-            btnFournisseurs.setGraphic(Icons.withSize(Icons.withColor(Icons.users(), GRAY_COLOR), 16));
+            btnFournisseurs.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.utilisateurs(), GRAY_COLOR), 16));
         }
         if (btnUtilisateurs != null) {
-            btnUtilisateurs.setGraphic(Icons.withSize(Icons.withColor(Icons.users(), GRAY_COLOR), 16));
+            btnUtilisateurs.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.utilisateurs(), GRAY_COLOR), 16));
         }
         if (logoutBtn != null) {
-            logoutBtn.setGraphic(Icons.withSize(Icons.withColor(Icons.logout(), DANGER_COLOR), 16));
+            logoutBtn.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.logout(), DANGER_COLOR), 16));
         }
     }
 
@@ -423,7 +423,7 @@ public class DashboardContentBuilder {
      *
      * @param view le nœud à animer
      */
-    public static void animateContentIn(javafx.scene.Parent view) {
+    public static void animerContenu(javafx.scene.Parent view) {
         try {
             view.setOpacity(0.0);
             javafx.animation.FadeTransition ft = new javafx.animation.FadeTransition(
@@ -439,7 +439,7 @@ public class DashboardContentBuilder {
     /**
      * Tronque un label à la longueur maximale spécifiée.
      */
-    public static String shortenLabel(String label, int max) {
+    public static String tronquerLibelle(String label, int max) {
         if (label == null) {
             return "";
         }

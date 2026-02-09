@@ -73,13 +73,13 @@ public class StockServiceTest extends BaseServiceTest {
         connecterPharmacien();
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock stock = creerStock(medicament, 100, 20, dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         stock.setQuantite(150);
         boolean resultat = service.modifierStock(stock);
 
         assertTrue(resultat);
-        Stock mis_a_jour = stockDao.findById(stock.getId());
+        Stock mis_a_jour = stockDao.trouverParId(stock.getId());
         assertEquals(150, mis_a_jour.getQuantite());
     }
 
@@ -88,7 +88,7 @@ public class StockServiceTest extends BaseServiceTest {
         connecterPharmacien();
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock stock = creerStock(medicament, 100, 20, dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         deconnecter();
         connecterPreparateur();
@@ -102,12 +102,12 @@ public class StockServiceTest extends BaseServiceTest {
         connecterPharmacien();
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock stock = creerStock(medicament, 100, 20, dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         boolean resultat = service.supprimerStock(stock.getId());
 
         assertTrue(resultat);
-        assertNull(stockDao.findById(stock.getId()));
+        assertNull(stockDao.trouverParId(stock.getId()));
     }
 
     @Test(expected = DroitsInsuffisantsException.class)
@@ -115,7 +115,7 @@ public class StockServiceTest extends BaseServiceTest {
         connecterPharmacien();
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock stock = creerStock(medicament, 100, 20, dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         deconnecter();
         connecterPreparateur();
@@ -127,8 +127,8 @@ public class StockServiceTest extends BaseServiceTest {
     @Test
     public void testListerStock() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
-        stockDao.create(creerStock(medicament, 100, 20, dateDansMois(6)));
-        stockDao.create(creerStock(medicament, 50, 20, dateDansMois(3)));
+        stockDao.creer(creerStock(medicament, 100, 20, dateDansMois(6)));
+        stockDao.creer(creerStock(medicament, 50, 20, dateDansMois(3)));
 
         List<Stock> liste = service.listerStock();
 
@@ -140,8 +140,8 @@ public class StockServiceTest extends BaseServiceTest {
         Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Medicament m2 = creerMedicamentEnBase("Ibuprofène", "Ibuprofène");
 
-        stockDao.create(creerStock(m1, 15, 20, dateDansMois(6))); // Bas (15 < 20)
-        stockDao.create(creerStock(m2, 50, 20, dateDansMois(6))); // OK (50 > 20)
+        stockDao.creer(creerStock(m1, 15, 20, dateDansMois(6))); // Bas (15 < 20)
+        stockDao.creer(creerStock(m2, 50, 20, dateDansMois(6))); // OK (50 > 20)
 
         List<Stock> stocksBas = service.listerStocksBas();
 
@@ -154,8 +154,8 @@ public class StockServiceTest extends BaseServiceTest {
         Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Medicament m2 = creerMedicamentEnBase("Ibuprofène", "Ibuprofène");
 
-        stockDao.create(creerStock(m1, 100, 20, dateDansMois(1))); // Proche (1 mois < 3 mois)
-        stockDao.create(creerStock(m2, 100, 20, dateDansMois(6))); // OK (6 mois > 3 mois)
+        stockDao.creer(creerStock(m1, 100, 20, dateDansMois(1))); // Proche (1 mois < 3 mois)
+        stockDao.creer(creerStock(m2, 100, 20, dateDansMois(6))); // OK (6 mois > 3 mois)
 
         List<Stock> stocksProches = service.listerStocksPeremptionProche();
 
@@ -168,8 +168,8 @@ public class StockServiceTest extends BaseServiceTest {
     @Test
     public void testGetQuantiteTotaleDisponible() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
-        stockDao.create(creerStock(medicament, 50, 20, dateDansMois(3)));
-        stockDao.create(creerStock(medicament, 100, 20, dateDansMois(6)));
+        stockDao.creer(creerStock(medicament, 50, 20, dateDansMois(3)));
+        stockDao.creer(creerStock(medicament, 100, 20, dateDansMois(6)));
 
         int total = service.getQuantiteTotaleDisponible(medicament.getId());
 
@@ -179,8 +179,8 @@ public class StockServiceTest extends BaseServiceTest {
     @Test
     public void testGetQuantiteTotaleDisponible_ExclutsPerimes() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
-        stockDao.create(creerStock(medicament, 50, 20, dateDansMois(6)));
-        stockDao.create(creerStock(medicament, 100, 20, datePassee(30))); // Périmé
+        stockDao.creer(creerStock(medicament, 50, 20, dateDansMois(6)));
+        stockDao.creer(creerStock(medicament, 100, 20, datePassee(30))); // Périmé
 
         int total = service.getQuantiteTotaleDisponible(medicament.getId());
 
@@ -193,11 +193,11 @@ public class StockServiceTest extends BaseServiceTest {
     public void testDecrementerStock() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock stock = creerStock(medicament, 100, 20, dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         service.decrementerStock(stock.getId(), 30);
 
-        Stock mis_a_jour = stockDao.findById(stock.getId());
+        Stock mis_a_jour = stockDao.trouverParId(stock.getId());
         assertEquals(70, mis_a_jour.getQuantite());
     }
 
@@ -205,11 +205,11 @@ public class StockServiceTest extends BaseServiceTest {
     public void testIncrementerStock() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock stock = creerStock(medicament, 100, 20, dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         service.incrementerStock(stock.getId(), 50);
 
-        Stock mis_a_jour = stockDao.findById(stock.getId());
+        Stock mis_a_jour = stockDao.trouverParId(stock.getId());
         assertEquals(150, mis_a_jour.getQuantite());
     }
 
@@ -218,14 +218,14 @@ public class StockServiceTest extends BaseServiceTest {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Stock lotProche = creerStock(medicament, 30, 20, dateDansMois(1));
         Stock lotLoin = creerStock(medicament, 50, 20, dateDansMois(6));
-        stockDao.create(lotProche);
-        stockDao.create(lotLoin);
+        stockDao.creer(lotProche);
+        stockDao.creer(lotLoin);
 
         boolean resultat = service.decrementerStockFIFO(medicament.getId(), 40);
 
         assertTrue(resultat);
-        Stock lotProcheApres = stockDao.findById(lotProche.getId());
-        Stock lotLoinApres = stockDao.findById(lotLoin.getId());
+        Stock lotProcheApres = stockDao.trouverParId(lotProche.getId());
+        Stock lotLoinApres = stockDao.trouverParId(lotLoin.getId());
         assertEquals(0, lotProcheApres.getQuantite());
         assertEquals(40, lotLoinApres.getQuantite());
     }
@@ -235,9 +235,9 @@ public class StockServiceTest extends BaseServiceTest {
     @Test
     public void testIsEnAlerte_SousLeSeuil() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
-        stockDao.create(creerStock(medicament, 15, 20, dateDansMois(6)));
+        stockDao.creer(creerStock(medicament, 15, 20, dateDansMois(6)));
 
-        boolean enAlerte = service.isEnAlerte(medicament.getId());
+        boolean enAlerte = service.estEnAlerte(medicament.getId());
 
         assertTrue("Doit être en alerte car 15 < 20", enAlerte);
     }
@@ -245,9 +245,9 @@ public class StockServiceTest extends BaseServiceTest {
     @Test
     public void testIsEnAlerte_AuDessusDuSeuil() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
-        stockDao.create(creerStock(medicament, 50, 20, dateDansMois(6)));
+        stockDao.creer(creerStock(medicament, 50, 20, dateDansMois(6)));
 
-        boolean enAlerte = service.isEnAlerte(medicament.getId());
+        boolean enAlerte = service.estEnAlerte(medicament.getId());
 
         assertFalse("Ne doit pas être en alerte car 50 > 20", enAlerte);
     }
@@ -262,7 +262,7 @@ public class StockServiceTest extends BaseServiceTest {
         m.setDosage("1000mg");
         m.setPrixPublic(3.50);
         m.setNecessiteOrdonnance(false);
-        medicamentDao.create(m);
+        medicamentDao.creer(m);
         return m;
     }
 

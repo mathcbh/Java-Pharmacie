@@ -19,7 +19,7 @@ public class StatistiqueDao {
     private Connection connexion;
 
     public StatistiqueDao() {
-        this.connexion = DatabaseConnection.getInstance().getConnexion();
+        this.connexion = DatabaseConnection.obtenirInstance().getConnexion();
     }
 
     /**

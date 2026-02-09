@@ -12,7 +12,7 @@ public class ValidationUtils {
      * @param text le texte à valider
      * @return true si le texte est un prix valide
      */
-    public static boolean isValidPrice(String text) {
+    public static boolean estPrixValide(String text) {
         if (text == null || text.trim().isEmpty()) {
             return false;
         }
@@ -32,7 +32,7 @@ public class ValidationUtils {
      * @return le prix en double
      * @throws NumberFormatException si le texte n'est pas un nombre valide
      */
-    public static double parsePrice(String text) {
+    public static double extrairePrix(String text) {
         return Double.parseDouble(text.replace(",", "."));
     }
 }

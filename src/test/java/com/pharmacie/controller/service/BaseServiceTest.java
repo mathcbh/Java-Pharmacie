@@ -17,13 +17,13 @@ public abstract class BaseServiceTest extends BaseDaoTest {
     public void setUp() throws Exception {
         super.setUp();
         // Réinitialiser la session avant chaque test
-        SessionManager.resetForTesting();
+        SessionManager.reinitialiserPourTests();
     }
 
     @Override
     public void tearDown() throws Exception {
         // Nettoyer la session après chaque test
-        SessionManager.resetForTesting();
+        SessionManager.reinitialiserPourTests();
         super.tearDown();
     }
 
@@ -37,7 +37,7 @@ public abstract class BaseServiceTest extends BaseDaoTest {
         pharmacien.setPasswordHash(BCrypt.hashpw("admin123", BCrypt.gensalt()));
         pharmacien.setNom("Dupont");
         pharmacien.setPrenom("Jean");
-        SessionManager.getInstance().setUtilisateur(pharmacien);
+        SessionManager.obtenirInstance().setUtilisateur(pharmacien);
         return pharmacien;
     }
 
@@ -51,7 +51,7 @@ public abstract class BaseServiceTest extends BaseDaoTest {
         preparateur.setPasswordHash(BCrypt.hashpw("prep123", BCrypt.gensalt()));
         preparateur.setNom("Martin");
         preparateur.setPrenom("Marie");
-        SessionManager.getInstance().setUtilisateur(preparateur);
+        SessionManager.obtenirInstance().setUtilisateur(preparateur);
         return preparateur;
     }
 
@@ -59,6 +59,6 @@ public abstract class BaseServiceTest extends BaseDaoTest {
      * Déconnecte l'utilisateur courant.
      */
     protected void deconnecter() {
-        SessionManager.getInstance().deconnexion();
+        SessionManager.obtenirInstance().deconnexion();
     }
 }

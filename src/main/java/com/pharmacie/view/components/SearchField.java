@@ -37,7 +37,7 @@ public class SearchField extends HBox {
         setSpacing(0);
 
         // Icône de recherche
-        searchIcon = Icons.withColor(Icons.search(), "#94A3B8");
+        searchIcon = Icons.avecCouleur(Icons.rechercher(), "#94A3B8");
         StackPane iconPane = new StackPane(searchIcon);
         iconPane.getStyleClass().add("search-icon-pane");
         iconPane.setMinWidth(32);
@@ -109,7 +109,7 @@ public class SearchField extends HBox {
     /**
      * Efface le champ.
      */
-    public void clear() {
+    public void effacer() {
         textField.clear();
     }
 
@@ -126,7 +126,7 @@ public class SearchField extends HBox {
      * @param textField le TextField à encapsuler
      * @return le SearchField créé, ou null si le parent n'est pas un HBox/VBox
      */
-    public static SearchField wrap(TextField textField) {
+    public static SearchField encapsuler(TextField textField) {
         if (textField.getParent() == null) return null;
 
         javafx.scene.Parent parent = textField.getParent();

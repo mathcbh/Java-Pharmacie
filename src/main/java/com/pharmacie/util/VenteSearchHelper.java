@@ -25,7 +25,7 @@ public class VenteSearchHelper {
      */
     public static boolean correspond(Vente vente, String lowerSearch, List<LigneVente> lignesVente) {
         // Recherche par date (même format que DateCellFactory)
-        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
+        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_IU);
         if (sdf.format(vente.getDateHeure()).toLowerCase().contains(lowerSearch)) {
             return true;
         }

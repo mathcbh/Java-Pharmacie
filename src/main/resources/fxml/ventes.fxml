@@ -47,7 +47,7 @@
                         <Spinner fx:id="quantiteSpinner" prefWidth="120"/>
                     </VBox>
                     <Button fx:id="addToCartBtn" text="+ Ajouter au panier" styleClass="accent"
-                            onAction="#handleAddToCart">
+                            onAction="#handleAjouterAuPanier">
                         <tooltip><Tooltip text="Ajouter le médicament au panier"/></tooltip>
                     </Button>
                 </HBox>
@@ -76,7 +76,7 @@
                         <tooltip><Tooltip text="Vider tout le panier"/></tooltip>
                     </Button>
                     <Button fx:id="validateBtn" text="Valider la vente" styleClass="success button-lg"
-                            onAction="#handleValidateSale">
+                            onAction="#handleValiderVente">
                         <tooltip><Tooltip text="Valider et enregistrer la vente"/></tooltip>
                         <HBox.margin><Insets left="16"/></HBox.margin>
                     </Button>

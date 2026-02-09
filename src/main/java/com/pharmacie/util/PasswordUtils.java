@@ -13,7 +13,7 @@ public class PasswordUtils {
      * @param password le mot de passe en clair
      * @return le hash BCrypt du mot de passe
      */
-    public static String hashPassword(String password) {
+    public static String hacherMotDePasse(String password) {
         return BCrypt.hashpw(password, BCrypt.gensalt());
     }
 
@@ -24,7 +24,7 @@ public class PasswordUtils {
      * @param hash le hash BCrypt à vérifier
      * @return true si le mot de passe correspond, false sinon
      */
-    public static boolean checkPassword(String password, String hash) {
+    public static boolean verifierMotDePasse(String password, String hash) {
         return BCrypt.checkpw(password, hash);
     }
 }

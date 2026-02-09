@@ -20,7 +20,7 @@ public class SessionManager {
      *
      * @return l'instance unique
      */
-    public static synchronized SessionManager getInstance() {
+    public static synchronized SessionManager obtenirInstance() {
         if (instance == null) {
             instance = new SessionManager();
         }
@@ -65,7 +65,7 @@ public class SessionManager {
      * Réinitialise l'instance pour les tests unitaires.
      * NE PAS UTILISER EN PRODUCTION.
      */
-    public static synchronized void resetForTesting() {
+    public static synchronized void reinitialiserPourTests() {
         if (instance != null) {
             instance.utilisateurCourant = null;
         }

@@ -30,11 +30,11 @@ public class VenteResultat {
         return alertesStockBas;
     }
 
-    public void addAlerteStockBas(String nomMedicament) {
+    public void ajouterAlerteStockBas(String nomMedicament) {
         this.alertesStockBas.add(nomMedicament);
     }
 
-    public boolean hasAlertes() {
+    public boolean aDesAlertes() {
         return !alertesStockBas.isEmpty();
     }
 }

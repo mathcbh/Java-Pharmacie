@@ -93,7 +93,7 @@ public class StockDialog extends Dialog<Stock> {
             }
             quantiteSpinner.getValueFactory().setValue(stock.getQuantite());
             seuilSpinner.getValueFactory().setValue(stock.getSeuilMinimum());
-            peremptionPicker.setValue(DateFormatConstants.toLocalDate(stock.getDatePeremption()));
+            peremptionPicker.setValue(DateFormatConstants.versLocalDate(stock.getDatePeremption()));
         }
 
         grid.add(new Label("Médicament *"), 0, 0);
@@ -114,23 +114,23 @@ public class StockDialog extends Dialog<Stock> {
         medicamentCombo.valueProperty().addListener(new ChangeListener<Medicament>() {
             @Override
             public void changed(ObservableValue<? extends Medicament> obs, Medicament old, Medicament newVal) {
-                validateForm(saveButton);
+                validerFormulaire(saveButton);
             }
         });
         peremptionPicker.valueProperty().addListener(new ChangeListener<LocalDate>() {
             @Override
             public void changed(ObservableValue<? extends LocalDate> obs, LocalDate old, LocalDate newVal) {
-                validateForm(saveButton);
+                validerFormulaire(saveButton);
             }
         });
 
-        validateForm(saveButton);
+        validerFormulaire(saveButton);
 
         setResultConverter(new Callback<ButtonType, Stock>() {
             @Override
             public Stock call(ButtonType dialogButton) {
                 if (dialogButton == saveButtonType) {
-                    return createStock();
+                    return creerStock();
                 }
                 return null;
             }
@@ -144,13 +144,13 @@ public class StockDialog extends Dialog<Stock> {
         });
     }
 
-    private void validateForm(Button saveButton) {
+    private void validerFormulaire(Button saveButton) {
         boolean valid = medicamentCombo.getValue() != null
             && peremptionPicker.getValue() != null;
         saveButton.setDisable(!valid);
     }
 
-    private Stock createStock() {
+    private Stock creerStock() {
         Stock s = new Stock();
         if (stock != null) {
             s.setId(stock.getId());
@@ -158,7 +158,7 @@ public class StockDialog extends Dialog<Stock> {
         s.setMedicament(medicamentCombo.getValue());
         s.setQuantite(quantiteSpinner.getValue());
         s.setSeuilMinimum(seuilSpinner.getValue());
-        s.setDatePeremption(DateFormatConstants.toDate(peremptionPicker.getValue()));
+        s.setDatePeremption(DateFormatConstants.versDate(peremptionPicker.getValue()));
         return s;
     }
 }

@@ -113,13 +113,13 @@ public class CommandeServiceTest extends BaseServiceTest {
         Commande commande = creerCommandeEnBase();
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         LigneCommande ligne = creerLigneCommande(commande, medicament, 100, 2.50);
-        ligneCommandeDao.create(ligne);
+        ligneCommandeDao.creer(ligne);
 
         ligne.setQuantite(150);
         boolean resultat = service.modifierLigneCommande(ligne);
 
         assertTrue(resultat);
-        LigneCommande mis_a_jour = ligneCommandeDao.findById(ligne.getId());
+        LigneCommande mis_a_jour = ligneCommandeDao.trouverParId(ligne.getId());
         assertEquals(150, mis_a_jour.getQuantite());
     }
 
@@ -129,12 +129,12 @@ public class CommandeServiceTest extends BaseServiceTest {
         Commande commande = creerCommandeEnBase();
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
         LigneCommande ligne = creerLigneCommande(commande, medicament, 100, 2.50);
-        ligneCommandeDao.create(ligne);
+        ligneCommandeDao.creer(ligne);
 
         boolean resultat = service.supprimerLigneCommande(ligne.getId());
 
         assertTrue(resultat);
-        assertNull(ligneCommandeDao.findById(ligne.getId()));
+        assertNull(ligneCommandeDao.trouverParId(ligne.getId()));
     }
 
     // ==================== Tests réceptionner commande ====================
@@ -151,7 +151,7 @@ public class CommandeServiceTest extends BaseServiceTest {
         service.receptionnerCommande(commande.getId(), lignes);
 
         // Vérifier le statut de la commande
-        Commande mis_a_jour = commandeDao.findById(commande.getId());
+        Commande mis_a_jour = commandeDao.trouverParId(commande.getId());
         assertEquals(StatutCommande.RECUE.name(), mis_a_jour.getStatut());
         assertNotNull(mis_a_jour.getDateReception());
 
@@ -181,7 +181,7 @@ public class CommandeServiceTest extends BaseServiceTest {
         Commande commande = creerCommandeEnBase();
         commande.setStatut(StatutCommande.RECUE.name());
         commande.setDateReception(new Date());
-        commandeDao.update(commande);
+        commandeDao.modifier(commande);
 
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
 
@@ -196,7 +196,7 @@ public class CommandeServiceTest extends BaseServiceTest {
         connecterPharmacien();
         Commande commande = creerCommandeEnBase();
         commande.setStatut(StatutCommande.ANNULEE.name());
-        commandeDao.update(commande);
+        commandeDao.modifier(commande);
 
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
 
@@ -227,7 +227,7 @@ public class CommandeServiceTest extends BaseServiceTest {
         stockExistant.setQuantite(50);
         stockExistant.setSeuilMinimum(20);
         stockExistant.setDatePeremption(datePeremption);
-        stockDao.create(stockExistant);
+        stockDao.creer(stockExistant);
 
         List<LigneCommandeDto> lignes = new ArrayList<LigneCommandeDto>();
         lignes.add(new LigneCommandeDto(medicament.getId(), 100, 2.50, datePeremption, 20));
@@ -259,8 +259,8 @@ public class CommandeServiceTest extends BaseServiceTest {
         Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Medicament m2 = creerMedicamentEnBase("Ibuprofène", "Ibuprofène");
 
-        ligneCommandeDao.create(creerLigneCommande(commande, m1, 100, 2.50));
-        ligneCommandeDao.create(creerLigneCommande(commande, m2, 50, 3.00));
+        ligneCommandeDao.creer(creerLigneCommande(commande, m1, 100, 2.50));
+        ligneCommandeDao.creer(creerLigneCommande(commande, m2, 50, 3.00));
 
         List<LigneCommande> lignes = service.listerLignesCommande(commande.getId());
 
@@ -278,7 +278,7 @@ public class CommandeServiceTest extends BaseServiceTest {
         boolean resultat = service.modifierCommande(commande);
 
         assertTrue(resultat);
-        Commande mis_a_jour = commandeDao.findById(commande.getId());
+        Commande mis_a_jour = commandeDao.trouverParId(commande.getId());
         assertEquals(StatutCommande.ANNULEE.name(), mis_a_jour.getStatut());
     }
 
@@ -290,7 +290,7 @@ public class CommandeServiceTest extends BaseServiceTest {
         boolean resultat = service.supprimerCommande(commande.getId());
 
         assertTrue(resultat);
-        assertNull(commandeDao.findById(commande.getId()));
+        assertNull(commandeDao.trouverParId(commande.getId()));
     }
 
     @Test(expected = DroitsInsuffisantsException.class)
@@ -310,7 +310,7 @@ public class CommandeServiceTest extends BaseServiceTest {
         f.setNom(nom);
         f.setContact(contact);
         f.setAdresse(adresse);
-        fournisseurDao.create(f);
+        fournisseurDao.creer(f);
         return f;
     }
 
@@ -325,7 +325,7 @@ public class CommandeServiceTest extends BaseServiceTest {
     private Commande creerCommandeEnBase() throws SQLException {
         Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "contact", "adresse");
         Commande commande = creerCommande(fournisseur);
-        commandeDao.create(commande);
+        commandeDao.creer(commande);
         return commande;
     }
 
@@ -337,7 +337,7 @@ public class CommandeServiceTest extends BaseServiceTest {
         m.setDosage("1000mg");
         m.setPrixPublic(3.50);
         m.setNecessiteOrdonnance(false);
-        medicamentDao.create(m);
+        medicamentDao.creer(m);
         return m;
     }
 

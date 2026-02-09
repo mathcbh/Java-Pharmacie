@@ -79,7 +79,7 @@ public class FournisseurDialog extends Dialog<Fournisseur> {
         ChangeListener<String> validationListener = new ChangeListener<String>() {
             @Override
             public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
-                validateForm(saveButton);
+                validerFormulaire(saveButton);
             }
         };
 
@@ -87,13 +87,13 @@ public class FournisseurDialog extends Dialog<Fournisseur> {
         contactField.textProperty().addListener(validationListener);
         adresseField.textProperty().addListener(validationListener);
 
-        validateForm(saveButton);
+        validerFormulaire(saveButton);
 
         setResultConverter(new Callback<ButtonType, Fournisseur>() {
             @Override
             public Fournisseur call(ButtonType dialogButton) {
                 if (dialogButton == saveButtonType) {
-                    return createFournisseur();
+                    return creerFournisseur();
                 }
                 return null;
             }
@@ -107,7 +107,7 @@ public class FournisseurDialog extends Dialog<Fournisseur> {
         });
     }
 
-    private void validateForm(Button saveButton) {
+    private void validerFormulaire(Button saveButton) {
         boolean valid = !nomField.getText().trim().isEmpty()
             && !contactField.getText().trim().isEmpty()
             && !adresseField.getText().trim().isEmpty();
@@ -115,7 +115,7 @@ public class FournisseurDialog extends Dialog<Fournisseur> {
         saveButton.setDisable(!valid);
     }
 
-    private Fournisseur createFournisseur() {
+    private Fournisseur creerFournisseur() {
         Fournisseur f = new Fournisseur();
         if (fournisseur != null) {
             f.setId(fournisseur.getId());

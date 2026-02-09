@@ -16,7 +16,7 @@ public class StatutStockCell<S> extends TableCell<S, String> {
     /**
      * Retourne une CellFactory prête à l'emploi pour les colonnes de statut stock.
      */
-    public static <S> Callback<TableColumn<S, String>, TableCell<S, String>> factory() {
+    public static <S> Callback<TableColumn<S, String>, TableCell<S, String>> fabrique() {
         return new Callback<TableColumn<S, String>, TableCell<S, String>>() {
             @Override
             public TableCell<S, String> call(TableColumn<S, String> col) {

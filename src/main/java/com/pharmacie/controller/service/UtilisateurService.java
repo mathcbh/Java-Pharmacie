@@ -35,12 +35,12 @@ public class UtilisateurService extends AbstractCrudService<Utilisateur> {
             throws SQLException, DroitsInsuffisantsException, EnregistrementsLiesException {
         SecurityUtils.verifierDroitsPharmacien(getContexteSecurite());
 
-        Utilisateur utilisateurCourant = SessionManager.getInstance().getUtilisateur();
+        Utilisateur utilisateurCourant = SessionManager.obtenirInstance().getUtilisateur();
         if (utilisateurCourant != null && utilisateurCourant.getId().equals(id)) {
             throw new IllegalArgumentException("Vous ne pouvez pas supprimer votre propre compte");
         }
 
-        return dao.delete(id);
+        return dao.supprimer(id);
     }
 
     /**
@@ -91,7 +91,7 @@ public class UtilisateurService extends AbstractCrudService<Utilisateur> {
 
         SecurityUtils.verifierDroitsPharmacien(getContexteSecurite());
 
-        Utilisateur utilisateur = dao.findById(utilisateurId);
+        Utilisateur utilisateur = dao.trouverParId(utilisateurId);
         if (utilisateur == null) {
             throw new IllegalArgumentException("Utilisateur introuvable: " + utilisateurId);
         }
@@ -99,7 +99,7 @@ public class UtilisateurService extends AbstractCrudService<Utilisateur> {
         String passwordHash = BCrypt.hashpw(nouveauMotDePasse, BCrypt.gensalt());
         utilisateur.setPasswordHash(passwordHash);
 
-        return dao.update(utilisateur);
+        return dao.modifier(utilisateur);
     }
 
     /**

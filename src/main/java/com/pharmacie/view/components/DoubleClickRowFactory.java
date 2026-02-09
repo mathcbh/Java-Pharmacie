@@ -14,21 +14,21 @@ import javafx.util.Callback;
  */
 public class DoubleClickRowFactory<S> implements Callback<TableView<S>, TableRow<S>> {
 
-    private final RowAction<S> action;
+    private final ActionLigne<S> action;
 
     /**
      * Interface fonctionnelle pour l'action à exécuter au double-clic.
      *
      * @param <S> le type de l'élément de la ligne
      */
-    public interface RowAction<S> {
-        void execute(S item);
+    public interface ActionLigne<S> {
+        void executer(S item);
     }
 
     /**
      * @param action l'action à exécuter quand l'utilisateur double-clique sur une ligne
      */
-    public DoubleClickRowFactory(RowAction<S> action) {
+    public DoubleClickRowFactory(ActionLigne<S> action) {
         this.action = action;
     }
 
@@ -39,7 +39,7 @@ public class DoubleClickRowFactory<S> implements Callback<TableView<S>, TableRow
             @Override
             public void handle(MouseEvent event) {
                 if (event.getClickCount() == 2 && !row.isEmpty()) {
-                    action.execute(row.getItem());
+                    action.executer(row.getItem());
                 }
             }
         });

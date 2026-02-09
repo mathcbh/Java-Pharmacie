@@ -42,7 +42,7 @@ public class ChangerMotDePasseDialog extends Dialog<String[]> {
         }
 
         // Icône dans le header
-        setGraphic(Icons.withColor(Icons.users(), "#059669"));
+        setGraphic(Icons.avecCouleur(Icons.utilisateurs(), "#059669"));
 
         ButtonType validerButtonType = new ButtonType("Valider", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(validerButtonType, ButtonType.CANCEL);
@@ -90,7 +90,7 @@ public class ChangerMotDePasseDialog extends Dialog<String[]> {
         ChangeListener<String> validationListener = new ChangeListener<String>() {
             @Override
             public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
-                validateForm(validerButton);
+                validerFormulaire(validerButton);
             }
         };
 
@@ -122,34 +122,34 @@ public class ChangerMotDePasseDialog extends Dialog<String[]> {
     /**
      * Valide le formulaire et active/désactive le bouton de validation.
      */
-    private void validateForm(Button validerButton) {
+    private void validerFormulaire(Button validerButton) {
         String ancien = ancienMdpField.getText();
         String nouveau = nouveauMdpField.getText();
         String confirm = confirmMdpField.getText();
 
         if (ancien == null || ancien.isEmpty()) {
-            showError("L'ancien mot de passe est requis");
+            afficherErreur("L'ancien mot de passe est requis");
             validerButton.setDisable(true);
         } else if (nouveau == null || nouveau.length() < MIN_PASSWORD_LENGTH) {
-            showError("Le nouveau mot de passe doit contenir au moins "
+            afficherErreur("Le nouveau mot de passe doit contenir au moins "
                     + MIN_PASSWORD_LENGTH + " caractères");
             validerButton.setDisable(true);
         } else if (!nouveau.equals(confirm)) {
-            showError("Les mots de passe ne correspondent pas");
+            afficherErreur("Les mots de passe ne correspondent pas");
             validerButton.setDisable(true);
         } else {
-            hideError();
+            masquerErreur();
             validerButton.setDisable(false);
         }
     }
 
-    private void showError(String message) {
+    private void afficherErreur(String message) {
         errorLabel.setText(message);
         errorLabel.setVisible(true);
         errorLabel.setManaged(true);
     }
 
-    private void hideError() {
+    private void masquerErreur() {
         errorLabel.setVisible(false);
         errorLabel.setManaged(false);
     }

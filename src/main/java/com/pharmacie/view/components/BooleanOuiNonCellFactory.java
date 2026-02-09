@@ -13,27 +13,27 @@ import javafx.util.Callback;
  */
 public class BooleanOuiNonCellFactory<S> implements Callback<TableColumn.CellDataFeatures<S, String>, ObservableValue<String>> {
 
-    private final BooleanExtractor<S> extractor;
+    private final ExtracteurBooleen<S> extractor;
 
     /**
      * Interface fonctionnelle pour extraire la valeur booléenne d'un objet.
      *
      * @param <S> le type de l'objet source
      */
-    public interface BooleanExtractor<S> {
-        boolean extract(S item);
+    public interface ExtracteurBooleen<S> {
+        boolean extraire(S item);
     }
 
     /**
      * @param extractor extracteur de la valeur booléenne depuis l'objet de la ligne
      */
-    public BooleanOuiNonCellFactory(BooleanExtractor<S> extractor) {
+    public BooleanOuiNonCellFactory(ExtracteurBooleen<S> extractor) {
         this.extractor = extractor;
     }
 
     @Override
     public ObservableValue<String> call(TableColumn.CellDataFeatures<S, String> cellData) {
-        boolean value = extractor.extract(cellData.getValue());
+        boolean value = extractor.extraire(cellData.getValue());
         return new SimpleStringProperty(value ? "Oui" : "Non");
     }
 }

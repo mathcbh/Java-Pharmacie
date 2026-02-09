@@ -124,7 +124,7 @@ public class DashboardController {
     private final ExecutorService executor = ExecutorFactory.creerExecutor(3);
 
     public DashboardController() {
-        this.sessionManager = SessionManager.getInstance();
+        this.sessionManager = SessionManager.obtenirInstance();
         this.authentificationService = new AuthentificationService();
         this.alerteService = new AlerteService();
         this.dashboardService = new DashboardService();
@@ -133,13 +133,13 @@ public class DashboardController {
 
     @FXML
     public void initialize() {
-        setupIcons();
-        setupThemeToggle();
-        setupSidebarToggle();
-        setupDrawerClip();
-        setupUser();
-        setupMenuSelection();
-        setupSearch();
+        configurerIcones();
+        configurerTheme();
+        configurerSidebar();
+        configurerDecoupageDrawer();
+        configurerUtilisateur();
+        configurerSelectionMenu();
+        configurerRecherche();
         afficherDashboardContent();
         chargerAlertes();
 
@@ -149,12 +149,12 @@ public class DashboardController {
                 if (contentArea.getScene() != null) {
                     javafx.scene.Parent root = contentArea.getScene().getRoot();
                     if (root instanceof StackPane) {
-                        com.pharmacie.view.components.Toast.setDefaultContainer((StackPane) root);
+                        com.pharmacie.view.components.Toast.definirConteneurParDefaut((StackPane) root);
                     } else {
                         // Wrap root in StackPane for toast support
                         StackPane wrapper = new StackPane(root);
                         contentArea.getScene().setRoot(wrapper);
-                        com.pharmacie.view.components.Toast.setDefaultContainer(wrapper);
+                        com.pharmacie.view.components.Toast.definirConteneurParDefaut(wrapper);
                     }
                 }
             }
@@ -202,31 +202,31 @@ public class DashboardController {
         });
     }
 
-    private void setupIcons() {
-        DashboardContentBuilder.setupMenuIcons(
+    private void configurerIcones() {
+        DashboardContentBuilder.configurerIconesMenu(
                 notificationIconContainer,
                 btnDashboard, btnMedicaments, btnVentes,
                 btnStock, btnCommandes, btnFournisseurs,
                 btnUtilisateurs, logoutBtn);
     }
 
-    private void setupThemeToggle() {
+    private void configurerTheme() {
         if (rootContainer == null || themeToggleBtn == null) {
             return;
         }
         darkModeEnabled = preferences.getBoolean(PREF_DARK_MODE, false);
-        applyTheme(darkModeEnabled);
+        appliquerTheme(darkModeEnabled);
         themeToggleBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent event) {
                 darkModeEnabled = !darkModeEnabled;
-                applyTheme(darkModeEnabled);
+                appliquerTheme(darkModeEnabled);
                 preferences.putBoolean(PREF_DARK_MODE, darkModeEnabled);
             }
         });
     }
 
-    private void applyTheme(boolean darkEnabled) {
+    private void appliquerTheme(boolean darkEnabled) {
         if (rootContainer == null) {
             return;
         }
@@ -238,16 +238,16 @@ public class DashboardController {
         } else {
             styleClasses.remove(DARK_THEME_CLASS);
         }
-        updateThemeToggleAppearance();
+        mettreAJourApparenceTheme();
     }
 
-    private void updateThemeToggleAppearance() {
+    private void mettreAJourApparenceTheme() {
         if (themeToggleBtn == null) {
             return;
         }
         Node icon = darkModeEnabled
-                ? Icons.withSize(Icons.withColor(Icons.sun(), "#FBBF24"), 16)
-                : Icons.withSize(Icons.withColor(Icons.moon(), "#475569"), 16);
+                ? Icons.avecTaille(Icons.avecCouleur(Icons.soleil(), "#FBBF24"), 16)
+                : Icons.avecTaille(Icons.avecCouleur(Icons.lune(), "#475569"), 16);
         themeToggleBtn.setGraphic(icon);
         Tooltip tooltip = themeToggleBtn.getTooltip();
         if (tooltip == null) {
@@ -257,7 +257,7 @@ public class DashboardController {
         tooltip.setText(darkModeEnabled ? "Passer en mode clair" : "Passer en mode sombre");
     }
 
-    private void setupUser() {
+    private void configurerUtilisateur() {
         Utilisateur utilisateur = sessionManager.getUtilisateur();
 
         if (utilisateur != null) {
@@ -279,16 +279,16 @@ public class DashboardController {
 
             // Hide admin menus for non-pharmaciens
             PermissionHelper.masquerSiNonAutorise(
-                    SecurityUtils.isPharmacien(), btnUtilisateurs, btnFournisseurs, sectionAdmin);
+                    SecurityUtils.estPharmacien(), btnUtilisateurs, btnFournisseurs, sectionAdmin);
         }
     }
 
-    private void setupMenuSelection() {
+    private void configurerSelectionMenu() {
         currentSelectedMenu = btnDashboard;
         MenuHelper.selectionnerBouton(null, btnDashboard);
     }
 
-    private void selectMenu(Button btn, String breadcrumb) {
+    private void selectionnerMenu(Button btn, String breadcrumb) {
         MenuHelper.selectionnerBouton(currentSelectedMenu, btn);
         currentSelectedMenu = btn;
         breadcrumbLabel.setText(breadcrumb);
@@ -297,9 +297,9 @@ public class DashboardController {
         }
     }
 
-    private void setupSearch() {
+    private void configurerRecherche() {
         if (searchField != null) {
-            final Button[] boutonsRestreints = SecurityUtils.isPharmacien()
+            final Button[] boutonsRestreints = SecurityUtils.estPharmacien()
                     ? new Button[0]
                     : new Button[]{btnUtilisateurs, btnFournisseurs};
             searchField.textProperty().addListener(new ChangeListener<String>() {
@@ -308,7 +308,7 @@ public class DashboardController {
                     MenuHelper.filtrerBoutons(menuContainer, newVal, boutonsRestreints);
                 }
             });
-            com.pharmacie.view.components.SearchField.wrap(searchField);
+            com.pharmacie.view.components.SearchField.encapsuler(searchField);
         }
     }
 
@@ -317,7 +317,7 @@ public class DashboardController {
     private void afficherDashboardContent() {
         dashboardBuilder = new DashboardContentBuilder();
         EventHandler<ActionEvent> onRapportPDF = null;
-        if (SecurityUtils.isPharmacien()) {
+        if (SecurityUtils.estPharmacien()) {
             onRapportPDF = new EventHandler<ActionEvent>() {
                 @Override
                 public void handle(ActionEvent event) {
@@ -325,13 +325,13 @@ public class DashboardController {
                 }
             };
         }
-        dashboardBuilder.build(contentArea, onRapportPDF);
-        setupWidgetClicks();
+        dashboardBuilder.construire(contentArea, onRapportPDF);
+        configurerClicsWidgets();
         chargerDashboardDonnees();
-        DashboardContentBuilder.animateContentIn(contentArea);
+        DashboardContentBuilder.animerContenu(contentArea);
     }
 
-    private void setupWidgetClicks() {
+    private void configurerClicsWidgets() {
         if (dashboardBuilder.getMedicamentsWidget() != null) {
             dashboardBuilder.getMedicamentsWidget().getStyleClass().add("widget-card-clickable");
             dashboardBuilder.getMedicamentsWidget().setOnMouseClicked(new javafx.event.EventHandler<javafx.scene.input.MouseEvent>() {
@@ -377,15 +377,15 @@ public class DashboardController {
                 try {
                     final int nbMedicaments = dashboardService.compterMedicaments();
                     final double caJour = dashboardService.chiffreAffairesDuJour();
-                    final java.util.List<DashboardService.DayValue> ca7j = dashboardService.chiffreAffairesDerniersJours(7);
-                    final java.util.List<DashboardService.NameValue> topVentes = dashboardService.topMedicamentsVendus(5);
-                    final java.util.List<DashboardService.NameValue> stockFormes = dashboardService.stockParFormeGalenique();
-                    final java.util.List<DashboardService.NameValue> topStock = dashboardService.topStockMedicaments(5);
+                    final java.util.List<DashboardService.JourValeur> ca7j = dashboardService.chiffreAffairesDerniersJours(7);
+                    final java.util.List<DashboardService.NomValeur> topVentes = dashboardService.topMedicamentsVendus(5);
+                    final java.util.List<DashboardService.NomValeur> stockFormes = dashboardService.stockParFormeGalenique();
+                    final java.util.List<DashboardService.NomValeur> topStock = dashboardService.topStockMedicaments(5);
 
                     Platform.runLater(new Runnable() {
                         @Override
                         public void run() {
-                            applyDashboardData(nbMedicaments, caJour, ca7j, topVentes, stockFormes, topStock);
+                            appliquerDonneesDashboard(nbMedicaments, caJour, ca7j, topVentes, stockFormes, topStock);
                         }
                     });
                 } catch (Exception e) {
@@ -395,45 +395,45 @@ public class DashboardController {
         });
     }
 
-    private void applyDashboardData(
+    private void appliquerDonneesDashboard(
             int nbMedicaments,
             double caJour,
-            java.util.List<DashboardService.DayValue> ca7j,
-            java.util.List<DashboardService.NameValue> topVentes,
-            java.util.List<DashboardService.NameValue> stockFormes,
-            java.util.List<DashboardService.NameValue> topStock
+            java.util.List<DashboardService.JourValeur> ca7j,
+            java.util.List<DashboardService.NomValeur> topVentes,
+            java.util.List<DashboardService.NomValeur> stockFormes,
+            java.util.List<DashboardService.NomValeur> topStock
     ) {
         if (dashboardBuilder.getMedicamentsWidget() != null) {
             dashboardBuilder.getMedicamentsWidget().setValue(String.valueOf(nbMedicaments));
         }
         if (dashboardBuilder.getVentesWidget() != null) {
-            dashboardBuilder.getVentesWidget().setValue(FormatUtils.formatMonnaieEntiere(caJour));
+            dashboardBuilder.getVentesWidget().setValue(FormatUtils.formaterMonnaieEntiere(caJour));
         }
 
         // Convertir les données service en types builder
-        java.util.List<DashboardContentBuilder.DayValue> ventesData = new java.util.ArrayList<DashboardContentBuilder.DayValue>();
-        for (DashboardService.DayValue dv : ca7j) {
-            ventesData.add(new DashboardContentBuilder.DayValue(dv.getLabel(), dv.getValue()));
+        java.util.List<DashboardContentBuilder.JourValeur> ventesData = new java.util.ArrayList<DashboardContentBuilder.JourValeur>();
+        for (DashboardService.JourValeur dv : ca7j) {
+            ventesData.add(new DashboardContentBuilder.JourValeur(dv.getLibelle(), dv.getValeur()));
         }
-        dashboardBuilder.updateVentesChart(ventesData);
+        dashboardBuilder.mettreAJourGraphiqueVentes(ventesData);
 
-        java.util.List<DashboardContentBuilder.NameValue> topData = new java.util.ArrayList<DashboardContentBuilder.NameValue>();
-        for (DashboardService.NameValue nv : topVentes) {
-            topData.add(new DashboardContentBuilder.NameValue(nv.getName(), nv.getValue()));
+        java.util.List<DashboardContentBuilder.NomValeur> topData = new java.util.ArrayList<DashboardContentBuilder.NomValeur>();
+        for (DashboardService.NomValeur nv : topVentes) {
+            topData.add(new DashboardContentBuilder.NomValeur(nv.getNom(), nv.getValeur()));
         }
-        dashboardBuilder.updateTopMedicamentsChart(topData);
+        dashboardBuilder.mettreAJourGraphiqueTopMedicaments(topData);
 
-        java.util.List<DashboardContentBuilder.NameValue> stockFormesData = new java.util.ArrayList<DashboardContentBuilder.NameValue>();
-        for (DashboardService.NameValue nv : stockFormes) {
-            stockFormesData.add(new DashboardContentBuilder.NameValue(nv.getName(), nv.getValue()));
+        java.util.List<DashboardContentBuilder.NomValeur> stockFormesData = new java.util.ArrayList<DashboardContentBuilder.NomValeur>();
+        for (DashboardService.NomValeur nv : stockFormes) {
+            stockFormesData.add(new DashboardContentBuilder.NomValeur(nv.getNom(), nv.getValeur()));
         }
-        dashboardBuilder.updateDistributionChart(stockFormesData);
+        dashboardBuilder.mettreAJourGraphiqueDistribution(stockFormesData);
 
-        java.util.List<DashboardContentBuilder.NameValue> stockLevelsData = new java.util.ArrayList<DashboardContentBuilder.NameValue>();
-        for (DashboardService.NameValue nv : topStock) {
-            stockLevelsData.add(new DashboardContentBuilder.NameValue(nv.getName(), nv.getValue()));
+        java.util.List<DashboardContentBuilder.NomValeur> stockLevelsData = new java.util.ArrayList<DashboardContentBuilder.NomValeur>();
+        for (DashboardService.NomValeur nv : topStock) {
+            stockLevelsData.add(new DashboardContentBuilder.NomValeur(nv.getNom(), nv.getValeur()));
         }
-        dashboardBuilder.applyStockLevels(stockLevelsData);
+        dashboardBuilder.appliquerNiveauxStock(stockLevelsData);
     }
 
     // ========== ALERTS LOADING ==========
@@ -470,7 +470,7 @@ public class DashboardController {
 
         // Update alert labels via builder
         if (dashboardBuilder != null) {
-            dashboardBuilder.updateAlertes(stocksBas.size(), peremptionProche.size());
+            dashboardBuilder.mettreAJourAlertes(stocksBas.size(), peremptionProche.size());
         }
     }
 
@@ -483,8 +483,8 @@ public class DashboardController {
      * @param menuBtn Bouton du menu à sélectionner
      * @param breadcrumb Texte du fil d'Ariane
      */
-    private void loadView(String fxmlPath, Button menuBtn, String breadcrumb) {
-        selectMenu(menuBtn, breadcrumb);
+    private void chargerVue(String fxmlPath, Button menuBtn, String breadcrumb) {
+        selectionnerMenu(menuBtn, breadcrumb);
         // Fade out current content then load new view
         if (!contentArea.getChildren().isEmpty()) {
             final javafx.scene.Node oldContent = contentArea.getChildren().get(0);
@@ -495,23 +495,23 @@ public class DashboardController {
             fadeOut.setOnFinished(new EventHandler<ActionEvent>() {
                 @Override
                 public void handle(ActionEvent e) {
-                    loadViewContent(path);
+                    chargerContenuVue(path);
                 }
             });
             fadeOut.play();
             return;
         }
-        loadViewContent(fxmlPath);
+        chargerContenuVue(fxmlPath);
     }
 
-    private void loadViewContent(String fxmlPath) {
+    private void chargerContenuVue(String fxmlPath) {
         contentArea.getChildren().clear();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
             Parent view = loader.load();
             VBox.setVgrow(view, Priority.ALWAYS);
             contentArea.getChildren().add(view);
-            DashboardContentBuilder.animateContentIn(view);
+            DashboardContentBuilder.animerContenu(view);
         } catch (IOException e) {
             System.err.println("Erreur lors du chargement de " + fxmlPath + ": " + e.getMessage());
         }
@@ -519,40 +519,40 @@ public class DashboardController {
 
     @FXML
     private void afficherDashboard() {
-        selectMenu(btnDashboard, "Dashboard");
+        selectionnerMenu(btnDashboard, "Dashboard");
         afficherDashboardContent();
-        alerteService.reset();
+        alerteService.reinitialiser();
         chargerAlertes();
     }
 
     @FXML
     private void afficherMedicaments() {
-        loadView("/fxml/medicaments.fxml", btnMedicaments, "Médicaments");
+        chargerVue("/fxml/medicaments.fxml", btnMedicaments, "Médicaments");
     }
 
     @FXML
     private void afficherVentes() {
-        loadView("/fxml/ventes.fxml", btnVentes, "Ventes");
+        chargerVue("/fxml/ventes.fxml", btnVentes, "Ventes");
     }
 
     @FXML
     private void afficherStock() {
-        loadView("/fxml/stock.fxml", btnStock, "Stock & Alertes");
+        chargerVue("/fxml/stock.fxml", btnStock, "Stock & Alertes");
     }
 
     @FXML
     private void afficherCommandes() {
-        loadView("/fxml/commandes.fxml", btnCommandes, "Commandes");
+        chargerVue("/fxml/commandes.fxml", btnCommandes, "Commandes");
     }
 
     @FXML
     private void afficherFournisseurs() {
-        loadView("/fxml/fournisseurs.fxml", btnFournisseurs, "Fournisseurs");
+        chargerVue("/fxml/fournisseurs.fxml", btnFournisseurs, "Fournisseurs");
     }
 
     @FXML
     private void afficherUtilisateurs() {
-        loadView("/fxml/utilisateurs.fxml", btnUtilisateurs, "Utilisateurs");
+        chargerVue("/fxml/utilisateurs.fxml", btnUtilisateurs, "Utilisateurs");
     }
 
     // ========== SIDEBAR TOGGLE (Idea 14) ==========
@@ -561,7 +561,7 @@ public class DashboardController {
      * Configure le bouton de toggle de la sidebar.
      * Sauvegarde les textes originaux des boutons pour la restauration.
      */
-    private void setupSidebarToggle() {
+    private void configurerSidebar() {
         if (sidebarToggleBtn != null) {
             sidebarToggleBtn.setGraphic(Icons.menu());
 
@@ -586,7 +586,7 @@ public class DashboardController {
             sidebarToggleBtn.setOnAction(new EventHandler<ActionEvent>() {
                 @Override
                 public void handle(ActionEvent event) {
-                    toggleSidebar();
+                    basculerMenu();
                 }
             });
         }
@@ -596,7 +596,7 @@ public class DashboardController {
      * Force le découpage visuel du drawer pendant l'animation.
      * Évite le débordement des boutons quand la sidebar est repliée.
      */
-    private void setupDrawerClip() {
+    private void configurerDecoupageDrawer() {
         if (drawer == null) {
             return;
         }
@@ -610,7 +610,7 @@ public class DashboardController {
      * Bascule l'état de la sidebar entre replié (64px) et déplié (260px)
      * avec une animation de transition.
      */
-    private void toggleSidebar() {
+    private void basculerMenu() {
         sidebarCollapsed = !sidebarCollapsed;
 
         double targetWidth = sidebarCollapsed ? SIDEBAR_COLLAPSED_WIDTH : SIDEBAR_EXPANDED_WIDTH;
@@ -626,12 +626,12 @@ public class DashboardController {
 
         if (sidebarCollapsed) {
             drawer.getStyleClass().add("collapsed");
-            cacheAndHide(logoTextContainer);
-            cacheAndHide(logoIcon);
-            cacheAndHide(searchField);
-            cacheAndHide(sectionPrincipal);
-            cacheAndHide(sectionGestion);
-            cacheAndHide(sectionAdmin);
+            cacherNoeud(logoTextContainer);
+            cacherNoeud(logoIcon);
+            cacherNoeud(searchField);
+            cacherNoeud(sectionPrincipal);
+            cacherNoeud(sectionGestion);
+            cacherNoeud(sectionAdmin);
 
             // Passer en mode icône-only
             for (Button button : sidebarButtons) {
@@ -647,12 +647,12 @@ public class DashboardController {
                 @Override
                 public void handle(ActionEvent event) {
                     drawer.getStyleClass().remove("collapsed");
-                    restoreNode(logoTextContainer);
-                    restoreNode(logoIcon);
-                    restoreNode(searchField);
-                    restoreNode(sectionPrincipal);
-                    restoreNode(sectionGestion);
-                    restoreNode(sectionAdmin);
+                    restaurerNoeud(logoTextContainer);
+                    restaurerNoeud(logoIcon);
+                    restaurerNoeud(searchField);
+                    restaurerNoeud(sectionPrincipal);
+                    restaurerNoeud(sectionGestion);
+                    restaurerNoeud(sectionAdmin);
 
                     for (Map.Entry<Button, String> entry : originalButtonTexts.entrySet()) {
                         entry.getKey().setText(entry.getValue());
@@ -672,7 +672,7 @@ public class DashboardController {
         timeline.play();
     }
 
-    private void cacheAndHide(Node node) {
+    private void cacherNoeud(Node node) {
         if (node == null) {
             return;
         }
@@ -682,7 +682,7 @@ public class DashboardController {
         node.setManaged(false);
     }
 
-    private void restoreNode(Node node) {
+    private void restaurerNoeud(Node node) {
         if (node == null) {
             return;
         }
@@ -714,14 +714,14 @@ public class DashboardController {
                         Platform.runLater(new Runnable() {
                             @Override
                             public void run() {
-                                AlertUtils.showSuccess("Mot de passe modifié avec succès !");
+                                AlertUtils.afficherSucces("Mot de passe modifié avec succès !");
                             }
                         });
                     } catch (final Exception e) {
                         Platform.runLater(new Runnable() {
                             @Override
                             public void run() {
-                                AlertUtils.showError("Erreur", e.getMessage());
+                                AlertUtils.afficherErreur("Erreur", e.getMessage());
                             }
                         });
                     }
@@ -758,14 +758,14 @@ public class DashboardController {
                     Platform.runLater(new Runnable() {
                         @Override
                         public void run() {
-                            AlertUtils.showSuccess("Rapport PDF généré avec succès :\n" + fichier.getAbsolutePath());
+                            AlertUtils.afficherSucces("Rapport PDF généré avec succès :\n" + fichier.getAbsolutePath());
                         }
                     });
                 } catch (Exception e) {
                     Platform.runLater(new Runnable() {
                         @Override
                         public void run() {
-                            AlertUtils.showError("Erreur", "Erreur lors de la génération du rapport : " + e.getMessage());
+                            AlertUtils.afficherErreur("Erreur", "Erreur lors de la génération du rapport : " + e.getMessage());
                         }
                     });
                 }
@@ -777,7 +777,7 @@ public class DashboardController {
 
     @FXML
     private void handleDeconnexion() {
-        boolean confirm = AlertUtils.showConfirm(
+        boolean confirm = AlertUtils.confirmer(
                 "Deconnexion",
                 "Etes-vous sur de vouloir vous deconnecter ?\nToute donnee non sauvegardee sera perdue.");
         if (!confirm) return;

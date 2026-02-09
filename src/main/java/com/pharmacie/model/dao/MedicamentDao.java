@@ -15,7 +15,7 @@ import java.util.List;
 public class MedicamentDao extends AbstractDao<Medicament> {
 
     @Override
-    public boolean create(Medicament medicament) throws SQLException {
+    public boolean creer(Medicament medicament) throws SQLException {
         String sql = "INSERT INTO medicament (nom_commercial, principe_actif, forme_galenique, dosage, prix_public, necessite_ordonnance) VALUES (?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -45,14 +45,14 @@ public class MedicamentDao extends AbstractDao<Medicament> {
     }
 
     @Override
-    public Medicament findById(Integer id) throws SQLException {
+    public Medicament trouverParId(Integer id) throws SQLException {
         String sql = "SELECT * FROM medicament WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return ResultSetMapper.toMedicament(rs);
+                    return ResultSetMapper.versMedicament(rs);
                 }
                 return null;
             }
@@ -60,21 +60,21 @@ public class MedicamentDao extends AbstractDao<Medicament> {
     }
 
     @Override
-    public List<Medicament> findAll() throws SQLException {
+    public List<Medicament> listerTous() throws SQLException {
         String sql = "SELECT * FROM medicament ORDER BY nom_commercial";
         List<Medicament> medicaments = new ArrayList<Medicament>();
 
         try (Statement stmt = connexion.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                medicaments.add(ResultSetMapper.toMedicament(rs));
+                medicaments.add(ResultSetMapper.versMedicament(rs));
             }
             return medicaments;
         }
     }
 
     @Override
-    public boolean update(Medicament medicament) throws SQLException {
+    public boolean modifier(Medicament medicament) throws SQLException {
         String sql = "UPDATE medicament SET nom_commercial = ?, principe_actif = ?, forme_galenique = ?, dosage = ?, prix_public = ?, necessite_ordonnance = ? WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -92,7 +92,7 @@ public class MedicamentDao extends AbstractDao<Medicament> {
     }
 
     @Override
-    public boolean delete(Integer id) throws SQLException {
+    public boolean supprimer(Integer id) throws SQLException {
         String sql = "DELETE FROM medicament WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -111,7 +111,7 @@ public class MedicamentDao extends AbstractDao<Medicament> {
      * @throws SQLException en cas d'erreur d'accès aux données
      */
     @Override
-    public String hasRelatedRecords(Integer id) throws SQLException {
+    public String aEnregistrementsLies(Integer id) throws SQLException {
         StringBuilder liens = new StringBuilder();
 
         // Check stock

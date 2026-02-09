@@ -15,7 +15,7 @@ import java.util.List;
 public class FournisseurDao extends AbstractDao<Fournisseur> {
 
     @Override
-    public boolean create(Fournisseur fournisseur) throws SQLException {
+    public boolean creer(Fournisseur fournisseur) throws SQLException {
         String sql = "INSERT INTO fournisseur (nom, contact, adresse) VALUES (?, ?, ?)";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -42,14 +42,14 @@ public class FournisseurDao extends AbstractDao<Fournisseur> {
     }
 
     @Override
-    public Fournisseur findById(Integer id) throws SQLException {
+    public Fournisseur trouverParId(Integer id) throws SQLException {
         String sql = "SELECT * FROM fournisseur WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return ResultSetMapper.toFournisseur(rs);
+                    return ResultSetMapper.versFournisseur(rs);
                 }
                 return null;
             }
@@ -57,21 +57,21 @@ public class FournisseurDao extends AbstractDao<Fournisseur> {
     }
 
     @Override
-    public List<Fournisseur> findAll() throws SQLException {
+    public List<Fournisseur> listerTous() throws SQLException {
         String sql = "SELECT * FROM fournisseur ORDER BY nom";
         List<Fournisseur> fournisseurs = new ArrayList<Fournisseur>();
 
         try (Statement stmt = connexion.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                fournisseurs.add(ResultSetMapper.toFournisseur(rs));
+                fournisseurs.add(ResultSetMapper.versFournisseur(rs));
             }
             return fournisseurs;
         }
     }
 
     @Override
-    public boolean update(Fournisseur fournisseur) throws SQLException {
+    public boolean modifier(Fournisseur fournisseur) throws SQLException {
         String sql = "UPDATE fournisseur SET nom = ?, contact = ?, adresse = ? WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -86,7 +86,7 @@ public class FournisseurDao extends AbstractDao<Fournisseur> {
     }
 
     @Override
-    public boolean delete(Integer id) throws SQLException {
+    public boolean supprimer(Integer id) throws SQLException {
         String sql = "DELETE FROM fournisseur WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -105,7 +105,7 @@ public class FournisseurDao extends AbstractDao<Fournisseur> {
      * @throws SQLException en cas d'erreur d'accès aux données
      */
     @Override
-    public String hasRelatedRecords(Integer id) throws SQLException {
+    public String aEnregistrementsLies(Integer id) throws SQLException {
         String sql = "SELECT COUNT(*) as cnt FROM commande WHERE fournisseur_id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {

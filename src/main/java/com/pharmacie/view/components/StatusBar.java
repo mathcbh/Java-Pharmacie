@@ -33,7 +33,7 @@ public class StatusBar extends HBox {
         getChildren().addAll(countLabel, spacer, filterLabel);
     }
 
-    public void updateCount(int filtered, int total) {
+    public void mettreAJourCompteur(int filtered, int total) {
         if (filtered == total) {
             countLabel.setText(total + " element" + (total > 1 ? "s" : ""));
         } else {
@@ -41,17 +41,17 @@ public class StatusBar extends HBox {
         }
     }
 
-    public void setFilterText(String filter) {
+    public void definirTextFiltre(String filter) {
         if (filter != null && !filter.isEmpty()) {
             filterLabel.setText("Filtre: \"" + filter + "\"");
             filterLabel.setVisible(true);
             filterLabel.setManaged(true);
         } else {
-            clearFilter();
+            effacerFiltre();
         }
     }
 
-    public void clearFilter() {
+    public void effacerFiltre() {
         filterLabel.setText("");
         filterLabel.setVisible(false);
         filterLabel.setManaged(false);

@@ -19,7 +19,7 @@ public class DatabaseInitializer {
      */
     public static void initialiser() {
         try {
-            Connection connexion = DatabaseConnection.getInstance().getConnexion();
+            Connection connexion = DatabaseConnection.obtenirInstance().getConnexion();
 
             if (baseDeDonneesVide(connexion)) {
                 System.out.println("Initialisation de la base de données...");

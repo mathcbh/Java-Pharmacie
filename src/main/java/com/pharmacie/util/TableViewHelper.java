@@ -22,7 +22,7 @@ public class TableViewHelper {
      * Configure une TableView.
      * @param table la TableView à configurer
      */
-    public static <T> void configure(TableView<T> table) {
+    public static <T> void configurer(TableView<T> table) {
         // Style de base
         table.getStyleClass().add("data-table");
 
@@ -42,8 +42,8 @@ public class TableViewHelper {
     /**
      * Configure une TableView et désactive le réordonnancement des colonnes.
      */
-    public static <T> void configureNoReorder(final TableView<T> table) {
-        configure(table);
+    public static <T> void configurerSansReordonnancement(final TableView<T> table) {
+        configurer(table);
 
         // Désactiver le réordonnancement des colonnes
         table.skinProperty().addListener(new ChangeListener<Skin<?>>() {
@@ -61,8 +61,8 @@ public class TableViewHelper {
     /**
      * Configure une TableView avec colonnes fixes (pas de redimensionnement ni réordonnancement).
      */
-    public static <T> void configureFixed(final TableView<T> table) {
-        configureNoReorder(table);
+    public static <T> void configurerFixe(final TableView<T> table) {
+        configurerSansReordonnancement(table);
 
         // Colonnes non redimensionnables
         table.skinProperty().addListener(new ChangeListener<Skin<?>>() {
@@ -80,7 +80,7 @@ public class TableViewHelper {
     /**
      * Crée une colonne texte simple avec PropertyValueFactory.
      */
-    public static <T> TableColumn<T, String> textColumn(String title, String property, double width) {
+    public static <T> TableColumn<T, String> colonneTexte(String title, String property, double width) {
         TableColumn<T, String> col = new TableColumn<T, String>(title);
         col.setCellValueFactory(new PropertyValueFactory<T, String>(property));
         col.setPrefWidth(width);
@@ -92,7 +92,7 @@ public class TableViewHelper {
     /**
      * Crée une colonne texte avec fonction de transformation.
      */
-    public static <T> TableColumn<T, String> textColumn(String title, double width, final Function<T, String> valueGetter) {
+    public static <T> TableColumn<T, String> colonneTexte(String title, double width, final Function<T, String> valueGetter) {
         TableColumn<T, String> col = new TableColumn<T, String>(title);
         col.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<T, String>, ObservableValue<String>>() {
             @Override
@@ -109,12 +109,12 @@ public class TableViewHelper {
     /**
      * Crée une colonne numérique formatée (ex: prix).
      */
-    public static <T> TableColumn<T, String> currencyColumn(String title, double width, final Function<T, Double> valueGetter) {
+    public static <T> TableColumn<T, String> colonneMonnaie(String title, double width, final Function<T, Double> valueGetter) {
         TableColumn<T, String> col = new TableColumn<T, String>(title);
         col.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<T, String>, ObservableValue<String>>() {
             @Override
             public ObservableValue<String> call(TableColumn.CellDataFeatures<T, String> cellData) {
-                return new SimpleStringProperty(FormatUtils.formatMonnaie(valueGetter.apply(cellData.getValue())));
+                return new SimpleStringProperty(FormatUtils.formaterMonnaie(valueGetter.apply(cellData.getValue())));
             }
         });
         col.setPrefWidth(width);
@@ -126,7 +126,7 @@ public class TableViewHelper {
     /**
      * Crée une colonne avec statut coloré.
      */
-    public static <T> TableColumn<T, String> statusColumn(String title, double width,
+    public static <T> TableColumn<T, String> colonneStatut(String title, double width,
             final Function<T, String> valueGetter, final Function<T, StatusType> statusGetter) {
 
         TableColumn<T, String> col = new TableColumn<T, String>(title);
@@ -170,7 +170,7 @@ public class TableViewHelper {
     /**
      * Crée une colonne avec un bouton d'action.
      */
-    public static <T> TableColumn<T, Void> actionColumn(String title, double width,
+    public static <T> TableColumn<T, Void> colonneAction(String title, double width,
             String buttonText, final java.util.function.Consumer<T> onAction) {
 
         TableColumn<T, Void> col = new TableColumn<T, Void>(title);
@@ -210,7 +210,7 @@ public class TableViewHelper {
     /**
      * Crée une colonne avec bouton de suppression.
      */
-    public static <T> TableColumn<T, Void> deleteColumn(double width, final java.util.function.Consumer<T> onDelete) {
+    public static <T> TableColumn<T, Void> colonneSuppression(double width, final java.util.function.Consumer<T> onDelete) {
         TableColumn<T, Void> col = new TableColumn<T, Void>("");
         col.setPrefWidth(width);
         col.setMaxWidth(width);

@@ -116,7 +116,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
         ChangeListener<String> validationListener = new ChangeListener<String>() {
             @Override
             public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
-                validateForm(saveButton);
+                validerFormulaire(saveButton);
             }
         };
 
@@ -127,13 +127,13 @@ public class MedicamentDialog extends Dialog<Medicament> {
         prixField.textProperty().addListener(validationListener);
 
         // Initial validation
-        validateForm(saveButton);
+        validerFormulaire(saveButton);
 
         setResultConverter(new Callback<ButtonType, Medicament>() {
             @Override
             public Medicament call(ButtonType dialogButton) {
                 if (dialogButton == saveButtonType) {
-                    return createMedicament();
+                    return creerMedicament();
                 }
                 return null;
             }
@@ -147,17 +147,17 @@ public class MedicamentDialog extends Dialog<Medicament> {
         });
     }
 
-    private void validateForm(Button saveButton) {
+    private void validerFormulaire(Button saveButton) {
         boolean valid = !nomField.getText().trim().isEmpty()
             && !principeField.getText().trim().isEmpty()
             && !(formeCombo.getEditor().getText() == null || formeCombo.getEditor().getText().trim().isEmpty())
             && !dosageField.getText().trim().isEmpty()
-            && ValidationUtils.isValidPrice(prixField.getText());
+            && ValidationUtils.estPrixValide(prixField.getText());
 
         saveButton.setDisable(!valid);
     }
 
-    private Medicament createMedicament() {
+    private Medicament creerMedicament() {
         Medicament m = new Medicament();
         if (medicament != null) {
             m.setId(medicament.getId());
@@ -166,7 +166,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
         m.setPrincipeActif(principeField.getText().trim());
         m.setFormeGalenique(formeCombo.getEditor().getText().trim());
         m.setDosage(dosageField.getText().trim());
-        m.setPrixPublic(ValidationUtils.parsePrice(prixField.getText()));
+        m.setPrixPublic(ValidationUtils.extrairePrix(prixField.getText()));
         m.setNecessiteOrdonnance(ordonnanceCheck.isSelected());
         return m;
     }

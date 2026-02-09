@@ -63,7 +63,7 @@ public class Toast extends HBox {
         closeBtn.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
             @Override
             public void handle(javafx.event.ActionEvent e) {
-                dismiss(self);
+                masquer(self);
             }
         });
 
@@ -74,13 +74,13 @@ public class Toast extends HBox {
         pause.setOnFinished(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
             @Override
             public void handle(javafx.event.ActionEvent e) {
-                dismiss(self);
+                masquer(self);
             }
         });
         pause.play();
     }
 
-    private static void dismiss(final Toast toast) {
+    private static void masquer(final Toast toast) {
         FadeTransition fade = new FadeTransition(Duration.millis(200), toast);
         fade.setToValue(0);
         fade.setOnFinished(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
@@ -90,13 +90,13 @@ public class Toast extends HBox {
                 if (toast.getParent() instanceof Pane) {
                     ((Pane) toast.getParent()).getChildren().remove(toast);
                 }
-                repositionToasts();
+                repositionnerToasts();
             }
         });
         fade.play();
     }
 
-    private static void repositionToasts() {
+    private static void repositionnerToasts() {
         int index = 0;
         for (Toast toast : activeToasts) {
             double targetY = -(12 + index * 56);
@@ -110,7 +110,7 @@ public class Toast extends HBox {
     /**
      * Affiche un toast dans le StackPane racine.
      */
-    private static void showIn(StackPane container, String message, Type type, double seconds) {
+    private static void afficherDans(StackPane container, String message, Type type, double seconds) {
         if (container == null) return;
 
         final Toast toast = new Toast(message, type, seconds);
@@ -119,7 +119,7 @@ public class Toast extends HBox {
 
         // Remove oldest if too many
         while (activeToasts.size() >= MAX_VISIBLE) {
-            dismiss(activeToasts.get(0));
+            masquer(activeToasts.get(0));
         }
 
         double offsetY = -(activeToasts.size() * 56);
@@ -150,46 +150,46 @@ public class Toast extends HBox {
      * Definit le conteneur par defaut pour les toasts.
      * Doit etre appele une fois au demarrage du dashboard.
      */
-    public static void setDefaultContainer(StackPane container) {
+    public static void definirConteneurParDefaut(StackPane container) {
         defaultContainer = container;
     }
 
-    public static void success(String message) {
+    public static void succes(String message) {
         if (!Platform.isFxApplicationThread()) {
             Platform.runLater(new Runnable() {
                 @Override
                 public void run() {
-                    success(message);
+                    succes(message);
                 }
             });
             return;
         }
-        showIn(defaultContainer, message, Type.SUCCESS, 3);
+        afficherDans(defaultContainer, message, Type.SUCCESS, 3);
     }
 
-    public static void info(String message) {
+    public static void information(String message) {
         if (!Platform.isFxApplicationThread()) {
             Platform.runLater(new Runnable() {
                 @Override
                 public void run() {
-                    info(message);
+                    information(message);
                 }
             });
             return;
         }
-        showIn(defaultContainer, message, Type.INFO, 3);
+        afficherDans(defaultContainer, message, Type.INFO, 3);
     }
 
-    public static void warning(String message) {
+    public static void avertissement(String message) {
         if (!Platform.isFxApplicationThread()) {
             Platform.runLater(new Runnable() {
                 @Override
                 public void run() {
-                    warning(message);
+                    avertissement(message);
                 }
             });
             return;
         }
-        showIn(defaultContainer, message, Type.WARNING, 5);
+        afficherDans(defaultContainer, message, Type.WARNING, 5);
     }
 }

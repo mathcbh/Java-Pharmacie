@@ -96,7 +96,7 @@ public class WidgetCard extends HBox {
     public static WidgetCard medicaments(int count) {
         String color = "#6366F1"; // Indigo
         return new WidgetCard(
-            Icons.withSize(Icons.withColor(Icons.pill(), color), 24),
+            Icons.avecTaille(Icons.avecCouleur(Icons.pilule(), color), 24),
             String.valueOf(count),
             "Medicaments",
             color
@@ -106,7 +106,7 @@ public class WidgetCard extends HBox {
     public static WidgetCard ventesJour(double montant) {
         String color = "#059669"; // Emeraude
         return new WidgetCard(
-            Icons.withSize(Icons.withColor(Icons.receipt(), color), 24),
+            Icons.avecTaille(Icons.avecCouleur(Icons.recu(), color), 24),
             String.format("%.0f \u20AC", montant),
             "Ventes du jour",
             color
@@ -116,7 +116,7 @@ public class WidgetCard extends HBox {
     public static WidgetCard alertesStock(int count) {
         String color = "#F59E0B"; // Ambre
         return new WidgetCard(
-            Icons.withSize(Icons.withColor(Icons.warning(), color), 24),
+            Icons.avecTaille(Icons.avecCouleur(Icons.avertissement(), color), 24),
             String.valueOf(count),
             "Alertes stock",
             color
@@ -126,7 +126,7 @@ public class WidgetCard extends HBox {
     public static WidgetCard commandesEnCours(int count) {
         String color = "#8B5CF6"; // Violet
         return new WidgetCard(
-            Icons.withSize(Icons.withColor(Icons.orders(), color), 24),
+            Icons.avecTaille(Icons.avecCouleur(Icons.commandes(), color), 24),
             String.valueOf(count),
             "Commandes",
             color
@@ -136,7 +136,7 @@ public class WidgetCard extends HBox {
     public static WidgetCard peremption(int count) {
         String color = "#EF4444"; // Rouge
         return new WidgetCard(
-            Icons.withSize(Icons.withColor(Icons.calendar(), color), 24),
+            Icons.avecTaille(Icons.avecCouleur(Icons.calendrier(), color), 24),
             String.valueOf(count),
             "Peremption proche",
             color
@@ -146,7 +146,7 @@ public class WidgetCard extends HBox {
     public static WidgetCard clients(int count) {
         String color = "#10B981"; // Vert
         return new WidgetCard(
-            Icons.withSize(Icons.withColor(Icons.users(), color), 24),
+            Icons.avecTaille(Icons.avecCouleur(Icons.utilisateurs(), color), 24),
             String.valueOf(count),
             "Clients servis",
             color

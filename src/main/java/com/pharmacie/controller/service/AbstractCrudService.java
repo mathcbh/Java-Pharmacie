@@ -37,7 +37,7 @@ public abstract class AbstractCrudService<T extends AbstractEntity> {
      */
     public boolean creer(T entite) throws SQLException, DroitsInsuffisantsException {
         SecurityUtils.verifierDroitsPharmacien(getContexteSecurite());
-        return dao.create(entite);
+        return dao.creer(entite);
     }
 
     /**
@@ -50,7 +50,7 @@ public abstract class AbstractCrudService<T extends AbstractEntity> {
      */
     public boolean modifier(T entite) throws SQLException, DroitsInsuffisantsException {
         SecurityUtils.verifierDroitsPharmacien(getContexteSecurite());
-        return dao.update(entite);
+        return dao.modifier(entite);
     }
 
     /**
@@ -67,12 +67,12 @@ public abstract class AbstractCrudService<T extends AbstractEntity> {
             throws SQLException, DroitsInsuffisantsException, EnregistrementsLiesException {
         SecurityUtils.verifierDroitsPharmacien(getContexteSecurite());
 
-        String relatedRecords = dao.hasRelatedRecords(id);
+        String relatedRecords = dao.aEnregistrementsLies(id);
         if (relatedRecords != null) {
             throw new EnregistrementsLiesException(relatedRecords);
         }
 
-        return dao.delete(id);
+        return dao.supprimer(id);
     }
 
     /**
@@ -82,7 +82,7 @@ public abstract class AbstractCrudService<T extends AbstractEntity> {
      * @throws SQLException erreur technique lors de la récupération
      */
     public List<T> lister() throws SQLException {
-        return dao.findAll();
+        return dao.listerTous();
     }
 
     /**
@@ -93,6 +93,6 @@ public abstract class AbstractCrudService<T extends AbstractEntity> {
      * @throws SQLException erreur technique lors de la recherche
      */
     public T trouverParId(Integer id) throws SQLException {
-        return dao.findById(id);
+        return dao.trouverParId(id);
     }
 }

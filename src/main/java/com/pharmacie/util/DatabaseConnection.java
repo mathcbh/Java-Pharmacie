@@ -36,7 +36,7 @@ public class DatabaseConnection {
      * @return l'instance unique
      * @throws RuntimeException erreur fatale si DB_URL non définie ou connexion impossible
      */
-    public static synchronized DatabaseConnection getInstance() {
+    public static synchronized DatabaseConnection obtenirInstance() {
         if (instance == null) {
             instance = new DatabaseConnection();
         }
@@ -67,7 +67,7 @@ public class DatabaseConnection {
      * Permet d'utiliser une nouvelle connexion (ex: base en mémoire).
      * NE PAS UTILISER EN PRODUCTION.
      */
-    public static synchronized void resetForTesting() {
+    public static synchronized void reinitialiserPourTests() {
         if (instance != null) {
             instance.fermer();
             instance = null;
@@ -80,7 +80,7 @@ public class DatabaseConnection {
      *
      * @param testConnexion la connexion de test à utiliser
      */
-    public static synchronized void setConnexionForTesting(Connection testConnexion) {
+    public static synchronized void setConnexionPourTests(Connection testConnexion) {
         if (instance == null) {
             instance = new DatabaseConnection(testConnexion);
         } else {

@@ -64,31 +64,31 @@ public class MedicamentsController {
         this.medicamentService = new MedicamentService();
         this.medicamentsList = FXCollections.observableArrayList();
 
-        setupIcons();
-        setupTable();
-        setupSearch();
-        setupPermissions();
-        setupExport();
-        com.pharmacie.view.components.SearchField.wrap(searchField);
+        configurerIcones();
+        configurerTable();
+        configurerRecherche();
+        configurerPermissions();
+        configurerExport();
+        com.pharmacie.view.components.SearchField.encapsuler(searchField);
 
         statusBar = new com.pharmacie.view.components.StatusBar();
         if (tableView.getParent() instanceof javafx.scene.layout.VBox) {
             ((javafx.scene.layout.VBox) tableView.getParent()).getChildren().add(statusBar);
         }
 
-        loadData();
+        chargerDonnees();
     }
 
-    private void setupIcons() {
-        Icons.setupCrudIcons(addBtn, editBtn, deleteBtn, refreshBtn);
+    private void configurerIcones() {
+        Icons.configurerIconesCrud(addBtn, editBtn, deleteBtn, refreshBtn);
     }
 
-    private void setupPermissions() {
-        PermissionHelper.masquerSiNonAutorise(SecurityUtils.isPharmacien(), addBtn, editBtn, deleteBtn);
+    private void configurerPermissions() {
+        PermissionHelper.masquerSiNonAutorise(SecurityUtils.estPharmacien(), addBtn, editBtn, deleteBtn);
     }
 
-    private void setupTable() {
-        TableViewHelper.configureNoReorder(tableView);
+    private void configurerTable() {
+        TableViewHelper.configurerSansReordonnancement(tableView);
 
         idCol.setCellValueFactory(new PropertyValueFactory<Medicament, Integer>("id"));
         nomCol.setCellValueFactory(new PropertyValueFactory<Medicament, String>("nomCommercial"));
@@ -96,23 +96,23 @@ public class MedicamentsController {
         formeCol.setCellValueFactory(new PropertyValueFactory<Medicament, String>("formeGalenique"));
         dosageCol.setCellValueFactory(new PropertyValueFactory<Medicament, String>("dosage"));
 
-        prixCol.setCellValueFactory(new CurrencyCellFactory<Medicament>(new CurrencyCellFactory.ValueExtractor<Medicament>() {
+        prixCol.setCellValueFactory(new CurrencyCellFactory<Medicament>(new CurrencyCellFactory.ExtracteurValeur<Medicament>() {
             @Override
-            public double extract(Medicament m) {
+            public double extraire(Medicament m) {
                 return m.getPrixPublic();
             }
         }));
 
-        ordonnanceCol.setCellValueFactory(new BooleanOuiNonCellFactory<Medicament>(new BooleanOuiNonCellFactory.BooleanExtractor<Medicament>() {
+        ordonnanceCol.setCellValueFactory(new BooleanOuiNonCellFactory<Medicament>(new BooleanOuiNonCellFactory.ExtracteurBooleen<Medicament>() {
             @Override
-            public boolean extract(Medicament m) {
+            public boolean extraire(Medicament m) {
                 return m.isNecessiteOrdonnance();
             }
         }));
 
-        tableView.setRowFactory(new DoubleClickRowFactory<Medicament>(new DoubleClickRowFactory.RowAction<Medicament>() {
+        tableView.setRowFactory(new DoubleClickRowFactory<Medicament>(new DoubleClickRowFactory.ActionLigne<Medicament>() {
             @Override
-            public void execute(Medicament item) {
+            public void executer(Medicament item) {
                 handleModifier();
             }
         }));
@@ -143,31 +143,31 @@ public class MedicamentsController {
         exportItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
             @Override
             public void handle(javafx.event.ActionEvent e) {
-                handleExportPDF();
+                handleExporterPDF();
             }
         });
-        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) {
+        if (!com.pharmacie.util.SecurityUtils.estPharmacien()) {
             exportItem.setVisible(false);
         }
         contextMenu.getItems().addAll(editItem, deleteItem, new javafx.scene.control.SeparatorMenuItem(), exportItem, refreshItem);
-        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) {
+        if (!com.pharmacie.util.SecurityUtils.estPharmacien()) {
             editItem.setVisible(false);
             deleteItem.setVisible(false);
         }
         tableView.setContextMenu(contextMenu);
     }
 
-    private void setupSearch() {
+    private void configurerRecherche() {
         searchField.textProperty().addListener(new ChangeListener<String>() {
             @Override
             public void changed(ObservableValue<? extends String> obs, String old, String newVal) {
-                filterTable(newVal);
+                filtrerTable(newVal);
             }
         });
     }
 
-    private void loadData() {
-        tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.loading());
+    private void chargerDonnees() {
+        tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.chargement());
         executor.execute(new Runnable() {
             public void run() {
                 try {
@@ -184,17 +184,17 @@ public class MedicamentsController {
                             });
                             tableView.setItems(filteredList);
                             if (medicamentsList.isEmpty()) {
-                                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.noData("médicament"));
+                                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.aucuneDonnee("médicament"));
                             }
                             if (statusBar != null) {
-                                statusBar.updateCount(medicamentsList.size(), medicamentsList.size());
+                                statusBar.mettreAJourCompteur(medicamentsList.size(), medicamentsList.size());
                             }
                         }
                     });
                 } catch (final SQLException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            AlertUtils.showError("Erreur de chargement", "Impossible de charger les médicaments: " + e.getMessage());
+                            AlertUtils.afficherErreur("Erreur de chargement", "Impossible de charger les médicaments: " + e.getMessage());
                         }
                     });
                 }
@@ -202,7 +202,7 @@ public class MedicamentsController {
         });
     }
 
-    private void filterTable(final String search) {
+    private void filtrerTable(final String search) {
         if (filteredList == null) {
             return;
         }
@@ -223,7 +223,7 @@ public class MedicamentsController {
         });
 
         if (statusBar != null && filteredList != null) {
-            statusBar.updateCount(filteredList.size(), medicamentsList.size());
+            statusBar.mettreAJourCompteur(filteredList.size(), medicamentsList.size());
         }
     }
 
@@ -249,22 +249,22 @@ public class MedicamentsController {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                loadData();
-                                AlertUtils.showSuccess("Médicament ajouté avec succès!");
+                                chargerDonnees();
+                                AlertUtils.afficherSucces("Médicament ajouté avec succès!");
                             }
                         });
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                                AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.showError("Erreur", "Impossible d'ajouter le médicament: " + e.getMessage());
+                                AlertUtils.afficherErreur("Erreur", "Impossible d'ajouter le médicament: " + e.getMessage());
                             }
                         });
                     }
@@ -277,7 +277,7 @@ public class MedicamentsController {
     private void handleModifier() {
         Medicament selected = tableView.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            AlertUtils.showWarning("Sélection requise", "Veuillez sélectionner un médicament à modifier.");
+            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un médicament à modifier.");
             return;
         }
 
@@ -294,22 +294,22 @@ public class MedicamentsController {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                loadData();
-                                AlertUtils.showSuccess("Médicament modifié avec succès!");
+                                chargerDonnees();
+                                AlertUtils.afficherSucces("Médicament modifié avec succès!");
                             }
                         });
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                                AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.showError("Erreur", "Impossible de modifier le médicament: " + e.getMessage());
+                                AlertUtils.afficherErreur("Erreur", "Impossible de modifier le médicament: " + e.getMessage());
                             }
                         });
                     }
@@ -322,10 +322,10 @@ public class MedicamentsController {
     private void handleSupprimer() {
         Medicament selected = tableView.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            AlertUtils.showWarning("Sélection requise", "Veuillez sélectionner un médicament à supprimer.");
+            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un médicament à supprimer.");
             return;
         }
-        boolean confirm = AlertUtils.showConfirm(
+        boolean confirm = AlertUtils.confirmer(
                 "Supprimer le médicament?",
                 "Voulez-vous vraiment supprimer \"" + selected.getNomCommercial() + "\"?"
         );
@@ -339,29 +339,29 @@ public class MedicamentsController {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                loadData();
-                                AlertUtils.showSuccess("Médicament supprimé avec succès!");
+                                chargerDonnees();
+                                AlertUtils.afficherSucces("Médicament supprimé avec succès!");
                             }
                         });
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.showWarning("Droits insuffisants", e.getMessage());
+                                AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final EnregistrementsLiesException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.showWarning("Suppression impossible", e.getMessage());
+                                AlertUtils.afficherAvertissement("Suppression impossible", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.showError("Erreur", "Impossible de supprimer le médicament: " + e.getMessage());
+                                AlertUtils.afficherErreur("Erreur", "Impossible de supprimer le médicament: " + e.getMessage());
                             }
                         });
                     }
@@ -372,22 +372,22 @@ public class MedicamentsController {
 
     @FXML
     private void handleActualiser() {
-        loadData();
+        chargerDonnees();
     }
 
     /**
      * Configure le bouton d'export PDF dans la barre d'outils (Pharmacien uniquement).
      */
-    private void setupExport() {
-        if (!com.pharmacie.util.SecurityUtils.isPharmacien()) return;
+    private void configurerExport() {
+        if (!com.pharmacie.util.SecurityUtils.estPharmacien()) return;
 
         Button exportBtn = new Button("Exporter PDF");
-        exportBtn.setGraphic(Icons.download());
+        exportBtn.setGraphic(Icons.telecharger());
         exportBtn.getStyleClass().add("btn-compact");
         exportBtn.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
             @Override
             public void handle(javafx.event.ActionEvent e) {
-                handleExportPDF();
+                handleExporterPDF();
             }
         });
 
@@ -401,7 +401,7 @@ public class MedicamentsController {
     /**
      * Exporte les medicaments visibles en PDF.
      */
-    private void handleExportPDF() {
+    private void handleExporterPDF() {
         javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
         fc.setTitle("Exporter les m\u00e9dicaments en PDF");
         fc.setInitialFileName("medicaments.pdf");
@@ -418,15 +418,15 @@ public class MedicamentsController {
                 m.getPrincipeActif(),
                 m.getFormeGalenique(),
                 m.getDosage(),
-                com.pharmacie.util.FormatUtils.formatMonnaie(m.getPrixPublic()),
+                com.pharmacie.util.FormatUtils.formaterMonnaie(m.getPrixPublic()),
                 m.isNecessiteOrdonnance() ? "Oui" : "Non"
             });
         }
         try {
             com.pharmacie.util.PdfExporter.exporterTable("M\u00e9dicaments", colonnes, lignes, fichier, medicamentsList.size());
-            AlertUtils.showSuccess("Export PDF g\u00e9n\u00e9r\u00e9 : " + fichier.getName());
+            AlertUtils.afficherSucces("Export PDF g\u00e9n\u00e9r\u00e9 : " + fichier.getName());
         } catch (Exception ex) {
-            AlertUtils.showError("Erreur d'export", ex.getMessage());
+            AlertUtils.afficherErreur("Erreur d'export", ex.getMessage());
         }
     }
 }

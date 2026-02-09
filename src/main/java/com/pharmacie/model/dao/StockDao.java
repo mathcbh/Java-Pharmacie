@@ -18,7 +18,7 @@ import java.util.List;
  */
 public class StockDao extends AbstractDao<Stock> {
 
-    private static final String FORMAT_DATE_PATTERN = DateFormatConstants.DB_DATE;
+    private static final String FORMAT_DATE_PATTERN = DateFormatConstants.FORMAT_DATE_BD;
 
     /**
      * Mappe une ligne du ResultSet vers un objet Stock avec son Médicament associé.
@@ -52,7 +52,7 @@ public class StockDao extends AbstractDao<Stock> {
     }
 
     @Override
-    public boolean create(Stock stock) throws SQLException {
+    public boolean creer(Stock stock) throws SQLException {
         String sql = "INSERT INTO stock (medicament_id, quantite, seuil_minimum, date_peremption) VALUES (?, ?, ?, ?)";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -80,7 +80,7 @@ public class StockDao extends AbstractDao<Stock> {
     }
 
     @Override
-    public Stock findById(Integer id) throws SQLException {
+    public Stock trouverParId(Integer id) throws SQLException {
         String sql = "SELECT s.id AS stock_id, s.medicament_id, s.quantite, s.seuil_minimum, s.date_peremption, " +
                      "m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, m.dosage, m.prix_public, m.necessite_ordonnance " +
                      "FROM stock s " +
@@ -99,7 +99,7 @@ public class StockDao extends AbstractDao<Stock> {
     }
 
     @Override
-    public List<Stock> findAll() throws SQLException {
+    public List<Stock> listerTous() throws SQLException {
         String sql = "SELECT s.id AS stock_id, s.medicament_id, s.quantite, s.seuil_minimum, s.date_peremption, " +
                      "m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, m.dosage, m.prix_public, m.necessite_ordonnance " +
                      "FROM stock s " +
@@ -117,7 +117,7 @@ public class StockDao extends AbstractDao<Stock> {
     }
 
     @Override
-    public boolean update(Stock stock) throws SQLException {
+    public boolean modifier(Stock stock) throws SQLException {
         String sql = "UPDATE stock SET medicament_id = ?, quantite = ?, seuil_minimum = ?, date_peremption = ? WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -133,7 +133,7 @@ public class StockDao extends AbstractDao<Stock> {
     }
 
     @Override
-    public boolean delete(Integer id) throws SQLException {
+    public boolean supprimer(Integer id) throws SQLException {
         String sql = "DELETE FROM stock WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -151,7 +151,7 @@ public class StockDao extends AbstractDao<Stock> {
      * @return le Stock correspondant ou null si non trouvé
      * @throws SQLException en cas d'erreur d'accès aux données
      */
-    public Stock findByMedicamentId(Integer medicamentId) throws SQLException {
+    public Stock trouverParMedicamentId(Integer medicamentId) throws SQLException {
         String sql = "SELECT s.id AS stock_id, s.medicament_id, s.quantite, s.seuil_minimum, s.date_peremption, " +
                      "m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, m.dosage, m.prix_public, m.necessite_ordonnance " +
                      "FROM stock s " +
@@ -197,7 +197,7 @@ public class StockDao extends AbstractDao<Stock> {
      * @return liste des stocks triés par date de péremption croissante
      * @throws SQLException en cas d'erreur d'accès aux données
      */
-    public List<Stock> findAllByMedicamentId(Integer medicamentId) throws SQLException {
+    public List<Stock> listerParMedicamentId(Integer medicamentId) throws SQLException {
         String sql = "SELECT s.id AS stock_id, s.medicament_id, s.quantite, s.seuil_minimum, s.date_peremption, " +
                      "m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, m.dosage, m.prix_public, m.necessite_ordonnance " +
                      "FROM stock s " +
@@ -224,7 +224,7 @@ public class StockDao extends AbstractDao<Stock> {
      * @return liste des stocks non périmés triés par date de péremption croissante
      * @throws SQLException en cas d'erreur d'accès aux données
      */
-    public List<Stock> findNonPerimesByMedicamentId(Integer medicamentId) throws SQLException {
+    public List<Stock> trouverNonPerimesParMedicamentId(Integer medicamentId) throws SQLException {
         String sql = "SELECT s.id AS stock_id, s.medicament_id, s.quantite, s.seuil_minimum, s.date_peremption, " +
                      "m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, m.dosage, m.prix_public, m.necessite_ordonnance " +
                      "FROM stock s " +
@@ -276,7 +276,7 @@ public class StockDao extends AbstractDao<Stock> {
      * @throws SQLException en cas d'erreur d'accès aux données
      */
     public boolean decrementerQuantiteFIFO(Integer medicamentId, int quantite) throws SQLException {
-        List<Stock> stocks = findNonPerimesByMedicamentId(medicamentId);
+        List<Stock> stocks = trouverNonPerimesParMedicamentId(medicamentId);
         int resteADeduire = quantite;
 
         for (Stock stock : stocks) {
@@ -325,7 +325,7 @@ public class StockDao extends AbstractDao<Stock> {
      * @return true si le stock total est sous le seuil minimum
      * @throws SQLException en cas d'erreur d'accès aux données
      */
-    public boolean isEnAlerte(Integer medicamentId) throws SQLException {
+    public boolean estEnAlerte(Integer medicamentId) throws SQLException {
         String sql = "SELECT COALESCE(SUM(s.quantite), 0) as total, COALESCE(MAX(s.seuil_minimum), 0) as seuil " +
                      "FROM stock s WHERE s.medicament_id = ?";
 
@@ -343,7 +343,7 @@ public class StockDao extends AbstractDao<Stock> {
     }
 
     @Override
-    public String hasRelatedRecords(Integer id) throws SQLException {
+    public String aEnregistrementsLies(Integer id) throws SQLException {
         return null;
     }
 }

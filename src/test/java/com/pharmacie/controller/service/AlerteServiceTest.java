@@ -45,7 +45,7 @@ public class AlerteServiceTest extends BaseServiceTest {
         stock.setQuantite(5);
         stock.setSeuilMinimum(20);
         stock.setDatePeremption(dateDansMois(12));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         alerteService.calculerAlertes();
 
@@ -63,7 +63,7 @@ public class AlerteServiceTest extends BaseServiceTest {
         stock.setQuantite(100);
         stock.setSeuilMinimum(20);
         stock.setDatePeremption(dateDansMois(1)); // Expire dans 1 mois
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         alerteService.calculerAlertes();
 
@@ -80,7 +80,7 @@ public class AlerteServiceTest extends BaseServiceTest {
         stock.setQuantite(100);
         stock.setSeuilMinimum(20);
         stock.setDatePeremption(dateDansMois(12)); // Expire dans 12 mois
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         alerteService.calculerAlertes();
 
@@ -111,7 +111,7 @@ public class AlerteServiceTest extends BaseServiceTest {
         s1.setQuantite(3);
         s1.setSeuilMinimum(20);
         s1.setDatePeremption(dateDansMois(12));
-        stockDao.create(s1);
+        stockDao.creer(s1);
 
         // Péremption proche
         Stock s2 = new Stock();
@@ -119,7 +119,7 @@ public class AlerteServiceTest extends BaseServiceTest {
         s2.setQuantite(100);
         s2.setSeuilMinimum(20);
         s2.setDatePeremption(dateDansMois(1));
-        stockDao.create(s2);
+        stockDao.creer(s2);
 
         alerteService.calculerAlertes();
 
@@ -202,7 +202,7 @@ public class AlerteServiceTest extends BaseServiceTest {
         alerteService.calculerAlertes();
         assertTrue(alerteService.sontAlertesCalculees());
 
-        alerteService.reset();
+        alerteService.reinitialiser();
 
         assertFalse("Après reset, sontAlertesCalculees doit être false",
                 alerteService.sontAlertesCalculees());
@@ -232,7 +232,7 @@ public class AlerteServiceTest extends BaseServiceTest {
         stock.setQuantite(5);
         stock.setSeuilMinimum(20);
         stock.setDatePeremption(dateDansMois(12));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         alerteService.calculerAlertes();
 
@@ -250,7 +250,7 @@ public class AlerteServiceTest extends BaseServiceTest {
         stock.setQuantite(100);
         stock.setSeuilMinimum(20);
         stock.setDatePeremption(dateDansMois(1));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         alerteService.calculerAlertes();
 
@@ -270,7 +270,7 @@ public class AlerteServiceTest extends BaseServiceTest {
         m.setDosage("1000mg");
         m.setPrixPublic(3.50);
         m.setNecessiteOrdonnance(false);
-        medicamentDao.create(m);
+        medicamentDao.creer(m);
         return m;
     }
 

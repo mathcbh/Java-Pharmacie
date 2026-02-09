@@ -20,7 +20,7 @@ import java.util.List;
  */
 public class LigneCommandeDao extends AbstractDao<LigneCommande> {
 
-    private static final String FORMAT_DATE_HEURE_PATTERN = DateFormatConstants.DB_DATE_HEURE;
+    private static final String FORMAT_DATE_HEURE_PATTERN = DateFormatConstants.FORMAT_DATE_HEURE_BD;
 
     /**
      * Mappe une ligne du ResultSet vers un objet LigneCommande.
@@ -77,7 +77,7 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
     }
 
     @Override
-    public boolean create(LigneCommande ligneCommande) throws SQLException {
+    public boolean creer(LigneCommande ligneCommande) throws SQLException {
         String sql = "INSERT INTO ligne_commande (commande_id, medicament_id, quantite, prix_achat) VALUES (?, ?, ?, ?)";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -105,7 +105,7 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
     }
 
     @Override
-    public LigneCommande findById(Integer id) throws SQLException {
+    public LigneCommande trouverParId(Integer id) throws SQLException {
         String sql = "SELECT lc.id AS lc_id, lc.commande_id, lc.medicament_id, lc.quantite, lc.prix_achat, " +
                      "c.id AS cmd_id, c.fournisseur_id, c.date_commande, c.date_reception, c.statut, " +
                      "f.id AS fourn_id, f.nom, f.contact, f.adresse, " +
@@ -133,7 +133,7 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
      * @return la liste des lignes de commande
      * @throws SQLException erreur technique lors de la récupération
      */
-    public List<LigneCommande> findByCommandeId(Integer commandeId) throws SQLException {
+    public List<LigneCommande> trouverParCommandeId(Integer commandeId) throws SQLException {
         String sql = "SELECT lc.id AS lc_id, lc.commande_id, lc.medicament_id, lc.quantite, lc.prix_achat, " +
                      "c.id AS cmd_id, c.fournisseur_id, c.date_commande, c.date_reception, c.statut, " +
                      "f.id AS fourn_id, f.nom, f.contact, f.adresse, " +
@@ -157,7 +157,7 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
     }
 
     @Override
-    public List<LigneCommande> findAll() throws SQLException {
+    public List<LigneCommande> listerTous() throws SQLException {
         String sql = "SELECT lc.id AS lc_id, lc.commande_id, lc.medicament_id, lc.quantite, lc.prix_achat, " +
                      "c.id AS cmd_id, c.fournisseur_id, c.date_commande, c.date_reception, c.statut, " +
                      "f.id AS fourn_id, f.nom, f.contact, f.adresse, " +
@@ -179,7 +179,7 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
     }
 
     @Override
-    public boolean update(LigneCommande ligneCommande) throws SQLException {
+    public boolean modifier(LigneCommande ligneCommande) throws SQLException {
         String sql = "UPDATE ligne_commande SET commande_id = ?, medicament_id = ?, quantite = ?, prix_achat = ? WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -195,7 +195,7 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
     }
 
     @Override
-    public boolean delete(Integer id) throws SQLException {
+    public boolean supprimer(Integer id) throws SQLException {
         String sql = "DELETE FROM ligne_commande WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -207,7 +207,7 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
     }
 
     @Override
-    public String hasRelatedRecords(Integer id) throws SQLException {
+    public String aEnregistrementsLies(Integer id) throws SQLException {
         return null;
     }
 }

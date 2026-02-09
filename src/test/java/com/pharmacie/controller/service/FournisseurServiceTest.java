@@ -70,14 +70,14 @@ public class FournisseurServiceTest extends BaseServiceTest {
     public void testModifierFournisseur_Pharmacien() throws SQLException, DroitsInsuffisantsException {
         connecterPharmacien();
         Fournisseur fournisseur = creerFournisseur("PharmaCorp", "01 23 45 67 89", "12 rue de la Santé, Paris");
-        fournisseurDao.create(fournisseur);
+        fournisseurDao.creer(fournisseur);
 
         fournisseur.setNom("PharmaCorp International");
         fournisseur.setContact("contact@pharmacorp.fr");
         boolean resultat = service.modifierFournisseur(fournisseur);
 
         assertTrue(resultat);
-        Fournisseur mis_a_jour = fournisseurDao.findById(fournisseur.getId());
+        Fournisseur mis_a_jour = fournisseurDao.trouverParId(fournisseur.getId());
         assertEquals("PharmaCorp International", mis_a_jour.getNom());
         assertEquals("contact@pharmacorp.fr", mis_a_jour.getContact());
     }
@@ -86,7 +86,7 @@ public class FournisseurServiceTest extends BaseServiceTest {
     public void testModifierFournisseur_Preparateur() throws SQLException, DroitsInsuffisantsException {
         connecterPharmacien();
         Fournisseur fournisseur = creerFournisseur("PharmaCorp", "01 23 45 67 89", "12 rue de la Santé, Paris");
-        fournisseurDao.create(fournisseur);
+        fournisseurDao.creer(fournisseur);
 
         deconnecter();
         connecterPreparateur();
@@ -100,12 +100,12 @@ public class FournisseurServiceTest extends BaseServiceTest {
             throws SQLException, DroitsInsuffisantsException, EnregistrementsLiesException {
         connecterPharmacien();
         Fournisseur fournisseur = creerFournisseur("PharmaCorp", "01 23 45 67 89", "12 rue de la Santé, Paris");
-        fournisseurDao.create(fournisseur);
+        fournisseurDao.creer(fournisseur);
 
         boolean resultat = service.supprimerFournisseur(fournisseur.getId());
 
         assertTrue(resultat);
-        assertNull(fournisseurDao.findById(fournisseur.getId()));
+        assertNull(fournisseurDao.trouverParId(fournisseur.getId()));
     }
 
     @Test(expected = EnregistrementsLiesException.class)
@@ -113,14 +113,14 @@ public class FournisseurServiceTest extends BaseServiceTest {
             throws SQLException, DroitsInsuffisantsException, EnregistrementsLiesException {
         connecterPharmacien();
         Fournisseur fournisseur = creerFournisseur("PharmaCorp", "01 23 45 67 89", "12 rue de la Santé, Paris");
-        fournisseurDao.create(fournisseur);
+        fournisseurDao.creer(fournisseur);
 
         // Créer une commande liée
         Commande commande = new Commande();
         commande.setFournisseur(fournisseur);
         commande.setDateCommande(new Date());
         commande.setStatut(StatutCommande.EN_COURS.name());
-        commandeDao.create(commande);
+        commandeDao.creer(commande);
 
         service.supprimerFournisseur(fournisseur.getId());
     }
@@ -130,7 +130,7 @@ public class FournisseurServiceTest extends BaseServiceTest {
             throws SQLException, DroitsInsuffisantsException, EnregistrementsLiesException {
         connecterPharmacien();
         Fournisseur fournisseur = creerFournisseur("PharmaCorp", "01 23 45 67 89", "12 rue de la Santé, Paris");
-        fournisseurDao.create(fournisseur);
+        fournisseurDao.creer(fournisseur);
 
         deconnecter();
         connecterPreparateur();
@@ -141,8 +141,8 @@ public class FournisseurServiceTest extends BaseServiceTest {
 
     @Test
     public void testListerFournisseurs() throws SQLException {
-        fournisseurDao.create(creerFournisseur("PharmaCorp", "01 23 45 67 89", "Paris"));
-        fournisseurDao.create(creerFournisseur("MediSupply", "02 34 56 78 90", "Lyon"));
+        fournisseurDao.creer(creerFournisseur("PharmaCorp", "01 23 45 67 89", "Paris"));
+        fournisseurDao.creer(creerFournisseur("MediSupply", "02 34 56 78 90", "Lyon"));
 
         List<Fournisseur> liste = service.listerFournisseurs();
 
@@ -162,7 +162,7 @@ public class FournisseurServiceTest extends BaseServiceTest {
     @Test
     public void testTrouverFournisseurParId() throws SQLException {
         Fournisseur fournisseur = creerFournisseur("PharmaCorp", "01 23 45 67 89", "12 rue de la Santé, Paris");
-        fournisseurDao.create(fournisseur);
+        fournisseurDao.creer(fournisseur);
 
         Fournisseur trouve = service.trouverFournisseurParId(fournisseur.getId());
 

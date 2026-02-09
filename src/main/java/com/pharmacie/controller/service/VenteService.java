@@ -80,7 +80,7 @@ public class VenteService {
             Medicament medicament = ligne.getMedicament();
 
             // Récupérer les stocks non périmés via le DAO
-            List<Stock> stocksNonPerimes = stockDao.findNonPerimesByMedicamentId(medicament.getId());
+            List<Stock> stocksNonPerimes = stockDao.trouverNonPerimesParMedicamentId(medicament.getId());
 
             if (stocksNonPerimes.isEmpty()) {
                 throw new MedicamentPerimeException(
@@ -120,7 +120,7 @@ public class VenteService {
                    OrdonnanceRequiseException, AuthentificationException {
 
         // Vérifier que l'utilisateur est connecté
-        if (!SessionManager.getInstance().estConnecte()) {
+        if (!SessionManager.obtenirInstance().estConnecte()) {
             throw new AuthentificationException("Vous devez être connecté pour effectuer une vente");
         }
 
@@ -133,7 +133,7 @@ public class VenteService {
             montantTotal = montantTotal + ligne.getSousTotal();
         }
 
-        Connection connexion = DatabaseConnection.getInstance().getConnexion();
+        Connection connexion = DatabaseConnection.obtenirInstance().getConnexion();
         VenteResultat resultat = null;
 
         try {
@@ -142,7 +142,7 @@ public class VenteService {
 
             // Créer la vente
             Vente vente = new Vente(null, new Date(), montantTotal, surOrdonnance);
-            boolean venteCreee = venteDao.create(vente);
+            boolean venteCreee = venteDao.creer(vente);
 
             if (!venteCreee) {
                 throw new SQLException("Échec de la création de la vente");
@@ -163,7 +163,7 @@ public class VenteService {
                     ligneDto.getPrixUnitaire(),
                     ligneDto.getSousTotal()
                 );
-                ligneVenteDao.create(ligneVente);
+                ligneVenteDao.creer(ligneVente);
 
                 // Décrémenter le stock en FIFO
                 boolean decrementOk = stockDao.decrementerQuantiteFIFO(medicament.getId(), ligneDto.getQuantite());
@@ -173,8 +173,8 @@ public class VenteService {
                 }
 
                 // Vérifier si le stock est maintenant sous le seuil d'alerte
-                if (stockDao.isEnAlerte(medicament.getId())) {
-                    resultat.addAlerteStockBas(medicament.getNomCommercial());
+                if (stockDao.estEnAlerte(medicament.getId())) {
+                    resultat.ajouterAlerteStockBas(medicament.getNomCommercial());
                 }
             }
 
@@ -213,7 +213,7 @@ public class VenteService {
      * @throws SQLException erreur technique lors de la récupération
      */
     public List<Vente> listerVentes() throws SQLException {
-        return venteDao.findAll();
+        return venteDao.listerTous();
     }
 
     /**
@@ -224,7 +224,7 @@ public class VenteService {
      * @throws SQLException erreur technique lors de la recherche
      */
     public Vente trouverVenteParId(Integer id) throws SQLException {
-        return venteDao.findById(id);
+        return venteDao.trouverParId(id);
     }
 
     /**
@@ -235,6 +235,6 @@ public class VenteService {
      * @throws SQLException erreur technique lors de la récupération
      */
     public List<LigneVente> listerLignesVente(Integer venteId) throws SQLException {
-        return ligneVenteDao.findByVenteId(venteId);
+        return ligneVenteDao.trouverParVenteId(venteId);
     }
 }

@@ -62,7 +62,7 @@ public class LoginController {
      * pour ne pas bloquer le thread JavaFX.
      */
     @FXML
-    private void handleLogin() {
+    private void handleConnexion() {
         final String login = loginField.getText();
         final String password = passwordField.getText();
 

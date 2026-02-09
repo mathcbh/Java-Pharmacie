@@ -34,7 +34,7 @@ public class CommandeService {
     private LigneCommandeDao ligneCommandeDao;
     private StockDao stockDao;
     private MedicamentDao medicamentDao;
-    private static final String FORMAT_DATE_PATTERN = DateFormatConstants.DB_DATE;
+    private static final String FORMAT_DATE_PATTERN = DateFormatConstants.FORMAT_DATE_BD;
 
     public CommandeService() {
         this.commandeDao = new CommandeDao();
@@ -63,7 +63,7 @@ public class CommandeService {
             commande.setStatut(StatutCommande.EN_COURS.name());
         }
 
-        return commandeDao.create(commande);
+        return commandeDao.creer(commande);
     }
 
     /**
@@ -78,7 +78,7 @@ public class CommandeService {
             throws SQLException, DroitsInsuffisantsException {
 
         SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
-        return ligneCommandeDao.create(ligneCommande);
+        return ligneCommandeDao.creer(ligneCommande);
     }
 
     /**
@@ -93,7 +93,7 @@ public class CommandeService {
             throws SQLException, DroitsInsuffisantsException {
 
         SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
-        return ligneCommandeDao.update(ligneCommande);
+        return ligneCommandeDao.modifier(ligneCommande);
     }
 
     /**
@@ -108,7 +108,7 @@ public class CommandeService {
             throws SQLException, DroitsInsuffisantsException {
 
         SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
-        return ligneCommandeDao.delete(id);
+        return ligneCommandeDao.supprimer(id);
     }
 
     /**
@@ -125,7 +125,7 @@ public class CommandeService {
 
         SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
 
-        Commande commande = commandeDao.findById(commandeId);
+        Commande commande = commandeDao.trouverParId(commandeId);
         if (commande == null) {
             throw new IllegalArgumentException("Commande introuvable pour l'ID: " + commandeId);
         }
@@ -142,7 +142,7 @@ public class CommandeService {
             throw new IllegalArgumentException("Aucune ligne de réception fournie");
         }
 
-        Connection connexion = DatabaseConnection.getInstance().getConnexion();
+        Connection connexion = DatabaseConnection.obtenirInstance().getConnexion();
 
         try {
             connexion.setAutoCommit(false);
@@ -150,13 +150,13 @@ public class CommandeService {
             // Mettre à jour le statut de la commande
             commande.setDateReception(new Date());
             commande.setStatut(StatutCommande.RECUE.name());
-            commandeDao.update(commande);
+            commandeDao.modifier(commande);
 
             // Ajouter/incrémenter le stock pour chaque ligne
             SimpleDateFormat formatDate = new SimpleDateFormat(FORMAT_DATE_PATTERN);
 
             for (LigneCommandeDto ligneDto : lignes) {
-                Medicament medicament = medicamentDao.findById(ligneDto.getMedicamentId());
+                Medicament medicament = medicamentDao.trouverParId(ligneDto.getMedicamentId());
                 if (medicament == null) {
                     throw new IllegalArgumentException("Médicament introuvable: " + ligneDto.getMedicamentId());
                 }
@@ -165,7 +165,7 @@ public class CommandeService {
                 String newDateStr = formatDate.format(datePeremption);
 
                 // Chercher un stock existant avec la même date de péremption (lookup par HashMap O(1))
-                List<Stock> existingStocks = stockDao.findAllByMedicamentId(medicament.getId());
+                List<Stock> existingStocks = stockDao.listerParMedicamentId(medicament.getId());
                 Map<String, Stock> stockParDate = new HashMap<String, Stock>();
                 for (Stock existing : existingStocks) {
                     stockParDate.put(formatDate.format(existing.getDatePeremption()), existing);
@@ -182,7 +182,7 @@ public class CommandeService {
                         ligneDto.getSeuilMinimum(),
                         datePeremption
                     );
-                    stockDao.create(newStock);
+                    stockDao.creer(newStock);
                 }
             }
 
@@ -251,7 +251,7 @@ public class CommandeService {
                 ligne.setQuantite(quantiteManquante);
                 ligne.setPrixAchat(medicament.getPrixPublic() * 0.7);
 
-                ligneCommandeDao.create(ligne);
+                ligneCommandeDao.creer(ligne);
                 ajoutees++;
             }
         }
@@ -265,7 +265,7 @@ public class CommandeService {
      * @throws SQLException erreur technique lors de la récupération
      */
     public List<Commande> listerCommandes() throws SQLException {
-        return commandeDao.findAll();
+        return commandeDao.listerTous();
     }
 
     /**
@@ -276,7 +276,7 @@ public class CommandeService {
      * @throws SQLException erreur technique lors de la recherche
      */
     public Commande trouverCommandeParId(Integer id) throws SQLException {
-        return commandeDao.findById(id);
+        return commandeDao.trouverParId(id);
     }
 
     /**
@@ -287,7 +287,7 @@ public class CommandeService {
      * @throws SQLException erreur technique lors de la récupération
      */
     public List<LigneCommande> listerLignesCommande(Integer commandeId) throws SQLException {
-        return ligneCommandeDao.findByCommandeId(commandeId);
+        return ligneCommandeDao.trouverParCommandeId(commandeId);
     }
 
     /**
@@ -300,7 +300,7 @@ public class CommandeService {
      */
     public boolean modifierCommande(Commande commande) throws SQLException, DroitsInsuffisantsException {
         SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
-        return commandeDao.update(commande);
+        return commandeDao.modifier(commande);
     }
 
     /**
@@ -313,6 +313,6 @@ public class CommandeService {
      */
     public boolean supprimerCommande(Integer id) throws SQLException, DroitsInsuffisantsException {
         SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
-        return commandeDao.delete(id);
+        return commandeDao.supprimer(id);
     }
 }

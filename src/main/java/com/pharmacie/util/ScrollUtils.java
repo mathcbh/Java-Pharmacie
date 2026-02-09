@@ -22,13 +22,13 @@ public class ScrollUtils {
      * @param node Le nœud cible vers lequel défiler
      * @return L'animation Timeline (peut être utilisée pour enchainer des actions)
      */
-    public static Timeline scrollTo(ScrollPane scrollPane, Node node) {
+    public static Timeline defilerVers(ScrollPane scrollPane, Node node) {
         double heightViewPort = scrollPane.getViewportBounds().getHeight();
         double heightScrollPane = scrollPane.getContent().getBoundsInLocal().getHeight();
         double y = node.getBoundsInParent().getMaxY();
 
         Timeline timeline = new Timeline();
-        double yEnd = calculateScrollPosition(y, heightViewPort, heightScrollPane);
+        double yEnd = calculerPositionDefilement(y, heightViewPort, heightScrollPane);
 
         timeline.getKeyFrames().addAll(
                 new KeyFrame(Duration.ZERO, new KeyValue(
@@ -50,15 +50,15 @@ public class ScrollUtils {
      * @param node Le nœud cible
      * @return La position de défilement calculée (de 0.0 à 1.0)
      */
-    public static double getScrollPosition(ScrollPane scrollPane, Node node) {
+    public static double getPositionDefilement(ScrollPane scrollPane, Node node) {
         double heightViewPort = scrollPane.getViewportBounds().getHeight();
         double heightScrollPane = scrollPane.getContent().getBoundsInLocal().getHeight();
         double y = node.getBoundsInParent().getMaxY() + 200;
 
-        return calculateScrollPosition(y, heightViewPort, heightScrollPane);
+        return calculerPositionDefilement(y, heightViewPort, heightScrollPane);
     }
 
-    private static double calculateScrollPosition(double y, double heightViewPort, double heightScrollPane) {
+    private static double calculerPositionDefilement(double y, double heightViewPort, double heightScrollPane) {
         double yEnd;
 
         if (y < (heightViewPort / 2)) {

@@ -37,7 +37,7 @@ public class CommandeDaoTest extends BaseDaoTest {
         Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "contact", "adresse");
         Commande commande = creerCommande(fournisseur, StatutCommande.EN_COURS.name());
 
-        boolean resultat = commandeDao.create(commande);
+        boolean resultat = commandeDao.creer(commande);
 
         assertTrue("Le create doit retourner true", resultat);
         assertNotNull("L'ID doit être généré", commande.getId());
@@ -49,10 +49,10 @@ public class CommandeDaoTest extends BaseDaoTest {
         Commande commande = creerCommande(fournisseur, StatutCommande.RECUE.name());
         commande.setDateReception(new Date());
 
-        boolean resultat = commandeDao.create(commande);
+        boolean resultat = commandeDao.creer(commande);
 
         assertTrue(resultat);
-        Commande trouve = commandeDao.findById(commande.getId());
+        Commande trouve = commandeDao.trouverParId(commande.getId());
         assertNotNull("La date de réception doit être enregistrée", trouve.getDateReception());
     }
 
@@ -62,9 +62,9 @@ public class CommandeDaoTest extends BaseDaoTest {
     public void testFindById_Existe() throws SQLException {
         Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "01 23 45 67 89", "Paris");
         Commande original = creerCommande(fournisseur, StatutCommande.EN_COURS.name());
-        commandeDao.create(original);
+        commandeDao.creer(original);
 
-        Commande trouve = commandeDao.findById(original.getId());
+        Commande trouve = commandeDao.trouverParId(original.getId());
 
         assertNotNull("La commande doit être trouvée", trouve);
         assertEquals(StatutCommande.EN_COURS.name(), trouve.getStatut());
@@ -74,14 +74,14 @@ public class CommandeDaoTest extends BaseDaoTest {
 
     @Test
     public void testFindById_NExistePas() throws SQLException {
-        Commande trouve = commandeDao.findById(999);
+        Commande trouve = commandeDao.trouverParId(999);
 
         assertNull("Doit retourner null si non trouvé", trouve);
     }
 
     @Test
     public void testFindAll_ListeVide() throws SQLException {
-        List<Commande> toutes = commandeDao.findAll();
+        List<Commande> toutes = commandeDao.listerTous();
 
         assertNotNull(toutes);
         assertTrue("La liste doit être vide", toutes.isEmpty());
@@ -91,10 +91,10 @@ public class CommandeDaoTest extends BaseDaoTest {
     public void testFindAll_AvecDonnees() throws SQLException {
         Fournisseur f1 = creerFournisseurEnBase("Fournisseur1", "contact1", "adresse1");
         Fournisseur f2 = creerFournisseurEnBase("Fournisseur2", "contact2", "adresse2");
-        commandeDao.create(creerCommande(f1, StatutCommande.EN_COURS.name()));
-        commandeDao.create(creerCommande(f2, StatutCommande.RECUE.name()));
+        commandeDao.creer(creerCommande(f1, StatutCommande.EN_COURS.name()));
+        commandeDao.creer(creerCommande(f2, StatutCommande.RECUE.name()));
 
-        List<Commande> toutes = commandeDao.findAll();
+        List<Commande> toutes = commandeDao.listerTous();
 
         assertEquals(2, toutes.size());
     }
@@ -105,15 +105,15 @@ public class CommandeDaoTest extends BaseDaoTest {
     public void testUpdate_ChangerStatut() throws SQLException {
         Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "contact", "adresse");
         Commande commande = creerCommande(fournisseur, StatutCommande.EN_COURS.name());
-        commandeDao.create(commande);
+        commandeDao.creer(commande);
 
         commande.setStatut(StatutCommande.RECUE.name());
         commande.setDateReception(new Date());
-        boolean resultat = commandeDao.update(commande);
+        boolean resultat = commandeDao.modifier(commande);
 
         assertTrue("Le update doit retourner true", resultat);
 
-        Commande mis_a_jour = commandeDao.findById(commande.getId());
+        Commande mis_a_jour = commandeDao.trouverParId(commande.getId());
         assertEquals(StatutCommande.RECUE.name(), mis_a_jour.getStatut());
         assertNotNull(mis_a_jour.getDateReception());
     }
@@ -122,14 +122,14 @@ public class CommandeDaoTest extends BaseDaoTest {
     public void testUpdate_Annuler() throws SQLException {
         Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "contact", "adresse");
         Commande commande = creerCommande(fournisseur, StatutCommande.EN_COURS.name());
-        commandeDao.create(commande);
+        commandeDao.creer(commande);
 
         commande.setStatut(StatutCommande.ANNULEE.name());
-        boolean resultat = commandeDao.update(commande);
+        boolean resultat = commandeDao.modifier(commande);
 
         assertTrue(resultat);
 
-        Commande mis_a_jour = commandeDao.findById(commande.getId());
+        Commande mis_a_jour = commandeDao.trouverParId(commande.getId());
         assertEquals(StatutCommande.ANNULEE.name(), mis_a_jour.getStatut());
     }
 
@@ -139,7 +139,7 @@ public class CommandeDaoTest extends BaseDaoTest {
         Commande commande = creerCommande(fournisseur, StatutCommande.EN_COURS.name());
         commande.setId(999);
 
-        boolean resultat = commandeDao.update(commande);
+        boolean resultat = commandeDao.modifier(commande);
 
         assertFalse("Le update doit retourner false si ID n'existe pas", resultat);
     }
@@ -150,18 +150,18 @@ public class CommandeDaoTest extends BaseDaoTest {
     public void testDelete_Success() throws SQLException {
         Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "contact", "adresse");
         Commande commande = creerCommande(fournisseur, StatutCommande.EN_COURS.name());
-        commandeDao.create(commande);
+        commandeDao.creer(commande);
         Integer id = commande.getId();
 
-        boolean resultat = commandeDao.delete(id);
+        boolean resultat = commandeDao.supprimer(id);
 
         assertTrue("Le delete doit retourner true", resultat);
-        assertNull("La commande ne doit plus exister", commandeDao.findById(id));
+        assertNull("La commande ne doit plus exister", commandeDao.trouverParId(id));
     }
 
     @Test
     public void testDelete_IdInexistant() throws SQLException {
-        boolean resultat = commandeDao.delete(999);
+        boolean resultat = commandeDao.supprimer(999);
 
         assertFalse("Le delete doit retourner false si ID n'existe pas", resultat);
     }
@@ -173,7 +173,7 @@ public class CommandeDaoTest extends BaseDaoTest {
         f.setNom(nom);
         f.setContact(contact);
         f.setAdresse(adresse);
-        fournisseurDao.create(f);
+        fournisseurDao.creer(f);
         return f;
     }
 

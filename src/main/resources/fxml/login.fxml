@@ -56,7 +56,7 @@
                 <Label fx:id="errorLabel" styleClass="error-label" visible="false"
                        wrapText="true" maxWidth="380"/>
 
-                <Button fx:id="loginButton" onAction="#handleLogin" text="Se connecter"
+                <Button fx:id="loginButton" onAction="#handleConnexion" text="Se connecter"
                         styleClass="login-submit-btn" prefWidth="380" defaultButton="true">
                     <VBox.margin><Insets top="8"/></VBox.margin>
                 </Button>

@@ -14,7 +14,7 @@ public class MedicamentListCell extends ListCell<Medicament> {
     /**
      * Retourne une CellFactory prête à l'emploi pour les ComboBox de médicaments.
      */
-    public static Callback<ListView<Medicament>, ListCell<Medicament>> factory() {
+    public static Callback<ListView<Medicament>, ListCell<Medicament>> fabrique() {
         return new Callback<ListView<Medicament>, ListCell<Medicament>>() {
             @Override
             public ListCell<Medicament> call(ListView<Medicament> param) {

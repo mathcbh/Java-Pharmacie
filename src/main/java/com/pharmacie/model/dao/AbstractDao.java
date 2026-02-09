@@ -15,6 +15,6 @@ public abstract class AbstractDao<T extends AbstractEntity> implements IDao<T> {
     protected Connection connexion;
 
     public AbstractDao() {
-        this.connexion = DatabaseConnection.getInstance().getConnexion();
+        this.connexion = DatabaseConnection.obtenirInstance().getConnexion();
     }
 }

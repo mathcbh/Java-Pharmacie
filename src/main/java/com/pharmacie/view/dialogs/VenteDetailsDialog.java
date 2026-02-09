@@ -56,21 +56,21 @@ public class VenteDetailsDialog extends Dialog<Void> {
         VBox content = new VBox(12);
         content.setPadding(new Insets(12));
 
-        content.getChildren().add(buildMetaRow());
-        content.getChildren().add(buildTable());
+        content.getChildren().add(construireLigneMeta());
+        content.getChildren().add(construireTableau());
 
         VBox.setVgrow(table, Priority.ALWAYS);
 
         getDialogPane().setContent(content);
     }
 
-    private VBox buildMetaRow() {
-        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.UI_DATE_HEURE);
+    private VBox construireLigneMeta() {
+        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_IU);
 
         Label left = new Label("Date: " + sdf.format(vente.getDateHeure()));
         left.getStyleClass().add("text-secondary");
 
-        Label right = new Label(FormatUtils.formatTotal(vente.getMontantTotal()));
+        Label right = new Label(FormatUtils.formaterTotal(vente.getMontantTotal()));
         right.getStyleClass().add("card-title");
 
         Label badge = new Label(vente.isSurOrdonnance() ? "Ordonnance: Oui" : "Ordonnance: Non");
@@ -90,24 +90,24 @@ public class VenteDetailsDialog extends Dialog<Void> {
         return box;
     }
 
-    private TableView<LigneVente> buildTable() {
+    private TableView<LigneVente> construireTableau() {
         table = new TableView<LigneVente>();
-        TableViewHelper.configureNoReorder(table);
+        TableViewHelper.configurerSansReordonnancement(table);
 
         TableColumn<LigneVente, String> medCol = new TableColumn<LigneVente, String>("Médicament");
         medCol.setPrefWidth(280);
-        medCol.setCellValueFactory(new NestedPropertyCellFactory<LigneVente>(new NestedPropertyCellFactory.StringExtractor<LigneVente>() {
+        medCol.setCellValueFactory(new NestedPropertyCellFactory<LigneVente>(new NestedPropertyCellFactory.ExtracteurChaine<LigneVente>() {
             @Override
-            public String extract(LigneVente lv) {
+            public String extraire(LigneVente lv) {
                 return lv.getMedicament().getNomCommercial();
             }
         }));
 
         TableColumn<LigneVente, String> dosageCol = new TableColumn<LigneVente, String>("Dosage");
         dosageCol.setPrefWidth(140);
-        dosageCol.setCellValueFactory(new NestedPropertyCellFactory<LigneVente>(new NestedPropertyCellFactory.StringExtractor<LigneVente>() {
+        dosageCol.setCellValueFactory(new NestedPropertyCellFactory<LigneVente>(new NestedPropertyCellFactory.ExtracteurChaine<LigneVente>() {
             @Override
-            public String extract(LigneVente lv) {
+            public String extraire(LigneVente lv) {
                 return lv.getMedicament().getDosage();
             }
         }));
@@ -118,18 +118,18 @@ public class VenteDetailsDialog extends Dialog<Void> {
 
         TableColumn<LigneVente, String> puCol = new TableColumn<LigneVente, String>("Prix unit.");
         puCol.setPrefWidth(120);
-        puCol.setCellValueFactory(new CurrencyCellFactory<LigneVente>(new CurrencyCellFactory.ValueExtractor<LigneVente>() {
+        puCol.setCellValueFactory(new CurrencyCellFactory<LigneVente>(new CurrencyCellFactory.ExtracteurValeur<LigneVente>() {
             @Override
-            public double extract(LigneVente lv) {
+            public double extraire(LigneVente lv) {
                 return lv.getPrixUnitaire();
             }
         }));
 
         TableColumn<LigneVente, String> stCol = new TableColumn<LigneVente, String>("Sous-total");
         stCol.setPrefWidth(140);
-        stCol.setCellValueFactory(new CurrencyCellFactory<LigneVente>(new CurrencyCellFactory.ValueExtractor<LigneVente>() {
+        stCol.setCellValueFactory(new CurrencyCellFactory<LigneVente>(new CurrencyCellFactory.ExtracteurValeur<LigneVente>() {
             @Override
-            public double extract(LigneVente lv) {
+            public double extraire(LigneVente lv) {
                 return lv.getSousTotal();
             }
         }));

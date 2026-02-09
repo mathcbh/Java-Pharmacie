@@ -16,27 +16,27 @@ import java.util.Date;
  */
 public class JoursPeremptionCellFactory<S> implements Callback<TableColumn.CellDataFeatures<S, String>, ObservableValue<String>> {
 
-    private final DateExtractor<S> extractor;
+    private final ExtracteurDate<S> extractor;
 
     /**
      * Interface fonctionnelle pour extraire une Date d'un objet.
      *
      * @param <S> le type de l'objet source
      */
-    public interface DateExtractor<S> {
-        Date extract(S item);
+    public interface ExtracteurDate<S> {
+        Date extraire(S item);
     }
 
     /**
      * @param extractor extracteur de la date de péremption depuis l'objet de la ligne
      */
-    public JoursPeremptionCellFactory(DateExtractor<S> extractor) {
+    public JoursPeremptionCellFactory(ExtracteurDate<S> extractor) {
         this.extractor = extractor;
     }
 
     @Override
     public ObservableValue<String> call(TableColumn.CellDataFeatures<S, String> cellData) {
-        long days = DateFormatConstants.joursAvantDate(extractor.extract(cellData.getValue()));
+        long days = DateFormatConstants.joursAvantDate(extractor.extraire(cellData.getValue()));
         if (days < 0) {
             return new SimpleStringProperty("EXPIRE (" + Math.abs(days) + "j)");
         }

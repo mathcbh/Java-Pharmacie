@@ -65,14 +65,14 @@ public class UtilisateurServiceTest extends BaseServiceTest {
     public void testModifierUtilisateur_Pharmacien() throws SQLException, DroitsInsuffisantsException {
         connecterPharmacien();
         Preparateur preparateur = creerPreparateur("martin", "Martin", "Marie");
-        utilisateurDao.create(preparateur);
+        utilisateurDao.creer(preparateur);
 
         preparateur.setNom("Dupont");
         preparateur.setPrenom("Sophie");
         boolean resultat = service.modifierUtilisateur(preparateur);
 
         assertTrue(resultat);
-        Utilisateur mis_a_jour = utilisateurDao.findById(preparateur.getId());
+        Utilisateur mis_a_jour = utilisateurDao.trouverParId(preparateur.getId());
         assertEquals("Dupont", mis_a_jour.getNom());
         assertEquals("Sophie", mis_a_jour.getPrenom());
     }
@@ -81,7 +81,7 @@ public class UtilisateurServiceTest extends BaseServiceTest {
     public void testModifierUtilisateur_Preparateur() throws SQLException, DroitsInsuffisantsException {
         connecterPharmacien();
         Preparateur preparateur = creerPreparateur("martin", "Martin", "Marie");
-        utilisateurDao.create(preparateur);
+        utilisateurDao.creer(preparateur);
 
         deconnecter();
         connecterPreparateur();
@@ -94,21 +94,21 @@ public class UtilisateurServiceTest extends BaseServiceTest {
     public void testSupprimerUtilisateur_AutreUtilisateur() throws SQLException, DroitsInsuffisantsException {
         Pharmacien pharmacien = connecterPharmacien();
         // Persister le pharmacien pour qu'il prenne l'ID 1 en base
-        utilisateurDao.create(pharmacien);
+        utilisateurDao.creer(pharmacien);
         Preparateur preparateur = creerPreparateur("martin", "Martin", "Marie");
-        utilisateurDao.create(preparateur);
+        utilisateurDao.creer(preparateur);
 
         boolean resultat = service.supprimerUtilisateur(preparateur.getId());
 
         assertTrue(resultat);
-        assertNull(utilisateurDao.findById(preparateur.getId()));
+        assertNull(utilisateurDao.trouverParId(preparateur.getId()));
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void testSupprimerUtilisateur_SonPropreCompte() throws SQLException, DroitsInsuffisantsException {
         Pharmacien pharmacien = connecterPharmacien();
         // Persister le pharmacien en base pour que l'ID soit cohérent
-        utilisateurDao.create(pharmacien);
+        utilisateurDao.creer(pharmacien);
 
         service.supprimerUtilisateur(pharmacien.getId());
     }
@@ -117,7 +117,7 @@ public class UtilisateurServiceTest extends BaseServiceTest {
     public void testSupprimerUtilisateur_Preparateur() throws SQLException, DroitsInsuffisantsException {
         connecterPharmacien();
         Preparateur preparateur = creerPreparateur("martin", "Martin", "Marie");
-        utilisateurDao.create(preparateur);
+        utilisateurDao.creer(preparateur);
 
         deconnecter();
         connecterPreparateur();
@@ -130,12 +130,12 @@ public class UtilisateurServiceTest extends BaseServiceTest {
     public void testReinitialiserMotDePasse_Pharmacien() throws SQLException, DroitsInsuffisantsException {
         connecterPharmacien();
         Preparateur preparateur = creerPreparateur("martin", "Martin", "Marie");
-        utilisateurDao.create(preparateur);
+        utilisateurDao.creer(preparateur);
 
         boolean resultat = service.reinitialiserMotDePasse(preparateur.getId(), "nouveauMdp123");
 
         assertTrue(resultat);
-        Utilisateur mis_a_jour = utilisateurDao.findById(preparateur.getId());
+        Utilisateur mis_a_jour = utilisateurDao.trouverParId(preparateur.getId());
         assertTrue("Le nouveau mot de passe doit être vérifié par BCrypt",
                 BCrypt.checkpw("nouveauMdp123", mis_a_jour.getPasswordHash()));
     }
@@ -144,7 +144,7 @@ public class UtilisateurServiceTest extends BaseServiceTest {
     public void testReinitialiserMotDePasse_Preparateur() throws SQLException, DroitsInsuffisantsException {
         connecterPharmacien();
         Preparateur preparateur = creerPreparateur("martin", "Martin", "Marie");
-        utilisateurDao.create(preparateur);
+        utilisateurDao.creer(preparateur);
 
         deconnecter();
         connecterPreparateur();
@@ -162,8 +162,8 @@ public class UtilisateurServiceTest extends BaseServiceTest {
 
     @Test
     public void testListerUtilisateurs() throws SQLException {
-        utilisateurDao.create(creerPreparateur("martin", "Martin", "Marie"));
-        utilisateurDao.create(creerPreparateur("dupont", "Dupont", "Jean"));
+        utilisateurDao.creer(creerPreparateur("martin", "Martin", "Marie"));
+        utilisateurDao.creer(creerPreparateur("dupont", "Dupont", "Jean"));
 
         List<Utilisateur> liste = service.listerUtilisateurs();
 
@@ -183,7 +183,7 @@ public class UtilisateurServiceTest extends BaseServiceTest {
     @Test
     public void testTrouverUtilisateurParId() throws SQLException {
         Preparateur preparateur = creerPreparateur("martin", "Martin", "Marie");
-        utilisateurDao.create(preparateur);
+        utilisateurDao.creer(preparateur);
 
         Utilisateur trouve = service.trouverUtilisateurParId(preparateur.getId());
 

@@ -98,7 +98,7 @@ public class AlerteService implements Runnable {
     /**
      * Réinitialise l'état du service pour permettre un nouveau calcul.
      */
-    public void reset() {
+    public void reinitialiser() {
         synchronized (monitor) {
             alertesCalculees = false;
         }

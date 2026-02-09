@@ -120,7 +120,7 @@ public class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
             dp.valueProperty().addListener(new ChangeListener<LocalDate>() {
                 @Override
                 public void changed(ObservableValue<? extends LocalDate> obs, LocalDate old, LocalDate newVal) {
-                    validateDates(receiveButton);
+                    validerDates(receiveButton);
                 }
             });
         }
@@ -132,7 +132,7 @@ public class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
             @Override
             public List<LigneCommandeDto> call(ButtonType dialogButton) {
                 if (dialogButton == receiveButtonType) {
-                    return buildReceptionData();
+                    return construireReception();
                 }
                 return null;
             }
@@ -148,7 +148,7 @@ public class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
         }
     }
 
-    private void validateDates(Button receiveButton) {
+    private void validerDates(Button receiveButton) {
         boolean allValid = true;
         for (DatePicker dp : datePickers) {
             if (dp.getValue() == null) {
@@ -159,7 +159,7 @@ public class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
         receiveButton.setDisable(!allValid);
     }
 
-    private List<LigneCommandeDto> buildReceptionData() {
+    private List<LigneCommandeDto> construireReception() {
         java.util.List<LigneCommandeDto> lignesDto = new java.util.ArrayList<LigneCommandeDto>();
 
         for (int i = 0; i < lignes.size(); i++) {
@@ -167,7 +167,7 @@ public class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
             LocalDate localDate = datePickers.get(i).getValue();
             int seuil = seuilSpinners.get(i).getValue();
 
-            Date datePeremption = DateFormatConstants.toDate(localDate);
+            Date datePeremption = DateFormatConstants.versDate(localDate);
 
             LigneCommandeDto dto = new LigneCommandeDto(
                 lc.getMedicament().getId(),

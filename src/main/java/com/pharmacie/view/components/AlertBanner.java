@@ -58,17 +58,17 @@ public class AlertBanner extends HBox {
         Node iconNode;
         switch (type) {
             case INFO:
-                iconNode = Icons.withColor(Icons.info(), "white");
+                iconNode = Icons.avecCouleur(Icons.info(), "white");
                 break;
             case SUCCESS:
-                iconNode = Icons.withColor(Icons.success(), "white");
+                iconNode = Icons.avecCouleur(Icons.succes(), "white");
                 break;
             case WARNING:
-                iconNode = Icons.withColor(Icons.warning(), "white");
+                iconNode = Icons.avecCouleur(Icons.avertissement(), "white");
                 break;
             case DANGER:
             default:
-                iconNode = Icons.withColor(Icons.error(), "white");
+                iconNode = Icons.avecCouleur(Icons.erreur(), "white");
                 break;
         }
 
@@ -103,7 +103,7 @@ public class AlertBanner extends HBox {
         messageLabel.setText(message);
     }
 
-    public void setOnClose(final Runnable action) {
+    public void definirActionFermeture(final Runnable action) {
         closeButton.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
@@ -116,15 +116,15 @@ public class AlertBanner extends HBox {
     }
 
     // Factory methods
-    public static AlertBanner info(String message) {
+    public static AlertBanner information(String message) {
         return new AlertBanner(message, AlertType.INFO);
     }
 
-    public static AlertBanner success(String message) {
+    public static AlertBanner succes(String message) {
         return new AlertBanner(message, AlertType.SUCCESS);
     }
 
-    public static AlertBanner warning(String message) {
+    public static AlertBanner avertissement(String message) {
         return new AlertBanner(message, AlertType.WARNING);
     }
 

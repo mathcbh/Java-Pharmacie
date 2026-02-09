@@ -71,14 +71,14 @@ public class MedicamentServiceTest extends BaseServiceTest {
     public void testModifierMedicament_Pharmacien() throws SQLException, DroitsInsuffisantsException {
         connecterPharmacien();
         Medicament medicament = creerMedicament("Doliprane", "Paracétamol", 3.50, false);
-        medicamentDao.create(medicament);
+        medicamentDao.creer(medicament);
 
         medicament.setNomCommercial("Doliprane Forte");
         medicament.setPrixPublic(4.50);
         boolean resultat = service.modifierMedicament(medicament);
 
         assertTrue(resultat);
-        Medicament mis_a_jour = medicamentDao.findById(medicament.getId());
+        Medicament mis_a_jour = medicamentDao.trouverParId(medicament.getId());
         assertEquals("Doliprane Forte", mis_a_jour.getNomCommercial());
     }
 
@@ -87,7 +87,7 @@ public class MedicamentServiceTest extends BaseServiceTest {
         // Créer d'abord en tant que pharmacien
         connecterPharmacien();
         Medicament medicament = creerMedicament("Doliprane", "Paracétamol", 3.50, false);
-        medicamentDao.create(medicament);
+        medicamentDao.creer(medicament);
 
         // Puis tenter de modifier en tant que préparateur
         deconnecter();
@@ -101,19 +101,19 @@ public class MedicamentServiceTest extends BaseServiceTest {
     public void testSupprimerMedicament_SansLiens() throws SQLException, DroitsInsuffisantsException, EnregistrementsLiesException {
         connecterPharmacien();
         Medicament medicament = creerMedicament("Doliprane", "Paracétamol", 3.50, false);
-        medicamentDao.create(medicament);
+        medicamentDao.creer(medicament);
 
         boolean resultat = service.supprimerMedicament(medicament.getId());
 
         assertTrue(resultat);
-        assertNull(medicamentDao.findById(medicament.getId()));
+        assertNull(medicamentDao.trouverParId(medicament.getId()));
     }
 
     @Test(expected = EnregistrementsLiesException.class)
     public void testSupprimerMedicament_AvecStock() throws SQLException, DroitsInsuffisantsException, EnregistrementsLiesException {
         connecterPharmacien();
         Medicament medicament = creerMedicament("Doliprane", "Paracétamol", 3.50, false);
-        medicamentDao.create(medicament);
+        medicamentDao.creer(medicament);
 
         // Créer un stock lié
         Stock stock = new Stock();
@@ -121,7 +121,7 @@ public class MedicamentServiceTest extends BaseServiceTest {
         stock.setQuantite(100);
         stock.setSeuilMinimum(20);
         stock.setDatePeremption(dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         service.supprimerMedicament(medicament.getId());
     }
@@ -130,7 +130,7 @@ public class MedicamentServiceTest extends BaseServiceTest {
     public void testSupprimerMedicament_Preparateur() throws SQLException, DroitsInsuffisantsException, EnregistrementsLiesException {
         connecterPharmacien();
         Medicament medicament = creerMedicament("Doliprane", "Paracétamol", 3.50, false);
-        medicamentDao.create(medicament);
+        medicamentDao.creer(medicament);
 
         deconnecter();
         connecterPreparateur();
@@ -142,8 +142,8 @@ public class MedicamentServiceTest extends BaseServiceTest {
     @Test
     public void testListerMedicaments_TousUtilisateurs() throws SQLException {
         // Les deux rôles peuvent lister (pas de connexion requise)
-        medicamentDao.create(creerMedicament("Doliprane", "Paracétamol", 3.50, false));
-        medicamentDao.create(creerMedicament("Ibuprofène", "Ibuprofène", 4.20, false));
+        medicamentDao.creer(creerMedicament("Doliprane", "Paracétamol", 3.50, false));
+        medicamentDao.creer(creerMedicament("Ibuprofène", "Ibuprofène", 4.20, false));
 
         List<Medicament> liste = service.listerMedicaments();
 
@@ -153,7 +153,7 @@ public class MedicamentServiceTest extends BaseServiceTest {
     @Test
     public void testTrouverMedicamentParId() throws SQLException {
         Medicament medicament = creerMedicament("Doliprane", "Paracétamol", 3.50, false);
-        medicamentDao.create(medicament);
+        medicamentDao.creer(medicament);
 
         Medicament trouve = service.trouverMedicamentParId(medicament.getId());
 

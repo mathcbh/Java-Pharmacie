@@ -43,7 +43,7 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
         LigneCommande ligne = creerLigneCommande(commande, medicament, 100, 2.50);
 
-        boolean resultat = ligneCommandeDao.create(ligne);
+        boolean resultat = ligneCommandeDao.creer(ligne);
 
         assertTrue("Le create doit retourner true", resultat);
         assertNotNull("L'ID doit être généré", ligne.getId());
@@ -55,10 +55,10 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
         Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
         Medicament m2 = creerMedicamentEnBase("Ibuprofène", "Ibuprofène", 4.20);
 
-        ligneCommandeDao.create(creerLigneCommande(commande, m1, 100, 2.50));
-        ligneCommandeDao.create(creerLigneCommande(commande, m2, 50, 3.00));
+        ligneCommandeDao.creer(creerLigneCommande(commande, m1, 100, 2.50));
+        ligneCommandeDao.creer(creerLigneCommande(commande, m2, 50, 3.00));
 
-        List<LigneCommande> lignes = ligneCommandeDao.findByCommandeId(commande.getId());
+        List<LigneCommande> lignes = ligneCommandeDao.trouverParCommandeId(commande.getId());
         assertEquals("Doit avoir 2 lignes", 2, lignes.size());
     }
 
@@ -69,9 +69,9 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
         Commande commande = creerCommandeEnBase();
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
         LigneCommande original = creerLigneCommande(commande, medicament, 100, 2.50);
-        ligneCommandeDao.create(original);
+        ligneCommandeDao.creer(original);
 
-        LigneCommande trouve = ligneCommandeDao.findById(original.getId());
+        LigneCommande trouve = ligneCommandeDao.trouverParId(original.getId());
 
         assertNotNull("La ligne de commande doit être trouvée", trouve);
         assertEquals(100, trouve.getQuantite());
@@ -83,7 +83,7 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
 
     @Test
     public void testFindById_NExistePas() throws SQLException {
-        LigneCommande trouve = ligneCommandeDao.findById(999);
+        LigneCommande trouve = ligneCommandeDao.trouverParId(999);
 
         assertNull("Doit retourner null si non trouvé", trouve);
     }
@@ -94,17 +94,17 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
         Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
         Medicament m2 = creerMedicamentEnBase("Aspirine", "Acide acétylsalicylique", 2.80);
 
-        ligneCommandeDao.create(creerLigneCommande(commande, m1, 100, 2.50));
-        ligneCommandeDao.create(creerLigneCommande(commande, m2, 200, 1.80));
+        ligneCommandeDao.creer(creerLigneCommande(commande, m1, 100, 2.50));
+        ligneCommandeDao.creer(creerLigneCommande(commande, m2, 200, 1.80));
 
-        List<LigneCommande> lignes = ligneCommandeDao.findByCommandeId(commande.getId());
+        List<LigneCommande> lignes = ligneCommandeDao.trouverParCommandeId(commande.getId());
 
         assertEquals(2, lignes.size());
     }
 
     @Test
     public void testFindAll_ListeVide() throws SQLException {
-        List<LigneCommande> toutes = ligneCommandeDao.findAll();
+        List<LigneCommande> toutes = ligneCommandeDao.listerTous();
 
         assertNotNull(toutes);
         assertTrue("La liste doit être vide", toutes.isEmpty());
@@ -116,10 +116,10 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
         Commande c2 = creerCommandeEnBase();
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
 
-        ligneCommandeDao.create(creerLigneCommande(c1, medicament, 100, 2.50));
-        ligneCommandeDao.create(creerLigneCommande(c2, medicament, 50, 2.50));
+        ligneCommandeDao.creer(creerLigneCommande(c1, medicament, 100, 2.50));
+        ligneCommandeDao.creer(creerLigneCommande(c2, medicament, 50, 2.50));
 
-        List<LigneCommande> toutes = ligneCommandeDao.findAll();
+        List<LigneCommande> toutes = ligneCommandeDao.listerTous();
 
         assertEquals(2, toutes.size());
     }
@@ -131,15 +131,15 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
         Commande commande = creerCommandeEnBase();
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
         LigneCommande ligne = creerLigneCommande(commande, medicament, 100, 2.50);
-        ligneCommandeDao.create(ligne);
+        ligneCommandeDao.creer(ligne);
 
         ligne.setQuantite(150);
         ligne.setPrixAchat(2.30);
-        boolean resultat = ligneCommandeDao.update(ligne);
+        boolean resultat = ligneCommandeDao.modifier(ligne);
 
         assertTrue("Le update doit retourner true", resultat);
 
-        LigneCommande mis_a_jour = ligneCommandeDao.findById(ligne.getId());
+        LigneCommande mis_a_jour = ligneCommandeDao.trouverParId(ligne.getId());
         assertEquals(150, mis_a_jour.getQuantite());
         assertEquals(2.30, mis_a_jour.getPrixAchat(), 0.001);
     }
@@ -151,7 +151,7 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
         LigneCommande ligne = creerLigneCommande(commande, medicament, 100, 2.50);
         ligne.setId(999);
 
-        boolean resultat = ligneCommandeDao.update(ligne);
+        boolean resultat = ligneCommandeDao.modifier(ligne);
 
         assertFalse("Le update doit retourner false si ID n'existe pas", resultat);
     }
@@ -163,18 +163,18 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
         Commande commande = creerCommandeEnBase();
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
         LigneCommande ligne = creerLigneCommande(commande, medicament, 100, 2.50);
-        ligneCommandeDao.create(ligne);
+        ligneCommandeDao.creer(ligne);
         Integer id = ligne.getId();
 
-        boolean resultat = ligneCommandeDao.delete(id);
+        boolean resultat = ligneCommandeDao.supprimer(id);
 
         assertTrue("Le delete doit retourner true", resultat);
-        assertNull("La ligne ne doit plus exister", ligneCommandeDao.findById(id));
+        assertNull("La ligne ne doit plus exister", ligneCommandeDao.trouverParId(id));
     }
 
     @Test
     public void testDelete_IdInexistant() throws SQLException {
-        boolean resultat = ligneCommandeDao.delete(999);
+        boolean resultat = ligneCommandeDao.supprimer(999);
 
         assertFalse("Le delete doit retourner false si ID n'existe pas", resultat);
     }
@@ -186,13 +186,13 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
         f.setNom("PharmaCorp");
         f.setContact("contact");
         f.setAdresse("adresse");
-        fournisseurDao.create(f);
+        fournisseurDao.creer(f);
 
         Commande c = new Commande();
         c.setFournisseur(f);
         c.setDateCommande(new Date());
         c.setStatut(com.pharmacie.model.StatutCommande.EN_COURS.name());
-        commandeDao.create(c);
+        commandeDao.creer(c);
         return c;
     }
 
@@ -204,7 +204,7 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
         m.setDosage("1000mg");
         m.setPrixPublic(prix);
         m.setNecessiteOrdonnance(false);
-        medicamentDao.create(m);
+        medicamentDao.creer(m);
         return m;
     }
 

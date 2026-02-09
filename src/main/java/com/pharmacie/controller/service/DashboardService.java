@@ -51,7 +51,7 @@ public class DashboardService {
      * @throws SQLException              erreur technique
      * @throws IllegalArgumentException si nbJours <= 0
      */
-    public List<DayValue> chiffreAffairesDerniersJours(int nbJours) throws SQLException {
+    public List<JourValeur> chiffreAffairesDerniersJours(int nbJours) throws SQLException {
         if (nbJours <= 0) {
             throw new IllegalArgumentException("nbJours doit être > 0");
         }
@@ -61,14 +61,14 @@ public class DashboardService {
 
         Map<String, Double> byDay = statistiqueDao.chiffreAffairesParJour(offsetParam);
 
-        List<DayValue> out = new ArrayList<DayValue>();
+        List<JourValeur> out = new ArrayList<JourValeur>();
         LocalDate today = LocalDate.now();
 
         for (int i = nbJours - 1; i >= 0; i--) {
             LocalDate d = today.minusDays(i);
             String key = d.toString(); // yyyy-MM-dd
             Double val = byDay.get(key);
-            out.add(new DayValue(formatJourCourt(d), val == null ? 0.0 : val.doubleValue()));
+            out.add(new JourValeur(formaterJourCourt(d), val == null ? 0.0 : val.doubleValue()));
         }
         return out;
     }
@@ -76,7 +76,7 @@ public class DashboardService {
     /**
      * Formate une date en label court (dd/MM) pour les graphiques.
      */
-    private String formatJourCourt(LocalDate d) {
+    private String formaterJourCourt(LocalDate d) {
         return d.format(DateTimeFormatter.ofPattern("dd/MM"));
     }
 
@@ -88,7 +88,7 @@ public class DashboardService {
      * @throws SQLException              erreur technique
      * @throws IllegalArgumentException si limit <= 0
      */
-    public List<NameValue> topMedicamentsVendus(int limit) throws SQLException {
+    public List<NomValeur> topMedicamentsVendus(int limit) throws SQLException {
         if (limit <= 0) {
             throw new IllegalArgumentException("limit doit être > 0");
         }
@@ -101,7 +101,7 @@ public class DashboardService {
      * @return liste ordonnée par quantité décroissante
      * @throws SQLException erreur technique
      */
-    public List<NameValue> stockParFormeGalenique() throws SQLException {
+    public List<NomValeur> stockParFormeGalenique() throws SQLException {
         return convertir(statistiqueDao.stockParFormeGalenique());
     }
 
@@ -113,7 +113,7 @@ public class DashboardService {
      * @throws SQLException              erreur technique
      * @throws IllegalArgumentException si limit <= 0
      */
-    public List<NameValue> topStockMedicaments(int limit) throws SQLException {
+    public List<NomValeur> topStockMedicaments(int limit) throws SQLException {
         if (limit <= 0) {
             throw new IllegalArgumentException("limit doit être > 0");
         }
@@ -121,12 +121,12 @@ public class DashboardService {
     }
 
     /**
-     * Convertit une map ordonnée nom → valeur en liste de NameValue.
+     * Convertit une map ordonnée nom → valeur en liste de NomValeur.
      */
-    private List<NameValue> convertir(LinkedHashMap<String, Double> donnees) {
-        List<NameValue> out = new ArrayList<NameValue>();
+    private List<NomValeur> convertir(LinkedHashMap<String, Double> donnees) {
+        List<NomValeur> out = new ArrayList<NomValeur>();
         for (Map.Entry<String, Double> entry : donnees.entrySet()) {
-            out.add(new NameValue(entry.getKey(), entry.getValue()));
+            out.add(new NomValeur(entry.getKey(), entry.getValue()));
         }
         return out;
     }
@@ -134,20 +134,20 @@ public class DashboardService {
     /**
      * DTO pour les données nommées (graphiques en barres, camemberts).
      */
-    public static class NameValue {
+    public static class NomValeur {
         private String name;
         private double value;
 
-        public NameValue(String name, double value) {
+        public NomValeur(String name, double value) {
             this.name = name;
             this.value = value;
         }
 
-        public String getName() {
+        public String getNom() {
             return name;
         }
 
-        public double getValue() {
+        public double getValeur() {
             return value;
         }
     }
@@ -155,20 +155,20 @@ public class DashboardService {
     /**
      * DTO pour les données chronologiques (graphiques en courbes).
      */
-    public static class DayValue {
+    public static class JourValeur {
         private String label;
         private double value;
 
-        public DayValue(String label, double value) {
+        public JourValeur(String label, double value) {
             this.label = label;
             this.value = value;
         }
 
-        public String getLabel() {
+        public String getLibelle() {
             return label;
         }
 
-        public double getValue() {
+        public double getValeur() {
             return value;
         }
     }

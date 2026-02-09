@@ -26,7 +26,7 @@ public class ActionButtonCell<S> extends TableCell<S, Void> {
      * @param <S> le type de la ligne du tableau
      * @return le Callback prêt à être utilisé avec setCellFactory
      */
-    public static <S> Callback<TableColumn<S, Void>, TableCell<S, Void>> factory(
+    public static <S> Callback<TableColumn<S, Void>, TableCell<S, Void>> fabrique(
             final ObservableList<S> items, final Runnable onRemove) {
         return new Callback<TableColumn<S, Void>, TableCell<S, Void>>() {
             @Override

@@ -15,7 +15,7 @@ import java.util.List;
 public class UtilisateurDao extends AbstractDao<Utilisateur> {
 
     @Override
-    public boolean create(Utilisateur utilisateur) throws SQLException {
+    public boolean creer(Utilisateur utilisateur) throws SQLException {
         String sql = "INSERT INTO utilisateur (login, password_hash, nom, prenom, role) VALUES (?, ?, ?, ?, ?)";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -44,14 +44,14 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
     }
 
     @Override
-    public Utilisateur findById(Integer id) throws SQLException {
+    public Utilisateur trouverParId(Integer id) throws SQLException {
         String sql = "SELECT * FROM utilisateur WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return ResultSetMapper.toUtilisateur(rs);
+                    return ResultSetMapper.versUtilisateur(rs);
                 }
                 return null;
             }
@@ -64,14 +64,14 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
      * @return l'utilisateur trouvé, ou null si aucun résultat
      * @throws SQLException erreur technique lors de la recherche
      */
-    public Utilisateur findByLogin(String login) throws SQLException {
+    public Utilisateur trouverParLogin(String login) throws SQLException {
         String sql = "SELECT * FROM utilisateur WHERE login = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setString(1, login);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return ResultSetMapper.toUtilisateur(rs);
+                    return ResultSetMapper.versUtilisateur(rs);
                 }
                 return null;
             }
@@ -79,21 +79,21 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
     }
 
     @Override
-    public List<Utilisateur> findAll() throws SQLException {
+    public List<Utilisateur> listerTous() throws SQLException {
         String sql = "SELECT * FROM utilisateur ORDER BY nom, prenom";
         List<Utilisateur> utilisateurs = new ArrayList<Utilisateur>();
 
         try (Statement stmt = connexion.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                utilisateurs.add(ResultSetMapper.toUtilisateur(rs));
+                utilisateurs.add(ResultSetMapper.versUtilisateur(rs));
             }
             return utilisateurs;
         }
     }
 
     @Override
-    public boolean update(Utilisateur utilisateur) throws SQLException {
+    public boolean modifier(Utilisateur utilisateur) throws SQLException {
         String sql = "UPDATE utilisateur SET login = ?, password_hash = ?, nom = ?, prenom = ?, role = ? WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -116,7 +116,7 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
      * @param passwordHash le nouveau hash du mot de passe
      * @throws SQLException erreur technique lors de la mise à jour
      */
-    public void updatePassword(int id, String passwordHash) throws SQLException {
+    public void modifierMotDePasse(int id, String passwordHash) throws SQLException {
         String sql = "UPDATE utilisateur SET password_hash = ? WHERE id = ?";
         try (PreparedStatement ps = connexion.prepareStatement(sql)) {
             ps.setString(1, passwordHash);
@@ -126,7 +126,7 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
     }
 
     @Override
-    public boolean delete(Integer id) throws SQLException {
+    public boolean supprimer(Integer id) throws SQLException {
         String sql = "DELETE FROM utilisateur WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
@@ -138,7 +138,7 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
     }
 
     @Override
-    public String hasRelatedRecords(Integer id) throws SQLException {
+    public String aEnregistrementsLies(Integer id) throws SQLException {
         return null;
     }
 }

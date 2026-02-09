@@ -87,14 +87,14 @@ public class DashboardServiceTest extends BaseServiceTest {
 
     @Test
     public void testChiffreAffairesDerniersJours_SansVentes() throws SQLException {
-        List<DashboardService.DayValue> resultat = service.chiffreAffairesDerniersJours(7);
+        List<DashboardService.JourValeur> resultat = service.chiffreAffairesDerniersJours(7);
 
         assertNotNull(resultat);
         assertEquals("Doit retourner 7 entrées (une par jour)", 7, resultat.size());
 
-        for (DashboardService.DayValue dv : resultat) {
-            assertNotNull(dv.getLabel());
-            assertEquals(0.0, dv.getValue(), 0.001);
+        for (DashboardService.JourValeur dv : resultat) {
+            assertNotNull(dv.getLibelle());
+            assertEquals(0.0, dv.getValeur(), 0.001);
         }
     }
 
@@ -105,13 +105,13 @@ public class DashboardServiceTest extends BaseServiceTest {
         // Créer une vente aujourd'hui
         creerVenteEnBase(7.00, false, m1, 2, 3.50);
 
-        List<DashboardService.DayValue> resultat = service.chiffreAffairesDerniersJours(7);
+        List<DashboardService.JourValeur> resultat = service.chiffreAffairesDerniersJours(7);
 
         assertNotNull(resultat);
         assertEquals(7, resultat.size());
         // Le dernier jour (aujourd'hui) doit avoir 7.00 de CA
-        DashboardService.DayValue aujourdhui = resultat.get(resultat.size() - 1);
-        assertEquals("Le CA du jour doit être 7.00", 7.0, aujourdhui.getValue(), 0.001);
+        DashboardService.JourValeur aujourdhui = resultat.get(resultat.size() - 1);
+        assertEquals("Le CA du jour doit être 7.00", 7.0, aujourdhui.getValeur(), 0.001);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -128,7 +128,7 @@ public class DashboardServiceTest extends BaseServiceTest {
 
     @Test
     public void testTopMedicamentsVendus_SansVentes() throws SQLException {
-        List<DashboardService.NameValue> top = service.topMedicamentsVendus(5);
+        List<DashboardService.NomValeur> top = service.topMedicamentsVendus(5);
 
         assertNotNull(top);
         assertTrue(top.isEmpty());
@@ -143,14 +143,14 @@ public class DashboardServiceTest extends BaseServiceTest {
         creerVenteEnBase(17.50, false, m1, 5, 3.50);
         creerVenteEnBase(5.60, false, m2, 2, 2.80);
 
-        List<DashboardService.NameValue> top = service.topMedicamentsVendus(5);
+        List<DashboardService.NomValeur> top = service.topMedicamentsVendus(5);
 
         assertNotNull(top);
         assertEquals("Deux médicaments vendus", 2, top.size());
-        assertEquals("Doliprane doit être premier (5 unités)", "Doliprane", top.get(0).getName());
-        assertEquals(5.0, top.get(0).getValue(), 0.001);
-        assertEquals("Aspirine", top.get(1).getName());
-        assertEquals(2.0, top.get(1).getValue(), 0.001);
+        assertEquals("Doliprane doit être premier (5 unités)", "Doliprane", top.get(0).getNom());
+        assertEquals(5.0, top.get(0).getValeur(), 0.001);
+        assertEquals("Aspirine", top.get(1).getNom());
+        assertEquals(2.0, top.get(1).getValeur(), 0.001);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -167,7 +167,7 @@ public class DashboardServiceTest extends BaseServiceTest {
 
     @Test
     public void testStockParFormeGalenique_SansStock() throws SQLException {
-        List<DashboardService.NameValue> resultat = service.stockParFormeGalenique();
+        List<DashboardService.NomValeur> resultat = service.stockParFormeGalenique();
 
         assertNotNull(resultat);
         assertTrue(resultat.isEmpty());
@@ -181,20 +181,20 @@ public class DashboardServiceTest extends BaseServiceTest {
         creerStockEnBase(m1, 50);
         creerStockEnBase(m2, 30);
 
-        List<DashboardService.NameValue> resultat = service.stockParFormeGalenique();
+        List<DashboardService.NomValeur> resultat = service.stockParFormeGalenique();
 
         assertNotNull(resultat);
         assertEquals("Tous les médicaments sont 'Comprimé', donc 1 groupe",
                 1, resultat.size());
-        assertEquals("Comprimé", resultat.get(0).getName());
-        assertEquals(80.0, resultat.get(0).getValue(), 0.001);
+        assertEquals("Comprimé", resultat.get(0).getNom());
+        assertEquals(80.0, resultat.get(0).getValeur(), 0.001);
     }
 
     // ==================== Tests topStockMedicaments ====================
 
     @Test
     public void testTopStockMedicaments_SansStock() throws SQLException {
-        List<DashboardService.NameValue> top = service.topStockMedicaments(5);
+        List<DashboardService.NomValeur> top = service.topStockMedicaments(5);
 
         assertNotNull(top);
         assertTrue(top.isEmpty());
@@ -208,13 +208,13 @@ public class DashboardServiceTest extends BaseServiceTest {
         creerStockEnBase(m1, 100);
         creerStockEnBase(m2, 30);
 
-        List<DashboardService.NameValue> top = service.topStockMedicaments(5);
+        List<DashboardService.NomValeur> top = service.topStockMedicaments(5);
 
         assertNotNull(top);
         assertEquals(2, top.size());
         // Le premier doit être celui avec le plus de stock
-        assertEquals("Doliprane 1000mg", top.get(0).getName());
-        assertEquals(100.0, top.get(0).getValue(), 0.001);
+        assertEquals("Doliprane 1000mg", top.get(0).getNom());
+        assertEquals(100.0, top.get(0).getValeur(), 0.001);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -222,22 +222,22 @@ public class DashboardServiceTest extends BaseServiceTest {
         service.topStockMedicaments(-1);
     }
 
-    // ==================== Tests DayValue et NameValue ====================
+    // ==================== Tests JourValeur et NomValeur ====================
 
     @Test
-    public void testDayValue() {
-        DashboardService.DayValue dv = new DashboardService.DayValue("07/02", 150.50);
+    public void testJourValeur() {
+        DashboardService.JourValeur dv = new DashboardService.JourValeur("07/02", 150.50);
 
-        assertEquals("07/02", dv.getLabel());
-        assertEquals(150.50, dv.getValue(), 0.001);
+        assertEquals("07/02", dv.getLibelle());
+        assertEquals(150.50, dv.getValeur(), 0.001);
     }
 
     @Test
-    public void testNameValue() {
-        DashboardService.NameValue nv = new DashboardService.NameValue("Doliprane", 42.0);
+    public void testNomValeur() {
+        DashboardService.NomValeur nv = new DashboardService.NomValeur("Doliprane", 42.0);
 
-        assertEquals("Doliprane", nv.getName());
-        assertEquals(42.0, nv.getValue(), 0.001);
+        assertEquals("Doliprane", nv.getNom());
+        assertEquals(42.0, nv.getValeur(), 0.001);
     }
 
     // ==================== Méthodes utilitaires ====================
@@ -250,17 +250,17 @@ public class DashboardServiceTest extends BaseServiceTest {
         m.setDosage("1000mg");
         m.setPrixPublic(prix);
         m.setNecessiteOrdonnance(false);
-        medicamentDao.create(m);
+        medicamentDao.creer(m);
         return m;
     }
 
     private Vente creerVenteEnBase(double montantTotal, boolean surOrdonnance,
             Medicament medicament, int quantite, double prixUnitaire) throws SQLException {
         Vente vente = new Vente(null, new Date(), montantTotal, surOrdonnance);
-        venteDao.create(vente);
+        venteDao.creer(vente);
 
         LigneVente ligne = new LigneVente(null, vente, medicament, quantite, prixUnitaire, quantite * prixUnitaire);
-        ligneVenteDao.create(ligne);
+        ligneVenteDao.creer(ligne);
 
         return vente;
     }
@@ -273,7 +273,7 @@ public class DashboardServiceTest extends BaseServiceTest {
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.MONTH, 12);
         stock.setDatePeremption(cal.getTime());
-        stockDao.create(stock);
+        stockDao.creer(stock);
         return stock;
     }
 }

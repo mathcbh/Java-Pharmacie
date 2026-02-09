@@ -40,7 +40,7 @@ public class LigneVenteDaoTest extends BaseDaoTest {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
         LigneVente ligne = creerLigneVente(vente, medicament, 2, 3.50, 7.00);
 
-        boolean resultat = ligneVenteDao.create(ligne);
+        boolean resultat = ligneVenteDao.creer(ligne);
 
         assertTrue("Le create doit retourner true", resultat);
         assertNotNull("L'ID doit être généré", ligne.getId());
@@ -52,10 +52,10 @@ public class LigneVenteDaoTest extends BaseDaoTest {
         Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
         Medicament m2 = creerMedicamentEnBase("Ibuprofène", "Ibuprofène", 4.20);
 
-        ligneVenteDao.create(creerLigneVente(vente, m1, 2, 3.50, 7.00));
-        ligneVenteDao.create(creerLigneVente(vente, m2, 1, 4.20, 4.20));
+        ligneVenteDao.creer(creerLigneVente(vente, m1, 2, 3.50, 7.00));
+        ligneVenteDao.creer(creerLigneVente(vente, m2, 1, 4.20, 4.20));
 
-        List<LigneVente> lignes = ligneVenteDao.findByVenteId(vente.getId());
+        List<LigneVente> lignes = ligneVenteDao.trouverParVenteId(vente.getId());
         assertEquals("Doit avoir 2 lignes", 2, lignes.size());
     }
 
@@ -66,9 +66,9 @@ public class LigneVenteDaoTest extends BaseDaoTest {
         Vente vente = creerVenteEnBase(25.50, false);
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
         LigneVente original = creerLigneVente(vente, medicament, 2, 3.50, 7.00);
-        ligneVenteDao.create(original);
+        ligneVenteDao.creer(original);
 
-        LigneVente trouve = ligneVenteDao.findById(original.getId());
+        LigneVente trouve = ligneVenteDao.trouverParId(original.getId());
 
         assertNotNull("La ligne de vente doit être trouvée", trouve);
         assertEquals(2, trouve.getQuantite());
@@ -80,7 +80,7 @@ public class LigneVenteDaoTest extends BaseDaoTest {
 
     @Test
     public void testFindById_NExistePas() throws SQLException {
-        LigneVente trouve = ligneVenteDao.findById(999);
+        LigneVente trouve = ligneVenteDao.trouverParId(999);
 
         assertNull("Doit retourner null si non trouvé", trouve);
     }
@@ -91,17 +91,17 @@ public class LigneVenteDaoTest extends BaseDaoTest {
         Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
         Medicament m2 = creerMedicamentEnBase("Aspirine", "Acide acétylsalicylique", 2.80);
 
-        ligneVenteDao.create(creerLigneVente(vente, m1, 2, 3.50, 7.00));
-        ligneVenteDao.create(creerLigneVente(vente, m2, 1, 4.20, 4.20));
+        ligneVenteDao.creer(creerLigneVente(vente, m1, 2, 3.50, 7.00));
+        ligneVenteDao.creer(creerLigneVente(vente, m2, 1, 4.20, 4.20));
 
-        List<LigneVente> lignes = ligneVenteDao.findByVenteId(vente.getId());
+        List<LigneVente> lignes = ligneVenteDao.trouverParVenteId(vente.getId());
 
         assertEquals(2, lignes.size());
     }
 
     @Test
     public void testFindAll_ListeVide() throws SQLException {
-        List<LigneVente> toutes = ligneVenteDao.findAll();
+        List<LigneVente> toutes = ligneVenteDao.listerTous();
 
         assertNotNull(toutes);
         assertTrue("La liste doit être vide", toutes.isEmpty());
@@ -114,15 +114,15 @@ public class LigneVenteDaoTest extends BaseDaoTest {
         Vente vente = creerVenteEnBase(25.50, false);
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
         LigneVente ligne = creerLigneVente(vente, medicament, 2, 3.50, 7.00);
-        ligneVenteDao.create(ligne);
+        ligneVenteDao.creer(ligne);
 
         ligne.setQuantite(5);
         ligne.setSousTotal(17.50);
-        boolean resultat = ligneVenteDao.update(ligne);
+        boolean resultat = ligneVenteDao.modifier(ligne);
 
         assertTrue("Le update doit retourner true", resultat);
 
-        LigneVente mis_a_jour = ligneVenteDao.findById(ligne.getId());
+        LigneVente mis_a_jour = ligneVenteDao.trouverParId(ligne.getId());
         assertEquals(5, mis_a_jour.getQuantite());
         assertEquals(17.50, mis_a_jour.getSousTotal(), 0.001);
     }
@@ -134,7 +134,7 @@ public class LigneVenteDaoTest extends BaseDaoTest {
         LigneVente ligne = creerLigneVente(vente, medicament, 2, 3.50, 7.00);
         ligne.setId(999);
 
-        boolean resultat = ligneVenteDao.update(ligne);
+        boolean resultat = ligneVenteDao.modifier(ligne);
 
         assertFalse("Le update doit retourner false si ID n'existe pas", resultat);
     }
@@ -146,18 +146,18 @@ public class LigneVenteDaoTest extends BaseDaoTest {
         Vente vente = creerVenteEnBase(25.50, false);
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol", 3.50);
         LigneVente ligne = creerLigneVente(vente, medicament, 2, 3.50, 7.00);
-        ligneVenteDao.create(ligne);
+        ligneVenteDao.creer(ligne);
         Integer id = ligne.getId();
 
-        boolean resultat = ligneVenteDao.delete(id);
+        boolean resultat = ligneVenteDao.supprimer(id);
 
         assertTrue("Le delete doit retourner true", resultat);
-        assertNull("La ligne ne doit plus exister", ligneVenteDao.findById(id));
+        assertNull("La ligne ne doit plus exister", ligneVenteDao.trouverParId(id));
     }
 
     @Test
     public void testDelete_IdInexistant() throws SQLException {
-        boolean resultat = ligneVenteDao.delete(999);
+        boolean resultat = ligneVenteDao.supprimer(999);
 
         assertFalse("Le delete doit retourner false si ID n'existe pas", resultat);
     }
@@ -169,7 +169,7 @@ public class LigneVenteDaoTest extends BaseDaoTest {
         v.setDateHeure(new Date());
         v.setMontantTotal(montant);
         v.setSurOrdonnance(surOrdonnance);
-        venteDao.create(v);
+        venteDao.creer(v);
         return v;
     }
 
@@ -181,7 +181,7 @@ public class LigneVenteDaoTest extends BaseDaoTest {
         m.setDosage("1000mg");
         m.setPrixPublic(prix);
         m.setNecessiteOrdonnance(false);
-        medicamentDao.create(m);
+        medicamentDao.creer(m);
         return m;
     }
 

@@ -38,7 +38,7 @@ public class EmptyState extends VBox {
     /**
      * Etat de chargement avec spinner.
      */
-    public static EmptyState loading() {
+    public static EmptyState chargement() {
         ProgressIndicator spinner = new ProgressIndicator();
         spinner.setMaxSize(40, 40);
         return new EmptyState(spinner, "Chargement en cours...", null);
@@ -47,7 +47,7 @@ public class EmptyState extends VBox {
     /**
      * Etat aucun resultat pour une recherche.
      */
-    public static EmptyState noResults(String query) {
+    public static EmptyState aucunResultat(String query) {
         return new EmptyState(null, "Aucun resultat pour \"" + query + "\"",
                 "Essayez avec d'autres termes de recherche");
     }
@@ -55,7 +55,7 @@ public class EmptyState extends VBox {
     /**
      * Etat base vide pour une entite.
      */
-    public static EmptyState noData(String entityName) {
+    public static EmptyState aucuneDonnee(String entityName) {
         return new EmptyState(null, "Aucun " + entityName + " enregistre",
                 "Cliquez sur \"Ajouter\" pour creer le premier " + entityName);
     }

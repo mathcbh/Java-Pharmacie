@@ -17,7 +17,7 @@ public interface IDao<T extends AbstractEntity> {
      * @return true si succès complet, false si échec (nécessite rollback)
      * @throws SQLException erreur technique lors de l'insertion
      */
-    boolean create(T entity) throws SQLException;
+    boolean creer(T entite) throws SQLException;
 
     /**
      * Récupère une entité par son identifiant.
@@ -25,7 +25,7 @@ public interface IDao<T extends AbstractEntity> {
      * @return l'entité trouvée, ou null si aucun résultat
      * @throws SQLException erreur technique lors de la recherche
      */
-    T findById(Integer id) throws SQLException;
+    T trouverParId(Integer id) throws SQLException;
 
     /**
      * Récupère toutes les entités.
@@ -33,7 +33,7 @@ public interface IDao<T extends AbstractEntity> {
      * @return la liste de toutes les entités
      * @throws SQLException erreur technique lors de la récupération
      */
-    List<T> findAll() throws SQLException;
+    List<T> listerTous() throws SQLException;
 
     /**
      * Met à jour une entité existante.
@@ -41,7 +41,7 @@ public interface IDao<T extends AbstractEntity> {
      * @return true si succès complet, false si échec (nécessite rollback)
      * @throws SQLException erreur technique lors de la mise à jour
      */
-    boolean update(T entity) throws SQLException;
+    boolean modifier(T entite) throws SQLException;
 
     /**
      * Supprime une entité par son identifiant.
@@ -49,7 +49,7 @@ public interface IDao<T extends AbstractEntity> {
      * @return true si succès complet, false si échec (nécessite rollback)
      * @throws SQLException erreur technique lors de la suppression
      */
-    boolean delete(Integer id) throws SQLException;
+    boolean supprimer(Integer id) throws SQLException;
 
     /**
      * Vérifie si l'entité a des enregistrements liés empêchant la suppression.
@@ -58,5 +58,5 @@ public interface IDao<T extends AbstractEntity> {
      * @return description des dépendances trouvées, ou null si aucune
      * @throws SQLException erreur technique lors de la vérification
      */
-    String hasRelatedRecords(Integer id) throws SQLException;
+    String aEnregistrementsLies(Integer id) throws SQLException;
 }

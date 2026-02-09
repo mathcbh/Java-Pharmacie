@@ -18,7 +18,7 @@ public class SecurityUtils {
      * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
      */
     private static void verifierDroitsPharmacien(String contexte) throws DroitsInsuffisantsException {
-        Utilisateur utilisateur = SessionManager.getInstance().getUtilisateur();
+        Utilisateur utilisateur = SessionManager.obtenirInstance().getUtilisateur();
 
         if (utilisateur == null) {
             throw new DroitsInsuffisantsException("Vous devez être connecté");
@@ -45,8 +45,8 @@ public class SecurityUtils {
      *
      * @return true si l'utilisateur connecté a le rôle PHARMACIEN
      */
-    public static boolean isPharmacien() {
-        Utilisateur utilisateur = SessionManager.getInstance().getUtilisateur();
+    public static boolean estPharmacien() {
+        Utilisateur utilisateur = SessionManager.obtenirInstance().getUtilisateur();
         return utilisateur != null && Role.PHARMACIEN.name().equals(utilisateur.getRole());
     }
 }

@@ -15,26 +15,26 @@ import javafx.util.Callback;
  */
 public class NestedPropertyCellFactory<S> implements Callback<TableColumn.CellDataFeatures<S, String>, ObservableValue<String>> {
 
-    private final StringExtractor<S> extractor;
+    private final ExtracteurChaine<S> extractor;
 
     /**
      * Interface fonctionnelle pour extraire une String d'un objet.
      *
      * @param <S> le type de l'objet source
      */
-    public interface StringExtractor<S> {
-        String extract(S item);
+    public interface ExtracteurChaine<S> {
+        String extraire(S item);
     }
 
     /**
      * @param extractor extracteur de la chaîne depuis l'objet de la ligne
      */
-    public NestedPropertyCellFactory(StringExtractor<S> extractor) {
+    public NestedPropertyCellFactory(ExtracteurChaine<S> extractor) {
         this.extractor = extractor;
     }
 
     @Override
     public ObservableValue<String> call(TableColumn.CellDataFeatures<S, String> cellData) {
-        return new SimpleStringProperty(extractor.extract(cellData.getValue()));
+        return new SimpleStringProperty(extractor.extraire(cellData.getValue()));
     }
 }

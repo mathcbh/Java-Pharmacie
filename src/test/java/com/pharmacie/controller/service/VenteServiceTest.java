@@ -105,7 +105,7 @@ public class VenteServiceTest extends BaseServiceTest {
         stockPerime.setQuantite(100);
         stockPerime.setSeuilMinimum(20);
         stockPerime.setDatePeremption(datePassee(30)); // Périmé
-        stockDao.create(stockPerime);
+        stockDao.creer(stockPerime);
 
         List<LigneVenteDto> lignes = new ArrayList<LigneVenteDto>();
         lignes.add(new LigneVenteDto(medicament, 5, 3.50));
@@ -178,14 +178,14 @@ public class VenteServiceTest extends BaseServiceTest {
         stock.setQuantite(30); // Quantité initiale
         stock.setSeuilMinimum(20); // Seuil d'alerte
         stock.setDatePeremption(dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         List<LigneVenteDto> lignes = new ArrayList<LigneVenteDto>();
         lignes.add(new LigneVenteDto(medicament, 15, 3.50)); // Après vente: 30-15=15 < 20
 
         VenteResultat resultat = service.creerVente(lignes, false);
 
-        assertTrue("Doit avoir une alerte stock bas", resultat.hasAlertes());
+        assertTrue("Doit avoir une alerte stock bas", resultat.aDesAlertes());
         assertEquals(1, resultat.getAlertesStockBas().size());
     }
 
@@ -244,7 +244,7 @@ public class VenteServiceTest extends BaseServiceTest {
         m.setDosage("1000mg");
         m.setPrixPublic(prix);
         m.setNecessiteOrdonnance(ordonnance);
-        medicamentDao.create(m);
+        medicamentDao.creer(m);
         return m;
     }
 
@@ -256,7 +256,7 @@ public class VenteServiceTest extends BaseServiceTest {
         stock.setQuantite(quantiteStock);
         stock.setSeuilMinimum(20);
         stock.setDatePeremption(dateDansMois(6));
-        stockDao.create(stock);
+        stockDao.creer(stock);
 
         return medicament;
     }

@@ -23,7 +23,7 @@ public class ChartFactory {
      * @param data    Dictionnaire associant chaque valeur X à sa valeur Y
      * @return        Un objet LineChart configuré
      */
-    public static LineChart<String, Number> createTrendChart(
+    public static LineChart<String, Number> creerGraphiqueTendance(
             String title,
             String xLabel,
             String yLabel,
@@ -69,7 +69,7 @@ public class ChartFactory {
      * @param data  Dictionnaire associant chaque catégorie à sa valeur
      * @return      Un objet PieChart configuré
      */
-    public static PieChart createDistributionChart(String title, Map<String, Number> data) {
+    public static PieChart creerGraphiqueDistribution(String title, Map<String, Number> data) {
         PieChart chart = new PieChart();
         chart.setTitle(title);
         chart.setLegendVisible(true);
@@ -96,7 +96,7 @@ public class ChartFactory {
      * @param data    Dictionnaire associant chaque catégorie à sa valeur
      * @return        Un objet BarChart configuré
      */
-    public static BarChart<String, Number> createComparisonChart(
+    public static BarChart<String, Number> creerGraphiqueComparaison(
             String title,
             String xLabel,
             String yLabel,
@@ -135,8 +135,8 @@ public class ChartFactory {
      * @param monthlySales Dictionnaire associant le mois (YYYY-MM) au montant des ventes
      * @return             Un LineChart configuré
      */
-    public static LineChart<String, Number> createMonthlySalesChart(Map<String, Double> monthlySales) {
-        return createTrendChart(
+    public static LineChart<String, Number> creerGraphiqueVentesMensuelles(Map<String, Double> monthlySales) {
+        return creerGraphiqueTendance(
                 "Ventes Mensuelles",
                 "Mois",
                 "Montant (€)",
@@ -150,8 +150,8 @@ public class ChartFactory {
      * @param categoryDistribution Dictionnaire associant un nom de catégorie au nombre de médicaments
      * @return                    Un PieChart configuré
      */
-    public static PieChart createCategoryDistributionChart(Map<String, Integer> categoryDistribution) {
-        return createDistributionChart(
+    public static PieChart creerGraphiqueDistributionCategorie(Map<String, Integer> categoryDistribution) {
+        return creerGraphiqueDistribution(
                 "Répartition par Catégorie",
                 Collections.unmodifiableMap(new LinkedHashMap<String, Number>(categoryDistribution))
         );
@@ -163,8 +163,8 @@ public class ChartFactory {
      * @param topMedications Dictionnaire associant le nom du médicament au nombre de ventes
      * @return               Un BarChart configuré
      */
-    public static BarChart<String, Number> createTopMedicationsChart(Map<String, Integer> topMedications) {
-        return createComparisonChart(
+    public static BarChart<String, Number> creerGraphiqueTopMedicaments(Map<String, Integer> topMedications) {
+        return creerGraphiqueComparaison(
                 "Top Médicaments Vendus",
                 "Médicament",
                 "Quantité",
