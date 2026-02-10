@@ -17,11 +17,10 @@ public class PdfExporter {
     private static final Color BORDER_COLOR = new Color(226, 232, 240);
     private static final Color ACCENT_COLOR = new Color(5, 150, 105);
 
-    /** nbTotal peut différer de lignes.size() si un filtre est actif. */
     public static void exporterTable(String titre, List<String> colonnes,
                                       List<String[]> lignes, File fichier,
                                       int nbTotal) throws Exception {
-        Document doc = new Document(PageSize.A4.rotate()); // Paysage pour les tableaux
+        Document doc = new Document(PageSize.A4.rotate()); 
         PdfWriter.getInstance(doc, new FileOutputStream(fichier));
         doc.open();
 
@@ -53,7 +52,7 @@ public class PdfExporter {
             table.addCell(cell);
         }
 
-        // Lignes de donnees
+        // Lignes de données
         for (String[] row : lignes) {
             for (String value : row) {
                 PdfPCell cell = new PdfPCell(new Phrase(value != null ? value : "", CELL_FONT));
