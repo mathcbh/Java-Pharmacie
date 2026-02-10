@@ -46,7 +46,7 @@
                         <Label text="Quantité" styleClass="field-label"/>
                         <Spinner fx:id="quantiteSpinner" prefWidth="120"/>
                     </VBox>
-                    <Button fx:id="addToCartBtn" text="+ Ajouter au panier" styleClass="accent"
+                    <Button fx:id="addToCartBtn" text="Ajouter au panier" styleClass="accent"
                             onAction="#handleAjouterAuPanier">
                         <tooltip><Tooltip text="Ajouter le médicament au panier"/></tooltip>
                     </Button>

@@ -37,7 +37,7 @@
                     <Button fx:id="deleteBtn" text="Supprimer" styleClass="danger" onAction="#handleSupprimer">
                         <tooltip><Tooltip text="Supprimer le fournisseur sélectionné"/></tooltip>
                     </Button>
-                    <Button fx:id="addBtn" text="+ Ajouter" styleClass="accent" onAction="#handleAjouter">
+                    <Button fx:id="addBtn" text="Ajouter" styleClass="accent" onAction="#handleAjouter">
                         <tooltip><Tooltip text="Ajouter un nouveau fournisseur"/></tooltip>
                     </Button>
                 </HBox>

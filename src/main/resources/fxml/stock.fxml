@@ -39,7 +39,7 @@
                     <Button fx:id="deleteBtn" text="Supprimer" styleClass="danger" onAction="#handleSupprimer">
                         <tooltip><Tooltip text="Supprimer le stock sélectionné"/></tooltip>
                     </Button>
-                    <Button fx:id="addBtn" text="+ Ajouter Stock" styleClass="accent" onAction="#handleAjouter">
+                    <Button fx:id="addBtn" text="Ajouter Stock" styleClass="accent" onAction="#handleAjouter">
                         <tooltip><Tooltip text="Ajouter un nouveau lot de stock"/></tooltip>
                     </Button>
                 </HBox>
