@@ -8,7 +8,7 @@ import com.pharmacie.model.Stock;
 import java.util.Date;
 
 /**
- * Handler de validation de la date de péremption.
+ * Rejette la vente si le lot est périmé.
  */
 public class PeremptionHandler extends ValidationHandler {
 

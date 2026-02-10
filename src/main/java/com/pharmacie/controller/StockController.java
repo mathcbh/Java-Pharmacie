@@ -480,9 +480,6 @@ public class StockController {
         chargerDonnees();
     }
 
-    /**
-     * Configure le bouton d'export PDF dans la barre d'outils (Pharmacien uniquement).
-     */
     private void configurerExport() {
         if (!com.pharmacie.util.SecurityUtils.estPharmacien()) return;
 
@@ -503,9 +500,6 @@ public class StockController {
         }
     }
 
-    /**
-     * Exporte le stock visible en PDF.
-     */
     private void handleExporterPDF() {
         javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
         fc.setTitle("Exporter le stock en PDF");

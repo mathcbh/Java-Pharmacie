@@ -13,9 +13,6 @@ import javafx.util.Callback;
  */
 public class DatePeremptionCell extends TableCell<Stock, String> {
 
-    /**
-     * Retourne une CellFactory prête à l'emploi pour les colonnes de date de péremption.
-     */
     public static Callback<TableColumn<Stock, String>, TableCell<Stock, String>> fabrique() {
         return new Callback<TableColumn<Stock, String>, TableCell<Stock, String>>() {
             @Override

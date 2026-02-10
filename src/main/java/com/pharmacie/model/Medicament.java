@@ -12,23 +12,10 @@ public class Medicament extends AbstractEntity {
     private double prixPublic;
     private boolean necessiteOrdonnance;
 
-    /**
-     * Constructeur par défaut
-     */
     public Medicament() {
         super();
     }
 
-    /**
-     * Constructeur complet
-     * @param id l'identifiant
-     * @param nomCommercial le nom commercial
-     * @param principeActif le principe actif
-     * @param formeGalenique la forme galénique (comprimé, sirop, crème...)
-     * @param dosage le dosage
-     * @param prixPublic le prix public (doit être >= 0)
-     * @param necessiteOrdonnance true si le médicament nécessite une ordonnance
-     */
     public Medicament(Integer id, String nomCommercial, String principeActif,
                       String formeGalenique, String dosage, double prixPublic,
                       boolean necessiteOrdonnance) {
@@ -91,11 +78,7 @@ public class Medicament extends AbstractEntity {
         return prixPublic;
     }
 
-    /**
-     * Définit le prix public du médicament
-     * @param prixPublic le prix (doit être >= 0)
-     * @throws IllegalArgumentException si le prix est négatif
-     */
+    /** @throws IllegalArgumentException si le prix est négatif */
     public void setPrixPublic(double prixPublic) {
         if (prixPublic < 0) {
             throw new IllegalArgumentException("Le prix public ne peut pas être négatif");

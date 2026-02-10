@@ -22,13 +22,6 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
 
     private static final String FORMAT_DATE_HEURE_PATTERN = DateFormatConstants.FORMAT_DATE_HEURE_BD;
 
-    /**
-     * Mappe une ligne du ResultSet vers un objet LigneCommande.
-     *
-     * @param rs le ResultSet positionné sur la ligne à mapper
-     * @return l'objet LigneCommande créé à partir des données du ResultSet
-     * @throws SQLException erreur lors de la lecture des données
-     */
     private LigneCommande mapResultSet(ResultSet rs) throws SQLException {
         try {
             SimpleDateFormat formatDateHeure = new SimpleDateFormat(FORMAT_DATE_HEURE_PATTERN);
@@ -127,12 +120,6 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
         }
     }
 
-    /**
-     * Récupère toutes les lignes de commande pour une commande donnée.
-     *
-     * @return la liste des lignes de commande
-     * @throws SQLException erreur technique lors de la récupération
-     */
     public List<LigneCommande> trouverParCommandeId(Integer commandeId) throws SQLException {
         String sql = "SELECT lc.id AS lc_id, lc.commande_id, lc.medicament_id, lc.quantite, lc.prix_achat, " +
                      "c.id AS cmd_id, c.fournisseur_id, c.date_commande, c.date_reception, c.statut, " +

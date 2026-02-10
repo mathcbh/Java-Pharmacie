@@ -48,19 +48,12 @@ public class LoginController {
         this.authentificationService = new AuthentificationService();
     }
 
-    /**
-     * Initialise le contrôleur.
-     */
     @FXML
     public void initialize() {
         errorLabel.setVisible(false);
     }
 
-    /**
-     * Gère la tentative de connexion.
-     * L'authentification (BCrypt + DB) est exécutée sur un thread background
-     * pour ne pas bloquer le thread JavaFX.
-     */
+    /** L'authentification (BCrypt + DB) tourne en background pour ne pas bloquer le thread FX. */
     @FXML
     private void handleConnexion() {
         final String login = loginField.getText();
@@ -103,19 +96,11 @@ public class LoginController {
         });
     }
 
-    /**
-     * Affiche un message d'erreur.
-     *
-     * @param message le message à afficher
-     */
     private void afficherErreur(String message) {
         errorLabel.setText(message);
         errorLabel.setVisible(true);
     }
 
-    /**
-     * Ouvre le dashboard après connexion réussie.
-     */
     private void ouvrirDashboard() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/dashboard.fxml"));

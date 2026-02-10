@@ -18,14 +18,6 @@ public class ActionButtonCell<S> extends TableCell<S, Void> {
 
     private final Button deleteBtn = new Button("X");
 
-    /**
-     * Crée un Callback de cell factory pour une colonne d'action (suppression).
-     *
-     * @param items la liste observable à modifier lors du clic
-     * @param onRemove action à exécuter après suppression (peut être null)
-     * @param <S> le type de la ligne du tableau
-     * @return le Callback prêt à être utilisé avec setCellFactory
-     */
     public static <S> Callback<TableColumn<S, Void>, TableCell<S, Void>> fabrique(
             final ObservableList<S> items, final Runnable onRemove) {
         return new Callback<TableColumn<S, Void>, TableCell<S, Void>>() {
@@ -36,9 +28,6 @@ public class ActionButtonCell<S> extends TableCell<S, Void> {
         };
     }
 
-    /**
-     * @param items la liste observable à modifier lors du clic
-     */
     public ActionButtonCell(final ObservableList<S> items, final Runnable onRemove) {
         deleteBtn.getStyleClass().add("danger");
         deleteBtn.getStyleClass().add("btn-compact");

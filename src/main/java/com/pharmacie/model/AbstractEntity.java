@@ -1,23 +1,13 @@
 package com.pharmacie.model;
 
-/**
- * Classe abstraite de base pour toutes les entités du modèle.
- * Fournit l'identifiant unique commun à toutes les entités.
- */
+/** Classe de base pour toutes les entités du modèle. */
 public abstract class AbstractEntity {
 
     protected Integer id;
 
-    /**
-     * Constructeur par défaut
-     */
     public AbstractEntity() {
     }
 
-    /**
-     * Constructeur avec ID
-     * @param id l'identifiant de l'entité
-     */
     public AbstractEntity(Integer id) {
         this.id = id;
     }

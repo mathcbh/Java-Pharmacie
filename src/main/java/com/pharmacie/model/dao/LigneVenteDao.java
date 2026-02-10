@@ -20,13 +20,6 @@ import java.util.List;
  */
 public class LigneVenteDao extends AbstractDao<LigneVente> {
 
-    /**
-     * Crée un objet LigneVente à partir d'un ResultSet.
-     *
-     * @param rs le ResultSet positionné sur une ligne de résultat
-     * @return l'objet LigneVente créé
-     * @throws SQLException erreur technique lors de la lecture du ResultSet
-     */
     private LigneVente mapResultSet(ResultSet rs) throws SQLException {
         try {
             SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
@@ -110,13 +103,6 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
         }
     }
 
-    /**
-     * Récupère toutes les lignes de vente pour une vente donnée.
-     *
-     * @param venteId l'identifiant de la vente
-     * @return la liste des lignes de vente
-     * @throws SQLException erreur technique lors de la récupération
-     */
     public List<LigneVente> trouverParVenteId(Integer venteId) throws SQLException {
         String sql = "SELECT lv.id AS lv_id, lv.vente_id, lv.medicament_id, lv.quantite, lv.prix_unitaire, lv.sous_total, " +
                      "v.id AS vente_id_val, v.date_heure, v.montant_total, v.sur_ordonnance, " +

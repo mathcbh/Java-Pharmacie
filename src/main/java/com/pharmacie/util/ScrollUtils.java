@@ -7,21 +7,9 @@ import javafx.scene.Node;
 import javafx.scene.control.ScrollPane;
 import javafx.util.Duration;
 
-/**
- * Classe utilitaire pour des animations de défilement fluide.
- * Adapté du projet DashboardFx.
- *
- * @author Gleidson Neves da Silveira (original)
- */
+/** Adapté du projet DashboardFx (Gleidson Neves da Silveira). */
 public class ScrollUtils {
 
-    /**
-     * Fait défiler en douceur vers un nœud spécifique à l'intérieur d'un ScrollPane.
-     *
-     * @param scrollPane Le ScrollPane à faire défiler
-     * @param node Le nœud cible vers lequel défiler
-     * @return L'animation Timeline (peut être utilisée pour enchainer des actions)
-     */
     public static Timeline defilerVers(ScrollPane scrollPane, Node node) {
         double heightViewPort = scrollPane.getViewportBounds().getHeight();
         double heightScrollPane = scrollPane.getContent().getBoundsInLocal().getHeight();
@@ -43,13 +31,6 @@ public class ScrollUtils {
         return timeline;
     }
 
-    /**
-     * Calcule la position de défilement pour une coordonnée Y donnée.
-     *
-     * @param scrollPane Le ScrollPane
-     * @param node Le nœud cible
-     * @return La position de défilement calculée (de 0.0 à 1.0)
-     */
     public static double getPositionDefilement(ScrollPane scrollPane, Node node) {
         double heightViewPort = scrollPane.getViewportBounds().getHeight();
         double heightScrollPane = scrollPane.getContent().getBoundsInLocal().getHeight();

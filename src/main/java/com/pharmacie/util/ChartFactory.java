@@ -8,21 +8,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Classe utilitaire (factory) pour créer des graphiques stylisés destinés au tableau de bord de la pharmacie.
- * Fournit des méthodes pour produire différents types de graphiques avec un style cohérent.
- */
 public class ChartFactory {
 
-    /**
-     * Crée un graphique en courbes stylisé permettant de visualiser des tendances dans le temps.
-     *
-     * @param title   Le titre du graphique
-     * @param xLabel  Le libellé de l'axe des abscisses
-     * @param yLabel  Le libellé de l'axe des ordonnées
-     * @param data    Dictionnaire associant chaque valeur X à sa valeur Y
-     * @return        Un objet LineChart configuré
-     */
     public static LineChart<String, Number> creerGraphiqueTendance(
             String title,
             String xLabel,
@@ -62,13 +49,6 @@ public class ChartFactory {
         return chart;
     }
 
-    /**
-     * Crée un graphique en secteurs pour présenter une répartition.
-     *
-     * @param title Le titre du graphique
-     * @param data  Dictionnaire associant chaque catégorie à sa valeur
-     * @return      Un objet PieChart configuré
-     */
     public static PieChart creerGraphiqueDistribution(String title, Map<String, Number> data) {
         PieChart chart = new PieChart();
         chart.setTitle(title);
@@ -87,15 +67,6 @@ public class ChartFactory {
         return chart;
     }
 
-    /**
-     * Crée un graphique en barres pour comparer visuellement différentes catégories.
-     *
-     * @param title   Le titre du graphique
-     * @param xLabel  Le libellé de l'axe des abscisses
-     * @param yLabel  Le libellé de l'axe des ordonnées
-     * @param data    Dictionnaire associant chaque catégorie à sa valeur
-     * @return        Un objet BarChart configuré
-     */
     public static BarChart<String, Number> creerGraphiqueComparaison(
             String title,
             String xLabel,
@@ -128,13 +99,6 @@ public class ChartFactory {
         return chart;
     }
 
-    /**
-     * Crée un graphique de tendance sur les ventes mensuelles.
-     * Méthode utilitaire prévue spécifiquement pour les données de ventes de la pharmacie.
-     *
-     * @param monthlySales Dictionnaire associant le mois (YYYY-MM) au montant des ventes
-     * @return             Un LineChart configuré
-     */
     public static LineChart<String, Number> creerGraphiqueVentesMensuelles(Map<String, Double> monthlySales) {
         return creerGraphiqueTendance(
                 "Ventes Mensuelles",
@@ -144,12 +108,6 @@ public class ChartFactory {
         );
     }
 
-    /**
-     * Crée un graphique de la répartition des médicaments par catégorie.
-     *
-     * @param categoryDistribution Dictionnaire associant un nom de catégorie au nombre de médicaments
-     * @return                    Un PieChart configuré
-     */
     public static PieChart creerGraphiqueDistributionCategorie(Map<String, Integer> categoryDistribution) {
         return creerGraphiqueDistribution(
                 "Répartition par Catégorie",
@@ -157,12 +115,6 @@ public class ChartFactory {
         );
     }
 
-    /**
-     * Crée un graphique des médicaments les plus vendus.
-     *
-     * @param topMedications Dictionnaire associant le nom du médicament au nombre de ventes
-     * @return               Un BarChart configuré
-     */
     public static BarChart<String, Number> creerGraphiqueTopMedicaments(Map<String, Integer> topMedications) {
         return creerGraphiqueComparaison(
                 "Top Médicaments Vendus",

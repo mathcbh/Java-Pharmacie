@@ -107,9 +107,6 @@ public class Toast extends HBox {
         }
     }
 
-    /**
-     * Affiche un toast dans le StackPane racine.
-     */
     private static void afficherDans(StackPane container, String message, Type type, double seconds) {
         if (container == null) return;
 
@@ -146,10 +143,7 @@ public class Toast extends HBox {
 
     private static StackPane defaultContainer;
 
-    /**
-     * Definit le conteneur par defaut pour les toasts.
-     * Doit etre appele une fois au demarrage du dashboard.
-     */
+    /** Doit etre appele une fois au demarrage du dashboard. */
     public static void definirConteneurParDefaut(StackPane container) {
         defaultContainer = container;
     }

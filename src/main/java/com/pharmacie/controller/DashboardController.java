@@ -476,13 +476,7 @@ public class DashboardController {
 
     // ========== MENU ACTIONS ==========
 
-    /**
-     * Charge une vue FXML dans la zone de contenu.
-     *
-     * @param fxmlPath Chemin vers le fichier FXML
-     * @param menuBtn Bouton du menu à sélectionner
-     * @param breadcrumb Texte du fil d'Ariane
-     */
+    /** Charge une vue FXML dans la zone de contenu. */
     private void chargerVue(String fxmlPath, Button menuBtn, String breadcrumb) {
         selectionnerMenu(menuBtn, breadcrumb);
         // Fade out current content then load new view
@@ -557,10 +551,6 @@ public class DashboardController {
 
     // ========== SIDEBAR TOGGLE (Idea 14) ==========
 
-    /**
-     * Configure le bouton de toggle de la sidebar.
-     * Sauvegarde les textes originaux des boutons pour la restauration.
-     */
     private void configurerSidebar() {
         if (sidebarToggleBtn != null) {
             sidebarToggleBtn.setGraphic(Icons.menu());
@@ -592,10 +582,7 @@ public class DashboardController {
         }
     }
 
-    /**
-     * Force le découpage visuel du drawer pendant l'animation.
-     * Évite le débordement des boutons quand la sidebar est repliée.
-     */
+    /** Clip pour éviter le débordement des boutons quand la sidebar est repliée. */
     private void configurerDecoupageDrawer() {
         if (drawer == null) {
             return;
@@ -694,10 +681,6 @@ public class DashboardController {
 
     // ========== CHANGEMENT MOT DE PASSE (Idea 19) ==========
 
-    /**
-     * Ouvre le dialog de changement de mot de passe et traite le résultat
-     * en arrière-plan.
-     */
     private void handleChangerMotDePasse() {
         ChangerMotDePasseDialog dialog = new ChangerMotDePasseDialog();
         Optional<String[]> result = dialog.showAndWait();
@@ -732,10 +715,6 @@ public class DashboardController {
 
     // ========== RAPPORT PDF ==========
 
-    /**
-     * Génère un rapport financier PDF via un FileChooser.
-     * L'opération de génération est exécutée en arrière-plan.
-     */
     private void genererRapportPDF() {
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Enregistrer le rapport PDF");

@@ -7,8 +7,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.util.Callback;
 
 /**
- * Row factory réutilisable qui détecte le double-clic sur une ligne non vide.
- * Extrait la gestion d'événements de double-clic de la couche contrôleur vers la couche vue.
+ * Row factory qui détecte le double-clic sur une ligne non vide.
  *
  * @param <S> le type de la ligne du tableau
  */
@@ -16,18 +15,10 @@ public class DoubleClickRowFactory<S> implements Callback<TableView<S>, TableRow
 
     private final ActionLigne<S> action;
 
-    /**
-     * Interface fonctionnelle pour l'action à exécuter au double-clic.
-     *
-     * @param <S> le type de l'élément de la ligne
-     */
     public interface ActionLigne<S> {
         void executer(S item);
     }
 
-    /**
-     * @param action l'action à exécuter quand l'utilisateur double-clique sur une ligne
-     */
     public DoubleClickRowFactory(ActionLigne<S> action) {
         this.action = action;
     }

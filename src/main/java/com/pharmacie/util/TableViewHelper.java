@@ -13,15 +13,8 @@ import javafx.util.Callback;
 
 import java.util.function.Function;
 
-/**
- * Classe utilitaire pour configurer les TableView selon les meilleures pratiques.
- */
 public class TableViewHelper {
 
-    /**
-     * Configure une TableView.
-     * @param table la TableView à configurer
-     */
     public static <T> void configurer(TableView<T> table) {
         // Style de base
         table.getStyleClass().add("data-table");
@@ -39,9 +32,6 @@ public class TableViewHelper {
         table.setFocusTraversable(true);
     }
 
-    /**
-     * Configure une TableView et désactive le réordonnancement des colonnes.
-     */
     public static <T> void configurerSansReordonnancement(final TableView<T> table) {
         configurer(table);
 
@@ -58,9 +48,6 @@ public class TableViewHelper {
         });
     }
 
-    /**
-     * Configure une TableView avec colonnes fixes (pas de redimensionnement ni réordonnancement).
-     */
     public static <T> void configurerFixe(final TableView<T> table) {
         configurerSansReordonnancement(table);
 
@@ -77,9 +64,6 @@ public class TableViewHelper {
         });
     }
 
-    /**
-     * Crée une colonne texte simple avec PropertyValueFactory.
-     */
     public static <T> TableColumn<T, String> colonneTexte(String title, String property, double width) {
         TableColumn<T, String> col = new TableColumn<T, String>(title);
         col.setCellValueFactory(new PropertyValueFactory<T, String>(property));
@@ -89,9 +73,6 @@ public class TableViewHelper {
         return col;
     }
 
-    /**
-     * Crée une colonne texte avec fonction de transformation.
-     */
     public static <T> TableColumn<T, String> colonneTexte(String title, double width, final Function<T, String> valueGetter) {
         TableColumn<T, String> col = new TableColumn<T, String>(title);
         col.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<T, String>, ObservableValue<String>>() {
@@ -106,9 +87,6 @@ public class TableViewHelper {
         return col;
     }
 
-    /**
-     * Crée une colonne numérique formatée (ex: prix).
-     */
     public static <T> TableColumn<T, String> colonneMonnaie(String title, double width, final Function<T, Double> valueGetter) {
         TableColumn<T, String> col = new TableColumn<T, String>(title);
         col.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<T, String>, ObservableValue<String>>() {
@@ -123,9 +101,6 @@ public class TableViewHelper {
         return col;
     }
 
-    /**
-     * Crée une colonne avec statut coloré.
-     */
     public static <T> TableColumn<T, String> colonneStatut(String title, double width,
             final Function<T, String> valueGetter, final Function<T, StatusType> statusGetter) {
 
@@ -167,9 +142,6 @@ public class TableViewHelper {
         return col;
     }
 
-    /**
-     * Crée une colonne avec un bouton d'action.
-     */
     public static <T> TableColumn<T, Void> colonneAction(String title, double width,
             String buttonText, final java.util.function.Consumer<T> onAction) {
 
@@ -207,9 +179,6 @@ public class TableViewHelper {
         return col;
     }
 
-    /**
-     * Crée une colonne avec bouton de suppression.
-     */
     public static <T> TableColumn<T, Void> colonneSuppression(double width, final java.util.function.Consumer<T> onDelete) {
         TableColumn<T, Void> col = new TableColumn<T, Void>("");
         col.setPrefWidth(width);
@@ -249,9 +218,6 @@ public class TableViewHelper {
         return col;
     }
 
-    /**
-     * Enum pour les types de statut avec leurs classes CSS.
-     */
     public enum StatusType {
         OK("status-ok"),
         WARNING("status-warning"),

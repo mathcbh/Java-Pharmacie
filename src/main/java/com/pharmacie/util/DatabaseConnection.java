@@ -5,9 +5,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-/**
- * Singleton pour gérer la connexion à la base de données SQLite.
- */
+/** Singleton de connexion SQLite. Active PRAGMA foreign_keys = ON. */
 public class DatabaseConnection {
 
     private static DatabaseConnection instance;
@@ -30,12 +28,6 @@ public class DatabaseConnection {
         }
     }
 
-    /**
-     * Récupère l'instance unique de DatabaseConnection.
-     *
-     * @return l'instance unique
-     * @throws RuntimeException erreur fatale si DB_URL non définie ou connexion impossible
-     */
     public static synchronized DatabaseConnection obtenirInstance() {
         if (instance == null) {
             instance = new DatabaseConnection();
@@ -47,11 +39,6 @@ public class DatabaseConnection {
         return connexion;
     }
 
-    /**
-     * Ferme la connexion à la base de données.
-     *
-     * @throws RuntimeException erreur fatale si la fermeture échoue
-     */
     public void fermer() {
         try {
             if (connexion != null && !connexion.isClosed()) {
@@ -62,11 +49,7 @@ public class DatabaseConnection {
         }
     }
 
-    /**
-     * Réinitialise l'instance pour les tests unitaires.
-     * Permet d'utiliser une nouvelle connexion (ex: base en mémoire).
-     * NE PAS UTILISER EN PRODUCTION.
-     */
+    /** Tests uniquement. NE PAS UTILISER EN PRODUCTION. */
     public static synchronized void reinitialiserPourTests() {
         if (instance != null) {
             instance.fermer();
@@ -74,12 +57,7 @@ public class DatabaseConnection {
         }
     }
 
-    /**
-     * Injecte une connexion pour les tests unitaires.
-     * NE PAS UTILISER EN PRODUCTION.
-     *
-     * @param testConnexion la connexion de test à utiliser
-     */
+    /** Tests uniquement. NE PAS UTILISER EN PRODUCTION. */
     public static synchronized void setConnexionPourTests(Connection testConnexion) {
         if (instance == null) {
             instance = new DatabaseConnection(testConnexion);
@@ -88,9 +66,6 @@ public class DatabaseConnection {
         }
     }
 
-    /**
-     * Constructeur privé pour injection de test.
-     */
     private DatabaseConnection(Connection connexion) {
         this.connexion = connexion;
     }

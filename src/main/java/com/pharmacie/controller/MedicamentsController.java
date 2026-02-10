@@ -375,9 +375,6 @@ public class MedicamentsController {
         chargerDonnees();
     }
 
-    /**
-     * Configure le bouton d'export PDF dans la barre d'outils (Pharmacien uniquement).
-     */
     private void configurerExport() {
         if (!com.pharmacie.util.SecurityUtils.estPharmacien()) return;
 
@@ -398,9 +395,6 @@ public class MedicamentsController {
         }
     }
 
-    /**
-     * Exporte les medicaments visibles en PDF.
-     */
     private void handleExporterPDF() {
         javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
         fc.setTitle("Exporter les m\u00e9dicaments en PDF");

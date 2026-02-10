@@ -103,13 +103,6 @@ public class MedicamentDao extends AbstractDao<Medicament> {
         }
     }
 
-    /**
-     * Vérifie si un médicament a des enregistrements liés (stock, ventes, commandes).
-     *
-     * @param id l'identifiant du médicament
-     * @return un message décrivant les liens ou null si aucun lien
-     * @throws SQLException en cas d'erreur d'accès aux données
-     */
     @Override
     public String aEnregistrementsLies(Integer id) throws SQLException {
         StringBuilder liens = new StringBuilder();

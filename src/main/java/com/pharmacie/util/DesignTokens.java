@@ -1,9 +1,5 @@
 package com.pharmacie.util;
 
-/**
- * Design tokens centralises pour l'application.
- * Toutes les couleurs doivent referencer ces constantes.
- */
 public final class DesignTokens {
     private DesignTokens() {}
 

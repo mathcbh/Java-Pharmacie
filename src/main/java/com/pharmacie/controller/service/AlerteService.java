@@ -9,9 +9,8 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * Service de gestion des alertes stock.
- * Peut être exécuté dans un Thread au démarrage de l'application.
- * Utilise un moniteur dédié pour la synchronisation (wait/notifyAll).
+ * Calcul des alertes stock (bas + péremption proche).
+ * Peut tourner dans un Thread au démarrage ; utilise un moniteur dédié pour wait/notifyAll.
  */
 public class AlerteService implements Runnable {
 
@@ -28,10 +27,6 @@ public class AlerteService implements Runnable {
         this.alertesCalculees = false;
     }
 
-    /**
-     * Méthode exécutée par le Thread.
-     * Calcule les alertes au démarrage de l'application.
-     */
     @Override
     public void run() {
         try {
@@ -41,12 +36,7 @@ public class AlerteService implements Runnable {
         }
     }
 
-    /**
-     * Calcule les alertes (stock bas et péremption proche).
-     * Utilise le moniteur dédié pour notifier les threads en attente.
-     *
-     * @throws SQLException erreur technique lors du calcul
-     */
+    /** Calcule les alertes et notifie les threads en attente via le moniteur. */
     public void calculerAlertes() throws SQLException {
         synchronized (monitor) {
             alertesStockBas = stockService.listerStocksBas();
@@ -56,10 +46,7 @@ public class AlerteService implements Runnable {
         }
     }
 
-    /**
-     * Attend que les alertes soient calculées.
-     * Utilise une boucle while pour gérer les réveils intempestifs (spurious wakeups).
-     */
+    /** Bloque jusqu'à ce que les alertes soient calculées (gère les spurious wakeups). */
     public void attendreCalcul() {
         synchronized (monitor) {
             while (!alertesCalculees) {
@@ -73,75 +60,40 @@ public class AlerteService implements Runnable {
         }
     }
 
-    /**
-     * Récupère les alertes de stock bas.
-     *
-     * @return la liste des stocks en dessous du seuil minimum
-     */
     public List<Stock> getAlertesStockBas() {
         synchronized (monitor) {
             return new ArrayList<Stock>(alertesStockBas);
         }
     }
 
-    /**
-     * Récupère les alertes de péremption proche.
-     *
-     * @return la liste des stocks expirant dans moins de 3 mois
-     */
     public List<Stock> getAlertesPeremption() {
         synchronized (monitor) {
             return new ArrayList<Stock>(alertesPeremption);
         }
     }
 
-    /**
-     * Réinitialise l'état du service pour permettre un nouveau calcul.
-     */
     public void reinitialiser() {
         synchronized (monitor) {
             alertesCalculees = false;
         }
     }
 
-    /**
-     * Vérifie si les alertes ont été calculées.
-     *
-     * @return true si les alertes ont été calculées
-     */
     public boolean sontAlertesCalculees() {
         synchronized (monitor) {
             return alertesCalculees;
         }
     }
 
-    /**
-     * Récupère le nombre total d'alertes.
-     *
-     * @return le nombre total d'alertes (stock bas + péremption)
-     */
     public int getNombreAlertes() {
         synchronized (monitor) {
             return alertesStockBas.size() + alertesPeremption.size();
         }
     }
 
-    /**
-     * Vérifie si un stock spécifique est en alerte de stock bas.
-     *
-     * @param stock l'entrée de stock à vérifier
-     * @return true si le stock est en dessous du seuil minimum
-     */
     public boolean estStockBas(Stock stock) {
         return stock.getQuantite() <= stock.getSeuilMinimum();
     }
 
-    /**
-     * Vérifie si un stock spécifique est en alerte de péremption proche.
-     *
-     * @param stock l'entrée de stock à vérifier
-     * @return true si la date de péremption est dans moins de 3 mois
-     */
     public boolean estPeremptionProche(Stock stock) {
         Date maintenant = new Date();
         Date dansTroisMois = new Date(maintenant.getTime() + DateFormatConstants.SEUIL_PEREMPTION_MILLIS);

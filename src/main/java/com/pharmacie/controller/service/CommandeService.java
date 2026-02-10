@@ -43,14 +43,7 @@ public class CommandeService {
         this.medicamentDao = new MedicamentDao();
     }
 
-    /**
-     * Crée une nouvelle commande (Pharmacien only).
-     *
-     * @param commande la commande à créer
-     * @return true si la création a réussi
-     * @throws SQLException erreur technique lors de la création
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
-     */
+    /** Applique les valeurs par défaut (date, statut EN_COURS) si absentes. */
     public boolean creerCommande(Commande commande)
             throws SQLException, DroitsInsuffisantsException {
 
@@ -66,14 +59,6 @@ public class CommandeService {
         return commandeDao.creer(commande);
     }
 
-    /**
-     * Crée une ligne de commande (Pharmacien only).
-     *
-     * @param ligneCommande la ligne de commande à créer
-     * @return true si la création a réussi
-     * @throws SQLException erreur technique lors de la création
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
-     */
     public boolean creerLigneCommande(LigneCommande ligneCommande)
             throws SQLException, DroitsInsuffisantsException {
 
@@ -81,14 +66,6 @@ public class CommandeService {
         return ligneCommandeDao.creer(ligneCommande);
     }
 
-    /**
-     * Met à jour une ligne de commande (Pharmacien only).
-     *
-     * @param ligneCommande la ligne de commande à mettre à jour
-     * @return true si la mise à jour a réussi
-     * @throws SQLException erreur technique lors de la mise à jour
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
-     */
     public boolean modifierLigneCommande(LigneCommande ligneCommande)
             throws SQLException, DroitsInsuffisantsException {
 
@@ -96,14 +73,6 @@ public class CommandeService {
         return ligneCommandeDao.modifier(ligneCommande);
     }
 
-    /**
-     * Supprime une ligne de commande (Pharmacien only).
-     *
-     * @param id l'identifiant de la ligne de commande à supprimer
-     * @return true si la suppression a réussi
-     * @throws SQLException erreur technique lors de la suppression
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
-     */
     public boolean supprimerLigneCommande(Integer id)
             throws SQLException, DroitsInsuffisantsException {
 
@@ -112,13 +81,10 @@ public class CommandeService {
     }
 
     /**
-     * Réceptionne une commande et met à jour le stock (Pharmacien only).
-     * Crée ou incrémente les entrées de stock selon les dates de péremption.
-     *
-     * @param commandeId l'identifiant de la commande
-     * @param lignes la liste des lignes de commande avec quantités et dates de péremption
-     * @throws SQLException erreur technique lors de la réception
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
+     * Réceptionne une commande dans une transaction.
+     * Crée ou incrémente les entrées de stock selon les dates de péremption
+     * (lookup par HashMap pour regrouper les lots de même date).
+     * Rejette les commandes déjà reçues ou annulées.
      */
     public void receptionnerCommande(Integer commandeId, List<LigneCommandeDto> lignes)
             throws SQLException, DroitsInsuffisantsException {
@@ -212,15 +178,9 @@ public class CommandeService {
     }
 
     /**
-     * Ajoute automatiquement des lignes de commande pour les produits en alerte de stock bas.
+     * Ajoute des lignes de commande pour les produits en alerte de stock bas.
      * Ignore les médicaments déjà présents dans les lignes existantes.
-     *
-     * @param commande la commande cible
-     * @param lignesExistantes les lignes déjà présentes dans la commande
-     * @param stocksBas la liste des stocks en alerte
      * @return le nombre de lignes ajoutées
-     * @throws SQLException erreur technique
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
      */
     public int ajouterProduitsEnAlerte(Commande commande, List<LigneCommande> lignesExistantes, List<Stock> stocksBas)
             throws SQLException, DroitsInsuffisantsException {
@@ -258,59 +218,23 @@ public class CommandeService {
         return ajoutees;
     }
 
-    /**
-     * Récupère toutes les commandes.
-     *
-     * @return la liste de toutes les commandes
-     * @throws SQLException erreur technique lors de la récupération
-     */
     public List<Commande> listerCommandes() throws SQLException {
         return commandeDao.listerTous();
     }
 
-    /**
-     * Récupère une commande par son identifiant.
-     *
-     * @param id l'identifiant de la commande
-     * @return la commande trouvée, ou null si aucun résultat
-     * @throws SQLException erreur technique lors de la recherche
-     */
     public Commande trouverCommandeParId(Integer id) throws SQLException {
         return commandeDao.trouverParId(id);
     }
 
-    /**
-     * Récupère les lignes de commande pour une commande donnée.
-     *
-     * @param commandeId l'identifiant de la commande
-     * @return la liste des lignes de commande
-     * @throws SQLException erreur technique lors de la récupération
-     */
     public List<LigneCommande> listerLignesCommande(Integer commandeId) throws SQLException {
         return ligneCommandeDao.trouverParCommandeId(commandeId);
     }
 
-    /**
-     * Met à jour une commande (Pharmacien only).
-     *
-     * @param commande la commande à mettre à jour
-     * @return true si la mise à jour a réussi
-     * @throws SQLException erreur technique lors de la mise à jour
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
-     */
     public boolean modifierCommande(Commande commande) throws SQLException, DroitsInsuffisantsException {
         SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
         return commandeDao.modifier(commande);
     }
 
-    /**
-     * Supprime une commande (Pharmacien only).
-     *
-     * @param id l'identifiant de la commande à supprimer
-     * @return true si la suppression a réussi
-     * @throws SQLException erreur technique lors de la suppression
-     * @throws DroitsInsuffisantsException si l'utilisateur n'est pas Pharmacien
-     */
     public boolean supprimerCommande(Integer id) throws SQLException, DroitsInsuffisantsException {
         SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
         return commandeDao.supprimer(id);

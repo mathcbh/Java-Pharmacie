@@ -26,9 +26,8 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * Service de génération de rapports financiers au format PDF.
- * Utilise la bibliothèque OpenPDF pour créer des documents structurés
- * contenant les statistiques de ventes, stock et alertes.
+ * Génération de rapports financiers PDF via OpenPDF.
+ * Contient les ventes, stock, alertes et KPI.
  */
 public class RapportService {
 
@@ -52,14 +51,6 @@ public class RapportService {
         this.venteDao = new VenteDao();
     }
 
-    /**
-     * Génère un rapport financier complet au format PDF.
-     *
-     * @param fichier le fichier de sortie
-     * @throws IOException erreur d'écriture du fichier
-     * @throws SQLException erreur technique lors de la récupération des données
-     * @throws DocumentException erreur lors de la génération du PDF
-     */
     public void genererRapport(File fichier) throws IOException, SQLException, DocumentException {
         Document document = new Document(PageSize.A4, 40, 40, 50, 50);
 
@@ -80,9 +71,6 @@ public class RapportService {
         }
     }
 
-    /**
-     * Ajoute l'en-tête du rapport avec le titre et la date.
-     */
     private void ajouterEnTete(Document document) throws DocumentException {
         Paragraph titre = new Paragraph("Dauphine Pharmacie - Rapport Financier", TITRE_FONT);
         titre.setAlignment(Element.ALIGN_CENTER);
@@ -97,9 +85,6 @@ public class RapportService {
         ajouterSeparateur(document);
     }
 
-    /**
-     * Ajoute le résumé des indicateurs clés (KPI).
-     */
     private void ajouterResume(Document document) throws DocumentException, SQLException {
         document.add(new Paragraph("Résumé", SOUS_TITRE_FONT));
         document.add(new Paragraph(" "));
@@ -135,9 +120,6 @@ public class RapportService {
         table.addCell(cellValeur);
     }
 
-    /**
-     * Ajoute l'évolution du chiffre d'affaires sur 30 jours.
-     */
     private void ajouterEvolutionVentes(Document document) throws DocumentException, SQLException {
         document.add(new Paragraph("Évolution du chiffre d'affaires (30 derniers jours)", SECTION_FONT));
         document.add(new Paragraph(" "));
@@ -187,9 +169,6 @@ public class RapportService {
         document.add(table);
     }
 
-    /**
-     * Ajoute le classement des médicaments les plus vendus.
-     */
     private void ajouterTopMedicaments(Document document) throws DocumentException, SQLException {
         document.add(new Paragraph("Top 10 des médicaments les plus vendus", SECTION_FONT));
         document.add(new Paragraph(" "));
@@ -224,9 +203,6 @@ public class RapportService {
         document.add(table);
     }
 
-    /**
-     * Ajoute l'historique des 20 dernières ventes.
-     */
     private void ajouterHistoriqueVentes(Document document) throws DocumentException, SQLException {
         document.add(new Paragraph("Dernières ventes", SECTION_FONT));
         document.add(new Paragraph(" "));
@@ -262,9 +238,6 @@ public class RapportService {
         document.add(table);
     }
 
-    /**
-     * Ajoute la section des alertes de stock bas.
-     */
     private void ajouterAlertesStock(Document document) throws DocumentException, SQLException {
         document.add(new Paragraph("Alertes - Stock bas", SECTION_FONT));
         document.add(new Paragraph(" "));
@@ -304,9 +277,6 @@ public class RapportService {
         document.add(table);
     }
 
-    /**
-     * Ajoute la section des alertes de péremption proche.
-     */
     private void ajouterAlertesPeremption(Document document) throws DocumentException, SQLException {
         document.add(new Paragraph("Alertes - Péremption proche (< 3 mois)", SECTION_FONT));
         document.add(new Paragraph(" "));
@@ -350,9 +320,6 @@ public class RapportService {
         document.add(table);
     }
 
-    /**
-     * Ajoute le pied de page du rapport.
-     */
     private void ajouterPiedDePage(Document document) throws DocumentException {
         ajouterSeparateur(document);
 

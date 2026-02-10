@@ -10,10 +10,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * DAO dédié aux requêtes d'agrégation et de statistiques (dashboard).
- * Ne suit pas l'interface IDao car il ne gère pas d'entité CRUD unique.
- */
+/** DAO dédié aux requêtes d'agrégation et de statistiques (dashboard). */
 public class StatistiqueDao {
 
     private Connection connexion;
@@ -22,12 +19,6 @@ public class StatistiqueDao {
         this.connexion = DatabaseConnection.obtenirInstance().getConnexion();
     }
 
-    /**
-     * Compte le nombre total de médicaments en base.
-     *
-     * @return le nombre de médicaments
-     * @throws SQLException erreur technique lors du comptage
-     */
     public int compterMedicaments() throws SQLException {
         String sql = "SELECT COUNT(*) FROM medicament";
 
@@ -40,12 +31,6 @@ public class StatistiqueDao {
         }
     }
 
-    /**
-     * Calcule le chiffre d'affaires du jour courant.
-     *
-     * @return le montant total des ventes du jour
-     * @throws SQLException erreur technique lors du calcul
-     */
     public double chiffreAffairesDuJour() throws SQLException {
         String sql = "SELECT COALESCE(SUM(montant_total), 0) " +
                 "FROM vente " +
@@ -60,13 +45,7 @@ public class StatistiqueDao {
         }
     }
 
-    /**
-     * Récupère le chiffre d'affaires par jour sur une période donnée.
-     *
-     * @param offsetParam décalage SQLite (ex: "-6 days")
-     * @return map jour (yyyy-MM-dd) → montant total
-     * @throws SQLException erreur technique lors de la récupération
-     */
+    /** @param offsetParam décalage SQLite (ex: "-6 days") */
     public Map<String, Double> chiffreAffairesParJour(String offsetParam) throws SQLException {
         String sql = "SELECT date(date_heure, 'localtime') AS jour, COALESCE(SUM(montant_total), 0) AS total " +
                 "FROM vente " +
@@ -87,13 +66,7 @@ public class StatistiqueDao {
         return resultats;
     }
 
-    /**
-     * Récupère les médicaments les plus vendus (par quantité totale).
-     *
-     * @param limit nombre maximum de résultats
-     * @return map ordonnée nom → quantité totale vendue (ordre décroissant)
-     * @throws SQLException erreur technique lors de la récupération
-     */
+    /** @return map ordonnée nom -> quantité totale vendue */
     public LinkedHashMap<String, Double> topMedicamentsVendus(int limit) throws SQLException {
         String sql = "SELECT m.nom_commercial AS nom, COALESCE(SUM(lv.quantite), 0) AS qte " +
                 "FROM ligne_vente lv " +
@@ -115,12 +88,7 @@ public class StatistiqueDao {
         return resultats;
     }
 
-    /**
-     * Récupère la répartition du stock par forme galénique.
-     *
-     * @return map ordonnée forme → quantité totale en stock (ordre décroissant)
-     * @throws SQLException erreur technique lors de la récupération
-     */
+    /** @return map ordonnée forme -> quantité totale en stock */
     public LinkedHashMap<String, Double> stockParFormeGalenique() throws SQLException {
         String sql = "SELECT m.forme_galenique AS forme, COALESCE(SUM(s.quantite), 0) AS qte " +
                 "FROM stock s " +
@@ -139,13 +107,7 @@ public class StatistiqueDao {
         return resultats;
     }
 
-    /**
-     * Récupère les médicaments avec le plus de stock.
-     *
-     * @param limit nombre maximum de résultats
-     * @return map ordonnée nom (commercial + dosage) → quantité totale en stock (ordre décroissant)
-     * @throws SQLException erreur technique lors de la récupération
-     */
+    /** @return map ordonnée nom (commercial + dosage) -> quantité en stock */
     public LinkedHashMap<String, Double> topStockMedicaments(int limit) throws SQLException {
         String sql = "SELECT (m.nom_commercial || ' ' || m.dosage) AS nom, COALESCE(SUM(s.quantite), 0) AS qte " +
                 "FROM stock s " +

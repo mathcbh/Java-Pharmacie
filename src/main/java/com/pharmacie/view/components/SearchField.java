@@ -25,10 +25,6 @@ public class SearchField extends HBox {
     private Button clearButton;
     private Node searchIcon;
 
-    /**
-     * Crée un SearchField qui encapsule un TextField existant.
-     * @param existingField le TextField à encapsuler (venant de FXML par exemple)
-     */
     public SearchField(TextField existingField) {
         this.textField = existingField;
 
@@ -85,47 +81,27 @@ public class SearchField extends HBox {
         getChildren().addAll(iconPane, textField, clearButton);
     }
 
-    /**
-     * Retourne la propriété texte du TextField interne.
-     */
     public StringProperty textProperty() {
         return textField.textProperty();
     }
 
-    /**
-     * Retourne le texte du champ.
-     */
     public String getText() {
         return textField.getText();
     }
 
-    /**
-     * Définit le texte du champ.
-     */
     public void setText(String text) {
         textField.setText(text);
     }
 
-    /**
-     * Efface le champ.
-     */
     public void effacer() {
         textField.clear();
     }
 
-    /**
-     * Retourne le TextField interne.
-     */
     public TextField getTextField() {
         return textField;
     }
 
-    /**
-     * Crée un SearchField en encapsulant un TextField existant dans son conteneur parent.
-     * Le TextField est remplacé in-place par le SearchField.
-     * @param textField le TextField à encapsuler
-     * @return le SearchField créé, ou null si le parent n'est pas un HBox/VBox
-     */
+    /** Remplace un TextField existant dans son parent par un SearchField. */
     public static SearchField encapsuler(TextField textField) {
         if (textField.getParent() == null) return null;
 

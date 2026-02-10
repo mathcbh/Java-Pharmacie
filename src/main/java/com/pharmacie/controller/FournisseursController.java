@@ -354,9 +354,6 @@ public class FournisseursController {
         chargerDonnees();
     }
 
-    /**
-     * Configure le bouton d'export PDF dans la barre d'outils (Pharmacien uniquement).
-     */
     private void configurerExport() {
         if (!com.pharmacie.util.SecurityUtils.estPharmacien()) return;
 
@@ -377,9 +374,6 @@ public class FournisseursController {
         }
     }
 
-    /**
-     * Exporte les fournisseurs visibles en PDF.
-     */
     private void handleExporterPDF() {
         javafx.stage.FileChooser fc = new javafx.stage.FileChooser();
         fc.setTitle("Exporter les fournisseurs en PDF");

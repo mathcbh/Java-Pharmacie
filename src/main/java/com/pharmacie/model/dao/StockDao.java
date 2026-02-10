@@ -20,12 +20,6 @@ public class StockDao extends AbstractDao<Stock> {
 
     private static final String FORMAT_DATE_PATTERN = DateFormatConstants.FORMAT_DATE_BD;
 
-    /**
-     * Mappe une ligne du ResultSet vers un objet Stock avec son Médicament associé.
-     * @param rs le ResultSet positionné sur la ligne à mapper
-     * @return l'objet Stock créé à partir des données du ResultSet
-     * @throws SQLException si une erreur survient lors de la lecture ou du parsing de la date
-     */
     private Stock mapResultSet(ResultSet rs) throws SQLException {
         Medicament medicament = new Medicament(
             rs.getInt("med_id"),
@@ -144,13 +138,7 @@ public class StockDao extends AbstractDao<Stock> {
         }
     }
 
-    /**
-     * Trouve le stock pour un médicament donné.
-     *
-     * @param medicamentId l'identifiant du médicament
-     * @return le Stock correspondant ou null si non trouvé
-     * @throws SQLException en cas d'erreur d'accès aux données
-     */
+    /** @return le Stock correspondant ou null si non trouvé */
     public Stock trouverParMedicamentId(Integer medicamentId) throws SQLException {
         String sql = "SELECT s.id AS stock_id, s.medicament_id, s.quantite, s.seuil_minimum, s.date_peremption, " +
                      "m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, m.dosage, m.prix_public, m.necessite_ordonnance " +
@@ -169,14 +157,6 @@ public class StockDao extends AbstractDao<Stock> {
         }
     }
 
-    /**
-     * Décrémente la quantité en stock pour un médicament.
-     *
-     * @param medicamentId l'identifiant du médicament
-     * @param quantite la quantité à soustraire
-     * @return true si la mise à jour a réussi
-     * @throws SQLException en cas d'erreur d'accès aux données
-     */
     public boolean decrementerQuantite(Integer medicamentId, int quantite) throws SQLException {
         String sql = "UPDATE stock SET quantite = quantite - ? WHERE medicament_id = ? AND quantite >= ?";
 
@@ -190,13 +170,7 @@ public class StockDao extends AbstractDao<Stock> {
         }
     }
 
-    /**
-     * Trouve tous les lots de stock pour un médicament, triés par date de péremption (FIFO).
-     *
-     * @param medicamentId l'identifiant du médicament
-     * @return liste des stocks triés par date de péremption croissante
-     * @throws SQLException en cas d'erreur d'accès aux données
-     */
+    /** Tous les lots pour un médicament, triés par date de péremption (FIFO). */
     public List<Stock> listerParMedicamentId(Integer medicamentId) throws SQLException {
         String sql = "SELECT s.id AS stock_id, s.medicament_id, s.quantite, s.seuil_minimum, s.date_peremption, " +
                      "m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, m.dosage, m.prix_public, m.necessite_ordonnance " +
@@ -217,13 +191,7 @@ public class StockDao extends AbstractDao<Stock> {
         }
     }
 
-    /**
-     * Trouve tous les lots de stock NON PÉRIMÉS pour un médicament, triés par date de péremption (FIFO).
-     *
-     * @param medicamentId l'identifiant du médicament
-     * @return liste des stocks non périmés triés par date de péremption croissante
-     * @throws SQLException en cas d'erreur d'accès aux données
-     */
+    /** Lots non périmés avec quantité > 0, triés par péremption croissante (FIFO). */
     public List<Stock> trouverNonPerimesParMedicamentId(Integer medicamentId) throws SQLException {
         String sql = "SELECT s.id AS stock_id, s.medicament_id, s.quantite, s.seuil_minimum, s.date_peremption, " +
                      "m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, m.dosage, m.prix_public, m.necessite_ordonnance " +
@@ -244,13 +212,7 @@ public class StockDao extends AbstractDao<Stock> {
         }
     }
 
-    /**
-     * Calcule la quantité totale disponible (non périmée) pour un médicament.
-     *
-     * @param medicamentId l'identifiant du médicament
-     * @return la quantité totale disponible
-     * @throws SQLException en cas d'erreur d'accès aux données
-     */
+    /** Quantité totale disponible (non périmée) pour un médicament. */
     public int getQuantiteTotaleDisponible(Integer medicamentId) throws SQLException {
         String sql = "SELECT COALESCE(SUM(quantite), 0) as total FROM stock " +
                      "WHERE medicament_id = ? AND date_peremption > date('now') AND quantite > 0";
@@ -266,15 +228,7 @@ public class StockDao extends AbstractDao<Stock> {
         }
     }
 
-    /**
-     * Décrémente le stock en utilisant FIFO (premier périmé, premier sorti).
-     * Décrémente d'abord les lots les plus proches de la péremption.
-     *
-     * @param medicamentId l'identifiant du médicament
-     * @param quantite la quantité à soustraire
-     * @return true si la mise à jour a réussi complètement
-     * @throws SQLException en cas d'erreur d'accès aux données
-     */
+    /** Décrémente en FIFO : consomme les lots les plus proches de la péremption en premier. */
     public boolean decrementerQuantiteFIFO(Integer medicamentId, int quantite) throws SQLException {
         List<Stock> stocks = trouverNonPerimesParMedicamentId(medicamentId);
         int resteADeduire = quantite;
@@ -298,14 +252,6 @@ public class StockDao extends AbstractDao<Stock> {
         return resteADeduire == 0;
     }
 
-    /**
-     * Incrémente la quantité en stock pour un lot spécifique.
-     *
-     * @param stockId l'identifiant du lot de stock
-     * @param quantite la quantité à ajouter
-     * @return true si la mise à jour a réussi
-     * @throws SQLException en cas d'erreur d'accès aux données
-     */
     public boolean incrementerQuantite(Integer stockId, int quantite) throws SQLException {
         String sql = "UPDATE stock SET quantite = quantite + ? WHERE id = ?";
 
@@ -318,13 +264,7 @@ public class StockDao extends AbstractDao<Stock> {
         }
     }
 
-    /**
-     * Vérifie si le stock est en alerte (sous le seuil minimum) pour un médicament.
-     *
-     * @param medicamentId l'identifiant du médicament
-     * @return true si le stock total est sous le seuil minimum
-     * @throws SQLException en cas d'erreur d'accès aux données
-     */
+    /** @return true si le stock total est sous le seuil minimum */
     public boolean estEnAlerte(Integer medicamentId) throws SQLException {
         String sql = "SELECT COALESCE(SUM(s.quantite), 0) as total, COALESCE(MAX(s.seuil_minimum), 0) as seuil " +
                      "FROM stock s WHERE s.medicament_id = ?";

@@ -18,12 +18,6 @@ import java.util.List;
  */
 public class CommandeDao extends AbstractDao<Commande> {
 
-    /**
-     * Mappe une ligne du ResultSet vers un objet Commande.
-     * @param rs le ResultSet positionné sur la ligne à mapper
-     * @return l'objet Commande créé
-     * @throws SQLException en cas d'erreur d'accès aux données
-     */
     private Commande mapResultSet(ResultSet rs) throws SQLException {
         try {
             SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);

@@ -9,7 +9,7 @@ import org.mindrot.jbcrypt.BCrypt;
 import java.sql.SQLException;
 
 /**
- * Service de gestion de l'authentification.
+ * Service d'authentification (login/logout, changement de mot de passe).
  */
 public class AuthentificationService {
 
@@ -22,11 +22,6 @@ public class AuthentificationService {
     }
 
     /**
-     * Authentifie un utilisateur avec login et mot de passe.
-     *
-     * @param login le login de l'utilisateur
-     * @param motDePasse le mot de passe en clair
-     * @return l'utilisateur authentifié
      * @throws AuthentificationException si le login ou le mot de passe est incorrect
      */
     public Utilisateur connexion(String login, String motDePasse) throws AuthentificationException {
@@ -57,38 +52,21 @@ public class AuthentificationService {
         }
     }
 
-    /**
-     * Déconnecte l'utilisateur courant.
-     */
     public void deconnexion() {
         sessionManager.deconnexion();
     }
 
-    /**
-     * Récupère l'utilisateur actuellement connecté.
-     *
-     * @return l'utilisateur connecté, ou null si aucun
-     */
     public Utilisateur getUtilisateurCourant() {
         return sessionManager.getUtilisateur();
     }
 
-    /**
-     * Vérifie si un utilisateur est connecté.
-     *
-     * @return true si un utilisateur est connecté
-     */
     public boolean estConnecte() {
         return sessionManager.estConnecte();
     }
 
     /**
-     * Change le mot de passe d'un utilisateur après vérification de l'ancien.
-     *
-     * @param userId l'identifiant de l'utilisateur
-     * @param ancienMdp l'ancien mot de passe en clair
-     * @param nouveauMdp le nouveau mot de passe en clair
-     * @throws AuthentificationException si l'ancien mot de passe est incorrect ou erreur technique
+     * Vérifie l'ancien mot de passe avant d'appliquer le nouveau.
+     * @throws AuthentificationException si l'ancien mot de passe est incorrect
      */
     public void changerMotDePasse(int userId, String ancienMdp, String nouveauMdp)
             throws AuthentificationException {

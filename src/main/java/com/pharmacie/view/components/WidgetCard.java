@@ -19,9 +19,6 @@ public class WidgetCard extends HBox {
     private Label textLabel;
     private StackPane iconBox;
 
-    /**
-     * Constructeur avec couleur d'accent personnalisée.
-     */
     public WidgetCard(Node icon, String value, String text, String accentColor) {
         getStyleClass().add("widget-card");
         setAlignment(Pos.CENTER_LEFT);
@@ -49,23 +46,14 @@ public class WidgetCard extends HBox {
         getChildren().addAll(iconBox, content);
     }
 
-    /**
-     * Constructeur par défaut (accent émeraude).
-     */
     public WidgetCard(Node icon, String value, String text) {
         this(icon, value, text, "#059669");
     }
 
-    /**
-     * Constructeur de compatibilité (ignore le style enum).
-     */
     public WidgetCard(Node icon, String value, String text, Style style) {
         this(icon, value, text, style.getColor());
     }
 
-    /**
-     * Enum avec couleurs associées.
-     */
     public enum Style {
         INFO("#6366F1"),
         SUCCESS("#059669"),

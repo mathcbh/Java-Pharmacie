@@ -143,14 +143,6 @@ public class Icons {
     }
 
 
-    /**
-     * Configure les icônes CRUD standard (ajouter, modifier, supprimer, rafraîchir).
-     *
-     * @param add bouton ajouter
-     * @param edit bouton modifier
-     * @param delete bouton supprimer
-     * @param refresh bouton rafraîchir
-     */
     public static void configurerIconesCrud(Button add, Button edit, Button delete, Button refresh) {
         if (add != null) {
             add.setGraphic(Icons.ajouter());
@@ -185,9 +177,6 @@ public class Icons {
         return group;
     }
 
-    /**
-     * Crée une icône avec une couleur personnalisée.
-     */
     public static Node avecCouleur(Node icon, String hexColor) {
         if (icon instanceof Group) {
             Group group = (Group) icon;
@@ -200,9 +189,6 @@ public class Icons {
         return icon;
     }
 
-    /**
-     * Crée une icône avec une taille personnalisée.
-     */
     public static Node avecTaille(Node icon, double size) {
         icon.setScaleX(size / DEFAULT_SIZE);
         icon.setScaleY(size / DEFAULT_SIZE);

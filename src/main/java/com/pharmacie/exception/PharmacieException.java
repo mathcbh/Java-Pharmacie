@@ -1,8 +1,7 @@
 package com.pharmacie.exception;
 
 /**
- * Classe abstraite de base pour toutes les exceptions métier de la pharmacie.
- * Sert de racine pour le sous-arbre d'héritage des exceptions (slide 3 - classe abstraite).
+ * Classe de base pour les exceptions métier de la pharmacie.
  */
 public abstract class PharmacieException extends Exception {
 

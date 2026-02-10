@@ -97,13 +97,6 @@ public class FournisseurDao extends AbstractDao<Fournisseur> {
         }
     }
 
-    /**
-     * Vérifie si un fournisseur a des commandes liées.
-     *
-     * @param id l'identifiant du fournisseur
-     * @return un message décrivant les liens ou null si aucun lien
-     * @throws SQLException en cas d'erreur d'accès aux données
-     */
     @Override
     public String aEnregistrementsLies(Integer id) throws SQLException {
         String sql = "SELECT COUNT(*) as cnt FROM commande WHERE fournisseur_id = ?";

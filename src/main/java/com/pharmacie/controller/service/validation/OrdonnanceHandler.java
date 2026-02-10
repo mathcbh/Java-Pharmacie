@@ -6,7 +6,7 @@ import com.pharmacie.exception.StockInsuffisantException;
 import com.pharmacie.model.Stock;
 
 /**
- * Handler de validation de l'ordonnance.
+ * Rejette la vente si le médicament nécessite une ordonnance non fournie.
  */
 public class OrdonnanceHandler extends ValidationHandler {
 

@@ -18,18 +18,10 @@ public class JoursPeremptionCellFactory<S> implements Callback<TableColumn.CellD
 
     private final ExtracteurDate<S> extractor;
 
-    /**
-     * Interface fonctionnelle pour extraire une Date d'un objet.
-     *
-     * @param <S> le type de l'objet source
-     */
     public interface ExtracteurDate<S> {
         Date extraire(S item);
     }
 
-    /**
-     * @param extractor extracteur de la date de péremption depuis l'objet de la ligne
-     */
     public JoursPeremptionCellFactory(ExtracteurDate<S> extractor) {
         this.extractor = extractor;
     }

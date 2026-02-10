@@ -8,7 +8,6 @@ import javafx.util.Callback;
 
 /**
  * Cell value factory pour afficher le statut du stock (RUPTURE, BAS, OK).
- * Délègue la logique de détermination du statut au modèle Stock.
  */
 public class StockStatusCellFactory implements Callback<TableColumn.CellDataFeatures<Stock, String>, ObservableValue<String>> {
 

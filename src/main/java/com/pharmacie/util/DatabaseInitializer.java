@@ -9,14 +9,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 
-/**
- * Initialise la base de données au démarrage de l'application.
- */
 public class DatabaseInitializer {
 
-    /**
-     * Initialise la base de données (schéma + données de test).
-     */
     public static void initialiser() {
         try {
             Connection connexion = DatabaseConnection.obtenirInstance().getConnexion();
@@ -35,9 +29,6 @@ public class DatabaseInitializer {
         }
     }
 
-    /**
-     * Vérifie si la base de données est vide.
-     */
     private static boolean baseDeDonneesVide(Connection connexion) {
         try (Statement stmt = connexion.createStatement()) {
             stmt.executeQuery("SELECT 1 FROM utilisateur LIMIT 1");
@@ -47,9 +38,6 @@ public class DatabaseInitializer {
         }
     }
 
-    /**
-     * Crée le schéma de la base de données.
-     */
     private static void creerSchema(Connection connexion) throws Exception {
         InputStream is = DatabaseInitializer.class.getResourceAsStream("/schema.sql");
 
@@ -76,9 +64,6 @@ public class DatabaseInitializer {
         System.out.println("Schéma créé avec succès.");
     }
 
-    /**
-     * Insère les données de test via PreparedStatement.
-     */
     private static void insererDonneesTest(Connection connexion) throws Exception {
         String hashAdmin = BCrypt.hashpw("admin123", BCrypt.gensalt());
         String hashPrep = BCrypt.hashpw("prep123", BCrypt.gensalt());
@@ -189,9 +174,6 @@ public class DatabaseInitializer {
         System.out.println("  - Login: preparateur / Mot de passe: prep123 (Préparateur)");
     }
 
-    /**
-     * Insère un médicament via PreparedStatement réutilisé.
-     */
     private static void insererMedicament(PreparedStatement ps, String nom, String principeActif,
             String forme, String dosage, double prix, boolean ordonnance) throws Exception {
         ps.setString(1, nom);
@@ -203,9 +185,6 @@ public class DatabaseInitializer {
         ps.executeUpdate();
     }
 
-    /**
-     * Insère une entrée de stock via PreparedStatement réutilisé.
-     */
     private static void insererStock(PreparedStatement ps, int medicamentId, int quantite,
             int seuilMinimum, String datePeremption) throws Exception {
         ps.setInt(1, medicamentId);

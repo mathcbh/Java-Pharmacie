@@ -7,9 +7,6 @@ import java.io.FileOutputStream;
 import java.util.List;
 import java.awt.Color;
 
-/**
- * Utilitaire d'export PDF pour les vues de l'application.
- */
 public class PdfExporter {
 
     private static final Font TITLE_FONT = new Font(Font.HELVETICA, 16, Font.BOLD, new Color(15, 23, 42));
@@ -20,14 +17,7 @@ public class PdfExporter {
     private static final Color BORDER_COLOR = new Color(226, 232, 240);
     private static final Color ACCENT_COLOR = new Color(5, 150, 105);
 
-    /**
-     * Exporte un tableau de donnees en PDF.
-     * @param titre le titre du document
-     * @param colonnes les en-tetes de colonnes
-     * @param lignes les donnees (liste de tableaux de String)
-     * @param fichier le fichier de destination
-     * @param nbTotal nombre total d'enregistrements (peut differer si filtre actif)
-     */
+    /** nbTotal peut différer de lignes.size() si un filtre est actif. */
     public static void exporterTable(String titre, List<String> colonnes,
                                       List<String[]> lignes, File fichier,
                                       int nbTotal) throws Exception {

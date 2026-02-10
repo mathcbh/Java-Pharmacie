@@ -11,8 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Service dédié au dashboard : logique métier des KPI et graphiques.
- * Délègue les requêtes d'agrégation au StatistiqueDao.
+ * Service dashboard : KPI et données pour les graphiques.
  */
 public class DashboardService {
 
@@ -22,33 +21,16 @@ public class DashboardService {
         this.statistiqueDao = new StatistiqueDao();
     }
 
-    /**
-     * Compte le nombre total de médicaments.
-     *
-     * @return le nombre de médicaments en base
-     * @throws SQLException erreur technique
-     */
     public int compterMedicaments() throws SQLException {
         return statistiqueDao.compterMedicaments();
     }
 
-    /**
-     * Récupère le chiffre d'affaires du jour courant.
-     *
-     * @return le montant total des ventes du jour
-     * @throws SQLException erreur technique
-     */
     public double chiffreAffairesDuJour() throws SQLException {
         return statistiqueDao.chiffreAffairesDuJour();
     }
 
     /**
-     * Construit l'historique du chiffre d'affaires sur les N derniers jours.
-     * Comble les jours sans vente avec une valeur de 0.
-     *
-     * @param nbJours nombre de jours à inclure (doit être > 0)
-     * @return liste ordonnée chronologiquement avec un point par jour
-     * @throws SQLException              erreur technique
+     * Historique du CA sur N jours. Comble les jours sans vente avec 0.
      * @throws IllegalArgumentException si nbJours <= 0
      */
     public List<JourValeur> chiffreAffairesDerniersJours(int nbJours) throws SQLException {
@@ -73,21 +55,10 @@ public class DashboardService {
         return out;
     }
 
-    /**
-     * Formate une date en label court (dd/MM) pour les graphiques.
-     */
     private String formaterJourCourt(LocalDate d) {
         return d.format(DateTimeFormatter.ofPattern("dd/MM"));
     }
 
-    /**
-     * Récupère le classement des médicaments les plus vendus.
-     *
-     * @param limit nombre maximum de résultats (doit être > 0)
-     * @return liste ordonnée par quantité vendue décroissante
-     * @throws SQLException              erreur technique
-     * @throws IllegalArgumentException si limit <= 0
-     */
     public List<NomValeur> topMedicamentsVendus(int limit) throws SQLException {
         if (limit <= 0) {
             throw new IllegalArgumentException("limit doit être > 0");
@@ -95,24 +66,10 @@ public class DashboardService {
         return convertir(statistiqueDao.topMedicamentsVendus(limit));
     }
 
-    /**
-     * Récupère la répartition du stock par forme galénique.
-     *
-     * @return liste ordonnée par quantité décroissante
-     * @throws SQLException erreur technique
-     */
     public List<NomValeur> stockParFormeGalenique() throws SQLException {
         return convertir(statistiqueDao.stockParFormeGalenique());
     }
 
-    /**
-     * Récupère le classement des médicaments avec le plus de stock.
-     *
-     * @param limit nombre maximum de résultats (doit être > 0)
-     * @return liste ordonnée par quantité en stock décroissante
-     * @throws SQLException              erreur technique
-     * @throws IllegalArgumentException si limit <= 0
-     */
     public List<NomValeur> topStockMedicaments(int limit) throws SQLException {
         if (limit <= 0) {
             throw new IllegalArgumentException("limit doit être > 0");
@@ -120,9 +77,6 @@ public class DashboardService {
         return convertir(statistiqueDao.topStockMedicaments(limit));
     }
 
-    /**
-     * Convertit une map ordonnée nom → valeur en liste de NomValeur.
-     */
     private List<NomValeur> convertir(LinkedHashMap<String, Double> donnees) {
         List<NomValeur> out = new ArrayList<NomValeur>();
         for (Map.Entry<String, Double> entry : donnees.entrySet()) {
@@ -131,9 +85,7 @@ public class DashboardService {
         return out;
     }
 
-    /**
-     * DTO pour les données nommées (graphiques en barres, camemberts).
-     */
+    /** DTO pour les données nommées (barres, camemberts). */
     public static class NomValeur {
         private String name;
         private double value;
@@ -152,9 +104,7 @@ public class DashboardService {
         }
     }
 
-    /**
-     * DTO pour les données chronologiques (graphiques en courbes).
-     */
+    /** DTO pour les données chronologiques (courbes). */
     public static class JourValeur {
         private String label;
         private double value;

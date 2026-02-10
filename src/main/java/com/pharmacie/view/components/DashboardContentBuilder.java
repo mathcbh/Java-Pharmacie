@@ -22,8 +22,7 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 
 /**
- * Constructeur de l'interface du dashboard.
- * Sépare la construction UI du contrôleur.
+ * Construit l'interface du dashboard (widgets, graphiques, alertes).
  */
 public class DashboardContentBuilder {
 
@@ -45,12 +44,6 @@ public class DashboardContentBuilder {
     private Label alerteStockLabel;
     private Label alertePeremptionLabel;
 
-    /**
-     * Construit le contenu complet du dashboard dans le contentArea.
-     *
-     * @param contentArea le conteneur cible
-     * @param onRapportPDF action déclenchée par le bouton Rapport PDF (peut être null)
-     */
     public void construire(VBox contentArea, EventHandler<ActionEvent> onRapportPDF) {
         contentArea.getChildren().clear();
 
@@ -245,9 +238,6 @@ public class DashboardContentBuilder {
 
     // ========== APPLICATION DES DONNÉES ==========
 
-    /**
-     * Représente une paire nom/valeur pour les graphiques.
-     */
     public static class NomValeur {
         private final String name;
         private final double value;
@@ -256,9 +246,6 @@ public class DashboardContentBuilder {
         public double getValeur() { return value; }
     }
 
-    /**
-     * Représente une paire label/valeur pour les séries temporelles.
-     */
     public static class JourValeur {
         private final String label;
         private final double value;
@@ -267,11 +254,6 @@ public class DashboardContentBuilder {
         public double getValeur() { return value; }
     }
 
-    /**
-     * Met à jour le graphique des ventes (7 jours).
-     *
-     * @param data liste de paires label/valeur pour chaque jour
-     */
     public void mettreAJourGraphiqueVentes(List<JourValeur> data) {
         if (ventesSeries == null || ventesXAxis == null) {
             return;
@@ -287,11 +269,6 @@ public class DashboardContentBuilder {
         }
     }
 
-    /**
-     * Met à jour le graphique des top médicaments vendus.
-     *
-     * @param data liste de paires nom/valeur
-     */
     public void mettreAJourGraphiqueTopMedicaments(List<NomValeur> data) {
         if (topMedicamentsSeries == null || topMedicamentsXAxis == null) {
             return;
@@ -309,11 +286,6 @@ public class DashboardContentBuilder {
         }
     }
 
-    /**
-     * Met à jour le graphique de distribution du stock par forme galénique.
-     *
-     * @param data liste de paires nom/valeur
-     */
     public void mettreAJourGraphiqueDistribution(List<NomValeur> data) {
         if (distributionStockChart == null) {
             return;
@@ -324,12 +296,6 @@ public class DashboardContentBuilder {
         }
     }
 
-    /**
-     * Met à jour les textes des labels d'alertes.
-     *
-     * @param stocksBas nombre de produits en stock bas
-     * @param peremptionProche nombre de produits en péremption proche
-     */
     public void mettreAJourAlertes(int stocksBas, int peremptionProche) {
         if (alerteStockLabel != null) {
             alerteStockLabel.setText("Stock bas: " + stocksBas + " produit(s)");
@@ -339,9 +305,6 @@ public class DashboardContentBuilder {
         }
     }
 
-    /**
-     * Applique les niveaux de stock dans la section correspondante.
-     */
     public void appliquerNiveauxStock(List<NomValeur> topStock) {
         if (stockLevelsBox == null) {
             return;
@@ -378,9 +341,6 @@ public class DashboardContentBuilder {
         }
     }
 
-    /**
-     * Configure les icônes du menu du dashboard.
-     */
     public static void configurerIconesMenu(
             StackPane notificationIconContainer,
             Button btnDashboard, Button btnMedicaments, Button btnVentes,
@@ -418,11 +378,7 @@ public class DashboardContentBuilder {
 
     // ========== UTILITAIRES ==========
 
-    /**
-     * Anime un fondu d'apparition sur un nœud.
-     *
-     * @param view le nœud à animer
-     */
+    /** Fondu d'apparition (160ms). */
     public static void animerContenu(javafx.scene.Parent view) {
         try {
             view.setOpacity(0.0);
@@ -436,9 +392,6 @@ public class DashboardContentBuilder {
         }
     }
 
-    /**
-     * Tronque un label à la longueur maximale spécifiée.
-     */
     public static String tronquerLibelle(String label, int max) {
         if (label == null) {
             return "";

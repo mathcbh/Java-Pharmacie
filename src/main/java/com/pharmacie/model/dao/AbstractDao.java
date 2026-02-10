@@ -5,11 +5,7 @@ import com.pharmacie.util.DatabaseConnection;
 
 import java.sql.Connection;
 
-/**
- * Classe abstraite de base pour tous les DAOs.
- * Factorise le champ connexion commun à tous les DAOs
- * Combine héritage de classe et implémentation d'interface.
- */
+/** Classe abstraite de base pour tous les DAOs, factorise la connexion. */
 public abstract class AbstractDao<T extends AbstractEntity> implements IDao<T> {
 
     protected Connection connexion;

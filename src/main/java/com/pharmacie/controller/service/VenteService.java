@@ -27,7 +27,7 @@ import java.util.List;
 
 /**
  * Service de gestion des ventes.
- * Contient la logique métier pour la création et validation des ventes.
+ * Utilise la chaîne CoR pour la validation et FIFO pour le décrément du stock.
  */
 public class VenteService {
 
@@ -41,11 +41,7 @@ public class VenteService {
         this.stockDao = new StockDao();
     }
 
-    /**
-     * Crée la chaîne de validation : Ordonnance → Péremption → Stock.
-     *
-     * @return le premier handler de la chaîne
-     */
+    /** Construit la chaîne CoR : Ordonnance -> Péremption -> Stock. */
     private ValidationHandler creerChaineValidation() {
         ValidationHandler ordonnanceHandler = new OrdonnanceHandler();
         ValidationHandler peremptionHandler = new PeremptionHandler();
@@ -57,15 +53,9 @@ public class VenteService {
     }
 
     /**
-     * Valide le panier avant création de la vente.
-     * Utilise la chaîne de responsabilité (CoR) pour valider chaque lot de stock.
-     *
-     * @param lignes les lignes du panier
-     * @param surOrdonnance true si une ordonnance est présentée
-     * @throws StockInsuffisantException si le stock est insuffisant
-     * @throws MedicamentPerimeException si un médicament est périmé
-     * @throws OrdonnanceRequiseException si une ordonnance est requise
-     * @throws SQLException erreur technique
+     * Valide le panier via la chaîne CoR (ordonnance -> péremption -> stock).
+     * Vérifie ensuite que le stock agrégé couvre la quantité demandée par ligne.
+     * @throws StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException
      */
     public void validerPanier(List<LigneVenteDto> lignes, boolean surOrdonnance)
             throws SQLException, StockInsuffisantException, MedicamentPerimeException, OrdonnanceRequiseException {
@@ -104,16 +94,10 @@ public class VenteService {
     }
 
     /**
-     * Crée une nouvelle vente avec validation et gestion transactionnelle.
-     * Utilise FIFO pour le décrément du stock.
-     *
-     * @param lignes les lignes du panier
-     * @param surOrdonnance true si une ordonnance est présentée
-     * @return le résultat de la vente avec alertes éventuelles
-     * @throws SQLException erreur technique
-     * @throws StockInsuffisantException si le stock est insuffisant
-     * @throws MedicamentPerimeException si un médicament est périmé
-     * @throws OrdonnanceRequiseException si une ordonnance est requise
+     * Crée une vente dans une transaction. Décrément FIFO du stock.
+     * Retourne les alertes de stock bas déclenchées par la vente.
+     * @throws AuthentificationException si l'utilisateur n'est pas connecté
+     * @throws StockInsuffisantException si le décrément FIFO échoue
      */
     public VenteResultat creerVente(List<LigneVenteDto> lignes, boolean surOrdonnance)
             throws SQLException, StockInsuffisantException, MedicamentPerimeException,
@@ -206,34 +190,14 @@ public class VenteService {
         }
     }
 
-    /**
-     * Récupère toutes les ventes.
-     *
-     * @return la liste de toutes les ventes
-     * @throws SQLException erreur technique lors de la récupération
-     */
     public List<Vente> listerVentes() throws SQLException {
         return venteDao.listerTous();
     }
 
-    /**
-     * Récupère une vente par son identifiant.
-     *
-     * @param id l'identifiant de la vente
-     * @return la vente trouvée, ou null si aucun résultat
-     * @throws SQLException erreur technique lors de la recherche
-     */
     public Vente trouverVenteParId(Integer id) throws SQLException {
         return venteDao.trouverParId(id);
     }
 
-    /**
-     * Récupère les lignes de vente pour une vente donnée.
-     *
-     * @param venteId l'identifiant de la vente
-     * @return la liste des lignes de vente
-     * @throws SQLException erreur technique lors de la récupération
-     */
     public List<LigneVente> listerLignesVente(Integer venteId) throws SQLException {
         return ligneVenteDao.trouverParVenteId(venteId);
     }

@@ -37,8 +37,7 @@ import java.util.Optional;
 
 /**
  * Dialog pour afficher et gérer les lignes d'une commande.
- * Le dialog est une vue pure : il collecte les inputs utilisateur
- * et délègue toutes les actions au contrôleur via LignesCommandeActions.
+ * Délègue les actions au contrôleur via LignesCommandeActions.
  */
 public class LignesCommandeDialog extends Dialog<Void> {
 
@@ -52,14 +51,6 @@ public class LignesCommandeDialog extends Dialog<Void> {
     private ObservableList<LigneCommande> lignesList;
     private Label totalLabel;
 
-    /**
-     * Crée le dialog de gestion des lignes de commande.
-     *
-     * @param commande la commande parente
-     * @param medicaments la liste des médicaments disponibles
-     * @param editable true si la commande est modifiable (déterminé par le contrôleur)
-     * @param actions les callbacks vers le contrôleur
-     */
     public LignesCommandeDialog(Commande commande, List<Medicament> medicaments,
                                 boolean editable, LignesCommandeActions actions) {
         this.actions = actions;
@@ -235,9 +226,6 @@ public class LignesCommandeDialog extends Dialog<Void> {
         rafraichirLignes();
     }
 
-    /**
-     * Retourne la classe CSS du badge de statut selon la valeur du statut.
-     */
     private String getStatutStyleClass(String statut) {
         if (StatutCommande.RECUE.name().equals(statut)) {
             return "commande-statut-recue";
@@ -247,9 +235,6 @@ public class LignesCommandeDialog extends Dialog<Void> {
         return "commande-statut-en-cours";
     }
 
-    /**
-     * Recharge les données et met à jour l'affichage.
-     */
     public void rafraichirLignes() {
         List<LigneCommande> lignes = actions.chargerLignes();
         lignesList.clear();

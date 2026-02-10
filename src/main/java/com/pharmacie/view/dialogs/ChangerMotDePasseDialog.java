@@ -119,9 +119,6 @@ public class ChangerMotDePasseDialog extends Dialog<String[]> {
         });
     }
 
-    /**
-     * Valide le formulaire et active/désactive le bouton de validation.
-     */
     private void validerFormulaire(Button validerButton) {
         String ancien = ancienMdpField.getText();
         String nouveau = nouveauMdpField.getText();

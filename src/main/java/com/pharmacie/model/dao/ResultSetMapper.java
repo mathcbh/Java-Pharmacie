@@ -20,9 +20,6 @@ import java.util.Date;
  */
 public class ResultSetMapper {
 
-    /**
-     * Convertit un ResultSet en Médicament.
-     */
     public static Medicament versMedicament(ResultSet rs) throws SQLException {
         return new Medicament(
             rs.getInt("id"),
@@ -35,9 +32,6 @@ public class ResultSetMapper {
         );
     }
 
-    /**
-     * Convertit un ResultSet en Fournisseur.
-     */
     public static Fournisseur versFournisseur(ResultSet rs) throws SQLException {
         return new Fournisseur(
             rs.getInt("id"),
@@ -47,9 +41,6 @@ public class ResultSetMapper {
         );
     }
 
-    /**
-     * Convertit un ResultSet en Utilisateur (Pharmacien ou Preparateur).
-     */
     public static Utilisateur versUtilisateur(ResultSet rs) throws SQLException {
         String role = rs.getString("role");
 
@@ -72,9 +63,6 @@ public class ResultSetMapper {
         }
     }
 
-    /**
-     * Convertit un ResultSet en Vente.
-     */
     public static Vente versVente(ResultSet rs) throws SQLException {
         SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
         try {

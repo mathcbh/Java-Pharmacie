@@ -58,12 +58,7 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
         }
     }
 
-    /**
-     * Recherche un utilisateur par son login.
-     *
-     * @return l'utilisateur trouvé, ou null si aucun résultat
-     * @throws SQLException erreur technique lors de la recherche
-     */
+    /** @return l'utilisateur trouvé, ou null si aucun résultat */
     public Utilisateur trouverParLogin(String login) throws SQLException {
         String sql = "SELECT * FROM utilisateur WHERE login = ?";
 
@@ -109,13 +104,6 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
         }
     }
 
-    /**
-     * Met à jour le mot de passe d'un utilisateur.
-     *
-     * @param id l'identifiant de l'utilisateur
-     * @param passwordHash le nouveau hash du mot de passe
-     * @throws SQLException erreur technique lors de la mise à jour
-     */
     public void modifierMotDePasse(int id, String passwordHash) throws SQLException {
         String sql = "UPDATE utilisateur SET password_hash = ? WHERE id = ?";
         try (PreparedStatement ps = connexion.prepareStatement(sql)) {

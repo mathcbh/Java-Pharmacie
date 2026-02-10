@@ -6,23 +6,9 @@ import com.pharmacie.model.Vente;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
-/**
- * Utilitaire de recherche pour les ventes.
- * Centralise le formatage des champs pour la recherche textuelle,
- * en cohérence avec les cell factories utilisées dans le tableau.
- */
 public class VenteSearchHelper {
 
-    /**
-     * Teste si une vente correspond au texte de recherche.
-     * Compare la recherche contre : date formatée, montant, statut ordonnance, ID,
-     * et noms de médicaments des lignes de vente.
-     *
-     * @param vente la vente à tester
-     * @param lowerSearch le texte de recherche en minuscules
-     * @param lignesVente les lignes de vente associées (peut être null)
-     * @return true si la vente correspond à la recherche
-     */
+    /** Cherche dans : date, montant, ordonnance oui/non, ID, noms de médicaments. */
     public static boolean correspond(Vente vente, String lowerSearch, List<LigneVente> lignesVente) {
         // Recherche par date (même format que DateCellFactory)
         SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_IU);

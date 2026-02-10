@@ -9,20 +9,10 @@ public class Fournisseur extends AbstractEntity {
     private String contact;
     private String adresse;
 
-    /**
-     * Constructeur par défaut
-     */
     public Fournisseur() {
         super();
     }
 
-    /**
-     * Constructeur complet
-     * @param id l'identifiant
-     * @param nom le nom du fournisseur
-     * @param contact les coordonnées de contact
-     * @param adresse l'adresse du fournisseur
-     */
     public Fournisseur(Integer id, String nom, String contact, String adresse) {
         super(id);
         setNom(nom);

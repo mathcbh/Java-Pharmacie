@@ -1,17 +1,8 @@
 package com.pharmacie.util;
 
-/**
- * Utilitaires de validation partagés entre les vues.
- */
 public class ValidationUtils {
 
-    /**
-     * Vérifie qu'un texte représente un prix valide (nombre >= 0).
-     * Accepte la virgule comme séparateur décimal.
-     *
-     * @param text le texte à valider
-     * @return true si le texte est un prix valide
-     */
+    /** Accepte la virgule comme séparateur décimal. */
     public static boolean estPrixValide(String text) {
         if (text == null || text.trim().isEmpty()) {
             return false;
@@ -24,14 +15,7 @@ public class ValidationUtils {
         }
     }
 
-    /**
-     * Parse un texte de prix en double.
-     * Accepte la virgule comme séparateur décimal.
-     *
-     * @param text le texte à parser
-     * @return le prix en double
-     * @throws NumberFormatException si le texte n'est pas un nombre valide
-     */
+    /** Accepte la virgule comme séparateur décimal. */
     public static double extrairePrix(String text) {
         return Double.parseDouble(text.replace(",", "."));
     }

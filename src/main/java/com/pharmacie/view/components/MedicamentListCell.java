@@ -11,9 +11,6 @@ import javafx.util.Callback;
  */
 public class MedicamentListCell extends ListCell<Medicament> {
 
-    /**
-     * Retourne une CellFactory prête à l'emploi pour les ComboBox de médicaments.
-     */
     public static Callback<ListView<Medicament>, ListCell<Medicament>> fabrique() {
         return new Callback<ListView<Medicament>, ListCell<Medicament>>() {
             @Override
