@@ -61,8 +61,6 @@ import java.util.prefs.Preferences;
 public class DashboardController {
 
     private static final String APP_CSS = "/css/dashboard.css";
-    private static final int LOGIN_WIDTH = 900;
-    private static final int LOGIN_HEIGHT = 600;
 
     // Drawer elements
     @FXML private BorderPane rootContainer;
@@ -768,13 +766,12 @@ public class DashboardController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/login.fxml"));
             Parent root = loader.load();
 
-            Stage stage = (Stage) contentArea.getScene().getWindow();
-            Scene scene = new Scene(root, LOGIN_WIDTH, LOGIN_HEIGHT);
+            Scene currentScene = contentArea.getScene();
+            Stage stage = (Stage) currentScene.getWindow();
+            Scene scene = new Scene(root, currentScene.getWidth(), currentScene.getHeight());
             scene.getStylesheets().add(getClass().getResource(APP_CSS).toExternalForm());
             stage.setScene(scene);
             stage.setTitle("Dauphine Pharmacie - Connexion");
-            stage.setMaximized(false);
-            stage.centerOnScreen();
 
         } catch (IOException e) {
             System.err.println("Erreur lors du retour à l'écran de connexion: " + e.getMessage());
