@@ -106,8 +106,9 @@ public class LoginController {
             Parent root = loader.load();
 
             StackPane wrapper = new StackPane(root);
-            Stage stage = (Stage) loginButton.getScene().getWindow();
-            Scene dashScene = new Scene(wrapper, stage.getWidth(), stage.getHeight());
+            Scene loginScene = loginButton.getScene();
+            Stage stage = (Stage) loginScene.getWindow();
+            Scene dashScene = new Scene(wrapper, loginScene.getWidth(), loginScene.getHeight());
             dashScene.getStylesheets().add(getClass().getResource(APP_CSS).toExternalForm());
 
             stage.setScene(dashScene);
