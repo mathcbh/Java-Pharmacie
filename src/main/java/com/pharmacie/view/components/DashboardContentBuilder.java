@@ -1,6 +1,6 @@
 package com.pharmacie.view.components;
 
-import com.pharmacie.util.Icons;
+import com.pharmacie.util.IconeUtils;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -77,7 +77,7 @@ public class DashboardContentBuilder {
         if (onRapportPDF != null) {
             Button btnRapport = new Button("Rapport PDF");
             btnRapport.getStyleClass().addAll("button", "accent");
-            btnRapport.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.commandes(), "#FFFFFF"), 14));
+            btnRapport.setGraphic(IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.commandes(), "#FFFFFF"), 14));
             btnRapport.setOnAction(onRapportPDF);
             headerRow.getChildren().add(btnRapport);
         }
@@ -156,14 +156,14 @@ public class DashboardContentBuilder {
 
         HBox alerteStockBox = new HBox(8);
         alerteStockBox.getStyleClass().add("alert-row");
-        alerteStockBox.getChildren().add(Icons.avecCouleur(Icons.avertissement(), "#F59E0B"));
+        alerteStockBox.getChildren().add(IconeUtils.avecCouleur(IconeUtils.avertissement(), "#F59E0B"));
         alerteStockLabel = new Label("Stock bas: Chargement...");
         alerteStockLabel.getStyleClass().add("alert-text");
         alerteStockBox.getChildren().add(alerteStockLabel);
 
         HBox alertePeremptionBox = new HBox(8);
         alertePeremptionBox.getStyleClass().add("alert-row");
-        alertePeremptionBox.getChildren().add(Icons.avecCouleur(Icons.calendrier(), "#EF4444"));
+        alertePeremptionBox.getChildren().add(IconeUtils.avecCouleur(IconeUtils.calendrier(), "#EF4444"));
         alertePeremptionLabel = new Label("Péremption proche: Chargement...");
         alertePeremptionLabel.getStyleClass().add("alert-text");
         alertePeremptionBox.getChildren().add(alertePeremptionLabel);
@@ -348,31 +348,31 @@ public class DashboardContentBuilder {
             Button btnUtilisateurs, Button logoutBtn) {
 
         if (notificationIconContainer != null) {
-            notificationIconContainer.getChildren().add(Icons.avecTaille(Icons.avecCouleur(Icons.notification(), GRAY_COLOR), 18));
+            notificationIconContainer.getChildren().add(IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.notification(), GRAY_COLOR), 18));
         }
         if (btnDashboard != null) {
-            btnDashboard.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.dashboard(), GRAY_COLOR), 16));
+            btnDashboard.setGraphic(IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.tableauDeBord(), GRAY_COLOR), 16));
         }
         if (btnMedicaments != null) {
-            btnMedicaments.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.medicament(), GRAY_COLOR), 16));
+            btnMedicaments.setGraphic(IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.medicament(), GRAY_COLOR), 16));
         }
         if (btnVentes != null) {
-            btnVentes.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.ventes(), GRAY_COLOR), 16));
+            btnVentes.setGraphic(IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.ventes(), GRAY_COLOR), 16));
         }
         if (btnStock != null) {
-            btnStock.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.stock(), GRAY_COLOR), 16));
+            btnStock.setGraphic(IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.stock(), GRAY_COLOR), 16));
         }
         if (btnCommandes != null) {
-            btnCommandes.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.commandes(), GRAY_COLOR), 16));
+            btnCommandes.setGraphic(IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.commandes(), GRAY_COLOR), 16));
         }
         if (btnFournisseurs != null) {
-            btnFournisseurs.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.utilisateurs(), GRAY_COLOR), 16));
+            btnFournisseurs.setGraphic(IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.utilisateurs(), GRAY_COLOR), 16));
         }
         if (btnUtilisateurs != null) {
-            btnUtilisateurs.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.utilisateurs(), GRAY_COLOR), 16));
+            btnUtilisateurs.setGraphic(IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.utilisateurs(), GRAY_COLOR), 16));
         }
         if (logoutBtn != null) {
-            logoutBtn.setGraphic(Icons.avecTaille(Icons.avecCouleur(Icons.logout(), DANGER_COLOR), 16));
+            logoutBtn.setGraphic(IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.deconnexion(), DANGER_COLOR), 16));
         }
     }
 

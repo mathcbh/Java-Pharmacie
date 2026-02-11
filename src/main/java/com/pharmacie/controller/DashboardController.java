@@ -6,12 +6,12 @@ import com.pharmacie.controller.service.DashboardService;
 import com.pharmacie.controller.service.RapportService;
 import com.pharmacie.model.Stock;
 import com.pharmacie.model.Utilisateur;
-import com.pharmacie.util.AlertUtils;
+import com.pharmacie.util.AlerteUtils;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.FormatUtils;
-import com.pharmacie.util.SecurityUtils;
-import com.pharmacie.util.SessionManager;
-import com.pharmacie.util.Icons;
+import com.pharmacie.util.SecuriteUtils;
+import com.pharmacie.util.SessionUtils;
+import com.pharmacie.util.IconeUtils;
 import com.pharmacie.view.components.DashboardContentBuilder;
 import com.pharmacie.view.components.MenuHelper;
 import com.pharmacie.view.components.PermissionHelper;
@@ -98,7 +98,7 @@ public class DashboardController {
     // Content area
     @FXML private VBox contentArea;
 
-    private SessionManager sessionManager;
+    private SessionUtils sessionManager;
     private AuthentificationService authentificationService;
     private AlerteService alerteService;
     private DashboardService dashboardService;
@@ -124,7 +124,7 @@ public class DashboardController {
     private final ExecutorService executor = ExecutorFactory.creerExecutor(3);
 
     public DashboardController() {
-        this.sessionManager = SessionManager.obtenirInstance();
+        this.sessionManager = SessionUtils.obtenirInstance();
         this.authentificationService = new AuthentificationService();
         this.alerteService = new AlerteService();
         this.dashboardService = new DashboardService();
@@ -246,8 +246,8 @@ public class DashboardController {
             return;
         }
         Node icon = darkModeEnabled
-                ? Icons.avecTaille(Icons.avecCouleur(Icons.soleil(), "#FBBF24"), 16)
-                : Icons.avecTaille(Icons.avecCouleur(Icons.lune(), "#475569"), 16);
+                ? IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.soleil(), "#FBBF24"), 16)
+                : IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.lune(), "#475569"), 16);
         themeToggleBtn.setGraphic(icon);
         Tooltip tooltip = themeToggleBtn.getTooltip();
         if (tooltip == null) {
@@ -279,7 +279,7 @@ public class DashboardController {
 
             // Hide admin menus for non-pharmaciens
             PermissionHelper.masquerSiNonAutorise(
-                    SecurityUtils.estPharmacien(), btnUtilisateurs, btnFournisseurs, sectionAdmin);
+                    SecuriteUtils.estPharmacien(), btnUtilisateurs, btnFournisseurs, sectionAdmin);
         }
     }
 
@@ -299,7 +299,7 @@ public class DashboardController {
 
     private void configurerRecherche() {
         if (searchField != null) {
-            final Button[] boutonsRestreints = SecurityUtils.estPharmacien()
+            final Button[] boutonsRestreints = SecuriteUtils.estPharmacien()
                     ? new Button[0]
                     : new Button[]{btnUtilisateurs, btnFournisseurs};
             searchField.textProperty().addListener(new ChangeListener<String>() {
@@ -317,7 +317,7 @@ public class DashboardController {
     private void afficherDashboardContent() {
         dashboardBuilder = new DashboardContentBuilder();
         EventHandler<ActionEvent> onRapportPDF = null;
-        if (SecurityUtils.estPharmacien()) {
+        if (SecuriteUtils.estPharmacien()) {
             onRapportPDF = new EventHandler<ActionEvent>() {
                 @Override
                 public void handle(ActionEvent event) {
@@ -553,7 +553,7 @@ public class DashboardController {
 
     private void configurerSidebar() {
         if (sidebarToggleBtn != null) {
-            sidebarToggleBtn.setGraphic(Icons.menu());
+            sidebarToggleBtn.setGraphic(IconeUtils.menu());
 
             // Sauvegarder les textes originaux des boutons du menu
             originalButtonTexts.put(btnDashboard, btnDashboard.getText());
@@ -697,14 +697,14 @@ public class DashboardController {
                         Platform.runLater(new Runnable() {
                             @Override
                             public void run() {
-                                AlertUtils.afficherSucces("Mot de passe modifié avec succès !");
+                                AlerteUtils.afficherSucces("Mot de passe modifié avec succès !");
                             }
                         });
                     } catch (final Exception e) {
                         Platform.runLater(new Runnable() {
                             @Override
                             public void run() {
-                                AlertUtils.afficherErreur("Erreur", e.getMessage());
+                                AlerteUtils.afficherErreur("Erreur", e.getMessage());
                             }
                         });
                     }
@@ -737,14 +737,14 @@ public class DashboardController {
                     Platform.runLater(new Runnable() {
                         @Override
                         public void run() {
-                            AlertUtils.afficherSucces("Rapport PDF généré avec succès :\n" + fichier.getAbsolutePath());
+                            AlerteUtils.afficherSucces("Rapport PDF généré avec succès :\n" + fichier.getAbsolutePath());
                         }
                     });
                 } catch (Exception e) {
                     Platform.runLater(new Runnable() {
                         @Override
                         public void run() {
-                            AlertUtils.afficherErreur("Erreur", "Erreur lors de la génération du rapport : " + e.getMessage());
+                            AlerteUtils.afficherErreur("Erreur", "Erreur lors de la génération du rapport : " + e.getMessage());
                         }
                     });
                 }
@@ -756,7 +756,7 @@ public class DashboardController {
 
     @FXML
     private void handleDeconnexion() {
-        boolean confirm = AlertUtils.confirmer(
+        boolean confirm = AlerteUtils.confirmer(
                 "Deconnexion",
                 "Etes-vous sur de vouloir vous deconnecter ?\nToute donnee non sauvegardee sera perdue.");
         if (!confirm) return;

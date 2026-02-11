@@ -10,7 +10,7 @@ import com.pharmacie.view.components.DateCellFactory;
 import com.pharmacie.view.components.DoubleClickRowFactory;
 import com.pharmacie.view.components.MedicamentListCell;
 import com.pharmacie.view.components.NestedPropertyCellFactory;
-import com.pharmacie.util.VenteSearchHelper;
+import com.pharmacie.util.VenteRechercheHelper;
 import com.pharmacie.view.dialogs.VenteDetailsDialog;
 import com.pharmacie.controller.service.dto.LigneVenteDto;
 import com.pharmacie.controller.service.dto.VenteResultat;
@@ -19,11 +19,11 @@ import com.pharmacie.exception.OrdonnanceRequiseException;
 import com.pharmacie.exception.StockInsuffisantException;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Vente;
-import com.pharmacie.util.AlertUtils;
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.AlerteUtils;
+import com.pharmacie.util.DateFormatUtils;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.FormatUtils;
-import com.pharmacie.util.Icons;
+import com.pharmacie.util.IconeUtils;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -113,10 +113,10 @@ public class VentesController {
 
     private void configurerIcones() {
         if (addToCartBtn != null) {
-            addToCartBtn.setGraphic(Icons.ajouter());
+            addToCartBtn.setGraphic(IconeUtils.ajouter());
         }
         if (refreshBtn != null) {
-            refreshBtn.setGraphic(Icons.rafraichir());
+            refreshBtn.setGraphic(IconeUtils.rafraichir());
         }
     }
 
@@ -141,7 +141,7 @@ public class VentesController {
                 } catch (final SQLException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            AlertUtils.afficherErreur("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
+                            AlerteUtils.afficherErreur("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
                         }
                     });
                 }
@@ -195,7 +195,7 @@ public class VentesController {
             public Date extraire(Vente v) {
                 return v.getDateHeure();
             }
-        }, DateFormatConstants.FORMAT_DATE_HEURE_IU));
+        }, DateFormatUtils.FORMAT_DATE_HEURE_IU));
 
         histMontantCol.setCellValueFactory(new CurrencyCellFactory<Vente>(new CurrencyCellFactory.ExtracteurValeur<Vente>() {
             @Override
@@ -263,7 +263,7 @@ public class VentesController {
 
                 java.util.List<com.pharmacie.model.LigneVente> lignes =
                         lignesVenteCache != null ? lignesVenteCache.get(vente.getId()) : null;
-                return VenteSearchHelper.correspond(vente, search.toLowerCase(), lignes);
+                return VenteRechercheHelper.correspond(vente, search.toLowerCase(), lignes);
             }
         });
     }
@@ -316,7 +316,7 @@ public class VentesController {
                 } catch (final SQLException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            AlertUtils.afficherErreur("Erreur", "Impossible de charger l'historique: " + e.getMessage());
+                            AlerteUtils.afficherErreur("Erreur", "Impossible de charger l'historique: " + e.getMessage());
                         }
                     });
                 }
@@ -328,7 +328,7 @@ public class VentesController {
     private void handleAjouterAuPanier() {
         Medicament selected = medicamentCombo.getValue();
         if (selected == null) {
-            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un médicament.");
+            AlerteUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un médicament.");
             return;
         }
 
@@ -367,7 +367,7 @@ public class VentesController {
     @FXML
     private void handleValiderVente() {
         if (cartItems.isEmpty()) {
-            AlertUtils.afficherAvertissement("Panier vide", "Ajoutez des médicaments au panier avant de valider.");
+            AlerteUtils.afficherAvertissement("Panier vide", "Ajoutez des médicaments au panier avant de valider.");
             return;
         }
 
@@ -417,28 +417,28 @@ public class VentesController {
                         if (exceptionHolder[0] != null) {
                             Exception ex = exceptionHolder[0];
                             if (ex instanceof OrdonnanceRequiseException) {
-                                AlertUtils.afficherAvertissement("Ordonnance requise", ex.getMessage());
+                                AlerteUtils.afficherAvertissement("Ordonnance requise", ex.getMessage());
                             } else if (ex instanceof StockInsuffisantException) {
-                                AlertUtils.afficherAvertissement("Stock insuffisant", ex.getMessage());
+                                AlerteUtils.afficherAvertissement("Stock insuffisant", ex.getMessage());
                             } else if (ex instanceof MedicamentPerimeException) {
-                                AlertUtils.afficherAvertissement("Stock indisponible", ex.getMessage());
+                                AlerteUtils.afficherAvertissement("Stock indisponible", ex.getMessage());
                             } else if (ex instanceof SQLException) {
-                                AlertUtils.afficherErreur("Erreur", "Impossible d'enregistrer la vente: " + ex.getMessage());
+                                AlerteUtils.afficherErreur("Erreur", "Impossible d'enregistrer la vente: " + ex.getMessage());
                             } else {
-                                AlertUtils.afficherErreur("Erreur", ex.getMessage());
+                                AlerteUtils.afficherErreur("Erreur", ex.getMessage());
                             }
                             return;
                         }
 
                         VenteResultat resultat = resultatHolder[0];
-                        AlertUtils.afficherSucces("Vente enregistrée avec succès! (N° " + resultat.getVente().getId() + ")");
+                        AlerteUtils.afficherSucces("Vente enregistrée avec succès! (N° " + resultat.getVente().getId() + ")");
 
                         if (resultat.aDesAlertes()) {
                             StringBuilder alertesStock = new StringBuilder();
                             for (String nomMedicament : resultat.getAlertesStockBas()) {
                                 alertesStock.append("- ").append(nomMedicament).append("\n");
                             }
-                            AlertUtils.afficherAvertissement("Alerte Stock Bas",
+                            AlerteUtils.afficherAvertissement("Alerte Stock Bas",
                                 "Les médicaments suivants sont sous le seuil minimum:\n" + alertesStock.toString());
                         }
 
@@ -460,7 +460,7 @@ public class VentesController {
     @FXML
     private void handleViderPanier() {
         if (cartItems.isEmpty()) return;
-        boolean confirm = AlertUtils.confirmer("Vider le panier", "Voulez-vous vraiment vider tout le panier ?");
+        boolean confirm = AlerteUtils.confirmer("Vider le panier", "Voulez-vous vraiment vider tout le panier ?");
         if (confirm) {
             cartItems.clear();
             mettreAJourTotal();

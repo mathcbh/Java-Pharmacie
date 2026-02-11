@@ -4,7 +4,7 @@ import com.pharmacie.model.Commande;
 import com.pharmacie.model.Fournisseur;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.DateFormatUtils;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -20,7 +20,7 @@ import java.util.List;
  */
 public class LigneCommandeDao extends AbstractDao<LigneCommande> {
 
-    private static final String FORMAT_DATE_HEURE_PATTERN = DateFormatConstants.FORMAT_DATE_HEURE_BD;
+    private static final String FORMAT_DATE_HEURE_PATTERN = DateFormatUtils.FORMAT_DATE_HEURE_BD;
 
     private LigneCommande mapResultSet(ResultSet rs) throws SQLException {
         try {

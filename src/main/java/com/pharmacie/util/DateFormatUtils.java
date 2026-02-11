@@ -1,7 +1,7 @@
 package com.pharmacie.util;
 
 /** Patterns de date pour SimpleDateFormat (instances locales pour la thread-safety). */
-public class DateFormatConstants {
+public class DateFormatUtils {
 
     /** 2026-01-15 */
     public static final String FORMAT_DATE_BD = "yyyy-MM-dd";

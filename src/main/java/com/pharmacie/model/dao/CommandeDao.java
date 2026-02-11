@@ -3,7 +3,7 @@ package com.pharmacie.model.dao;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.Fournisseur;
 
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.DateFormatUtils;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -20,7 +20,7 @@ public class CommandeDao extends AbstractDao<Commande> {
 
     private Commande mapResultSet(ResultSet rs) throws SQLException {
         try {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
 
             Fournisseur fournisseur = new Fournisseur(
                 rs.getInt("fourn_id"),
@@ -52,7 +52,7 @@ public class CommandeDao extends AbstractDao<Commande> {
         String sql = "INSERT INTO commande (fournisseur_id, date_commande, date_reception, statut) VALUES (?, ?, ?, ?)";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
             stmt.setInt(1, commande.getFournisseur().getId());
             stmt.setString(2, formatDateHeure.format(commande.getDateCommande()));
             if (commande.getDateReception() != null) {
@@ -122,7 +122,7 @@ public class CommandeDao extends AbstractDao<Commande> {
         String sql = "UPDATE commande SET fournisseur_id = ?, date_commande = ?, date_reception = ?, statut = ? WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
             stmt.setInt(1, commande.getFournisseur().getId());
             stmt.setString(2, formatDateHeure.format(commande.getDateCommande()));
             if (commande.getDateReception() != null) {

@@ -5,13 +5,13 @@ import javafx.scene.control.ButtonType;
 
 import java.util.Optional;
 
-public class AlertUtils {
+public class AlerteUtils {
 
     private static final String APP_CSS = "/css/dashboard.css";
 
     private static void appliquerTheme(Alert alert) {
         try {
-            alert.getDialogPane().getStylesheets().add(AlertUtils.class.getResource(APP_CSS).toExternalForm());
+            alert.getDialogPane().getStylesheets().add(AlerteUtils.class.getResource(APP_CSS).toExternalForm());
         } catch (Exception e) {
             // Ignore
         }

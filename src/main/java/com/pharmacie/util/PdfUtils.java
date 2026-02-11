@@ -7,7 +7,7 @@ import java.io.FileOutputStream;
 import java.util.List;
 import java.awt.Color;
 
-public class PdfExporter {
+public class PdfUtils {
 
     private static final Font TITLE_FONT = new Font(Font.HELVETICA, 16, Font.BOLD, new Color(15, 23, 42));
     private static final Font HEADER_FONT = new Font(Font.HELVETICA, 10, Font.BOLD, new Color(71, 85, 105));

@@ -3,13 +3,13 @@ package com.pharmacie.controller.service;
 import com.pharmacie.model.Pharmacien;
 import com.pharmacie.model.Preparateur;
 import com.pharmacie.model.dao.BaseDaoTest;
-import com.pharmacie.util.SessionManager;
+import com.pharmacie.util.SessionUtils;
 import org.mindrot.jbcrypt.BCrypt;
 
 /**
  * Classe de base pour les tests de services.
  * Étend BaseDaoTest pour la configuration de la base de données
- * et ajoute la gestion du SessionManager.
+ * et ajoute la gestion du SessionUtils.
  */
 public abstract class BaseServiceTest extends BaseDaoTest {
 
@@ -17,13 +17,13 @@ public abstract class BaseServiceTest extends BaseDaoTest {
     public void setUp() throws Exception {
         super.setUp();
         // Réinitialiser la session avant chaque test
-        SessionManager.reinitialiserPourTests();
+        SessionUtils.reinitialiserPourTests();
     }
 
     @Override
     public void tearDown() throws Exception {
         // Nettoyer la session après chaque test
-        SessionManager.reinitialiserPourTests();
+        SessionUtils.reinitialiserPourTests();
         super.tearDown();
     }
 
@@ -37,7 +37,7 @@ public abstract class BaseServiceTest extends BaseDaoTest {
         pharmacien.setPasswordHash(BCrypt.hashpw("admin123", BCrypt.gensalt()));
         pharmacien.setNom("Dupont");
         pharmacien.setPrenom("Jean");
-        SessionManager.obtenirInstance().setUtilisateur(pharmacien);
+        SessionUtils.obtenirInstance().setUtilisateur(pharmacien);
         return pharmacien;
     }
 
@@ -51,7 +51,7 @@ public abstract class BaseServiceTest extends BaseDaoTest {
         preparateur.setPasswordHash(BCrypt.hashpw("prep123", BCrypt.gensalt()));
         preparateur.setNom("Martin");
         preparateur.setPrenom("Marie");
-        SessionManager.obtenirInstance().setUtilisateur(preparateur);
+        SessionUtils.obtenirInstance().setUtilisateur(preparateur);
         return preparateur;
     }
 
@@ -59,6 +59,6 @@ public abstract class BaseServiceTest extends BaseDaoTest {
      * Déconnecte l'utilisateur courant.
      */
     protected void deconnecter() {
-        SessionManager.obtenirInstance().deconnexion();
+        SessionUtils.obtenirInstance().deconnexion();
     }
 }

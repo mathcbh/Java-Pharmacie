@@ -8,7 +8,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.util.Duration;
 
 /** Adapté du projet DashboardFx (Gleidson Neves da Silveira). */
-public class ScrollUtils {
+public class DefilementUtils {
 
     public static Timeline defilerVers(ScrollPane scrollPane, Node node) {
         double heightViewPort = scrollPane.getViewportBounds().getHeight();

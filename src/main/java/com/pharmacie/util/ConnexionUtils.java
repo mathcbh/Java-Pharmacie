@@ -6,12 +6,12 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /** Singleton de connexion SQLite. Active PRAGMA foreign_keys = ON. */
-public class DatabaseConnection {
+public class ConnexionUtils {
 
-    private static DatabaseConnection instance;
+    private static ConnexionUtils instance;
     private Connection connexion;
 
-    private DatabaseConnection() {
+    private ConnexionUtils() {
         try {
             String urlBd = System.getProperty("DB_URL", System.getenv("DB_URL"));
             if (urlBd == null || urlBd.isEmpty()) {
@@ -28,9 +28,9 @@ public class DatabaseConnection {
         }
     }
 
-    public static synchronized DatabaseConnection obtenirInstance() {
+    public static synchronized ConnexionUtils obtenirInstance() {
         if (instance == null) {
-            instance = new DatabaseConnection();
+            instance = new ConnexionUtils();
         }
         return instance;
     }
@@ -60,13 +60,13 @@ public class DatabaseConnection {
     /** Tests uniquement. NE PAS UTILISER EN PRODUCTION. */
     public static synchronized void setConnexionPourTests(Connection testConnexion) {
         if (instance == null) {
-            instance = new DatabaseConnection(testConnexion);
+            instance = new ConnexionUtils(testConnexion);
         } else {
             instance.connexion = testConnexion;
         }
     }
 
-    private DatabaseConnection(Connection connexion) {
+    private ConnexionUtils(Connection connexion) {
         this.connexion = connexion;
     }
 }

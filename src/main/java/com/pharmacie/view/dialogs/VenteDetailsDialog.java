@@ -2,7 +2,7 @@ package com.pharmacie.view.dialogs;
 
 import com.pharmacie.model.LigneVente;
 import com.pharmacie.model.Vente;
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.DateFormatUtils;
 import com.pharmacie.util.FormatUtils;
 import com.pharmacie.util.TableViewHelper;
 import com.pharmacie.view.components.CurrencyCellFactory;
@@ -65,7 +65,7 @@ public class VenteDetailsDialog extends Dialog<Void> {
     }
 
     private VBox construireLigneMeta() {
-        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_IU);
+        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_IU);
 
         Label left = new Label("Date: " + sdf.format(vente.getDateHeure()));
         left.getStyleClass().add("text-secondary");

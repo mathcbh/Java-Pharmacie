@@ -1,7 +1,7 @@
 package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Vente;
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.DateFormatUtils;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -21,7 +21,7 @@ public class VenteDao extends AbstractDao<Vente> {
         String sql = "INSERT INTO vente (date_heure, montant_total, sur_ordonnance) VALUES (?, ?, ?)";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
 
             stmt.setString(1, formatDateHeure.format(vente.getDateHeure()));
             stmt.setDouble(2, vente.getMontantTotal());
@@ -79,7 +79,7 @@ public class VenteDao extends AbstractDao<Vente> {
         String sql = "UPDATE vente SET date_heure = ?, montant_total = ?, sur_ordonnance = ? WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_BD);
+            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
 
             stmt.setString(1, formatDateHeure.format(vente.getDateHeure()));
             stmt.setDouble(2, vente.getMontantTotal());

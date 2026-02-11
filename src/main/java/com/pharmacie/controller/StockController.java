@@ -11,11 +11,11 @@ import com.pharmacie.view.dialogs.StockDialog;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
-import com.pharmacie.util.AlertUtils;
-import com.pharmacie.util.DateFormatConstants;
-import com.pharmacie.util.SecurityUtils;
+import com.pharmacie.util.AlerteUtils;
+import com.pharmacie.util.DateFormatUtils;
+import com.pharmacie.util.SecuriteUtils;
 import com.pharmacie.util.ExecutorFactory;
-import com.pharmacie.util.Icons;
+import com.pharmacie.util.IconeUtils;
 import com.pharmacie.util.TableViewHelper;
 import com.pharmacie.view.components.DatePeremptionCell;
 import com.pharmacie.view.components.StatutStockCell;
@@ -94,16 +94,16 @@ public class StockController {
     }
 
     private void configurerIcones() {
-        Icons.configurerIconesCrud(addBtn, editBtn, deleteBtn, refreshBtn);
+        IconeUtils.configurerIconesCrud(addBtn, editBtn, deleteBtn, refreshBtn);
     }
 
     private void configurerPermissions() {
-        PermissionHelper.masquerSiNonAutorise(SecurityUtils.estPharmacien(), addBtn, editBtn, deleteBtn);
+        PermissionHelper.masquerSiNonAutorise(SecuriteUtils.estPharmacien(), addBtn, editBtn, deleteBtn);
     }
 
     private void configurerComboFiltre() {
         filterCombo.getItems().addAll("Tous", "Stock bas",
-                "Péremption proche (<" + DateFormatConstants.SEUIL_PEREMPTION_CRITIQUE_JOURS + "j)",
+                "Péremption proche (<" + DateFormatUtils.SEUIL_PEREMPTION_CRITIQUE_JOURS + "j)",
                 "Stock critique");
         filterCombo.setValue("Tous");
         filterCombo.setOnAction(new EventHandler<ActionEvent>() {
@@ -144,7 +144,7 @@ public class StockController {
             public Date extraire(Stock s) {
                 return s.getDatePeremption();
             }
-        }, DateFormatConstants.FORMAT_DATE_IU));
+        }, DateFormatUtils.FORMAT_DATE_IU));
         peremptionCol.setCellFactory(DatePeremptionCell.fabrique());
 
         joursCol.setCellValueFactory(new JoursPeremptionCellFactory<Stock>(new JoursPeremptionCellFactory.ExtracteurDate<Stock>() {
@@ -190,11 +190,11 @@ public class StockController {
                 handleExporterPDF();
             }
         });
-        if (!com.pharmacie.util.SecurityUtils.estPharmacien()) {
+        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) {
             exportItem.setVisible(false);
         }
         contextMenu.getItems().addAll(editItem, deleteItem, new javafx.scene.control.SeparatorMenuItem(), exportItem, refreshItem);
-        if (!com.pharmacie.util.SecurityUtils.estPharmacien()) {
+        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) {
             editItem.setVisible(false);
             deleteItem.setVisible(false);
         }
@@ -239,7 +239,7 @@ public class StockController {
                 } catch (final SQLException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            AlertUtils.afficherErreur("Erreur de chargement", "Impossible de charger le stock: " + e.getMessage());
+                            AlerteUtils.afficherErreur("Erreur de chargement", "Impossible de charger le stock: " + e.getMessage());
                         }
                     });
                 }
@@ -272,7 +272,7 @@ public class StockController {
                     if ("Stock bas".equals(filter)) {
                         matchesFilter = stock.estEnAlerte();
                     } else if (filter.startsWith("Péremption proche")) {
-                        matchesFilter = DateFormatConstants.joursAvantDate(stock.getDatePeremption()) < DateFormatConstants.SEUIL_PEREMPTION_CRITIQUE_JOURS;
+                        matchesFilter = DateFormatUtils.joursAvantDate(stock.getDatePeremption()) < DateFormatUtils.SEUIL_PEREMPTION_CRITIQUE_JOURS;
                     } else if ("Stock critique".equals(filter)) {
                         matchesFilter = stock.getQuantite() == 0;
                     }
@@ -324,21 +324,21 @@ public class StockController {
                                                 public void run() {
                                                     setToolbarDisabled(false);
                                                     chargerDonnees();
-                                                    AlertUtils.afficherSucces("Lot de stock ajouté avec succès!");
+                                                    AlerteUtils.afficherSucces("Lot de stock ajouté avec succès!");
                                                 }
                                             });
                                         } catch (final DroitsInsuffisantsException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
                                                     setToolbarDisabled(false);
-                                                    AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                                    AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                                                 }
                                             });
                                         } catch (final SQLException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
                                                     setToolbarDisabled(false);
-                                                    AlertUtils.afficherErreur("Erreur", "Impossible d'ajouter le stock: " + e.getMessage());
+                                                    AlerteUtils.afficherErreur("Erreur", "Impossible d'ajouter le stock: " + e.getMessage());
                                                 }
                                             });
                                         }
@@ -351,7 +351,7 @@ public class StockController {
                     Platform.runLater(new Runnable() {
                         public void run() {
                             setToolbarDisabled(false);
-                            AlertUtils.afficherErreur("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
+                            AlerteUtils.afficherErreur("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
                         }
                     });
                 }
@@ -363,7 +363,7 @@ public class StockController {
     private void handleModifier() {
         final Stock selected = tableView.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un lot de stock à modifier.");
+            AlerteUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un lot de stock à modifier.");
             return;
         }
 
@@ -395,21 +395,21 @@ public class StockController {
                                                 public void run() {
                                                     setToolbarDisabled(false);
                                                     chargerDonnees();
-                                                    AlertUtils.afficherSucces("Stock modifié avec succès!");
+                                                    AlerteUtils.afficherSucces("Stock modifié avec succès!");
                                                 }
                                             });
                                         } catch (final DroitsInsuffisantsException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
                                                     setToolbarDisabled(false);
-                                                    AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                                    AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                                                 }
                                             });
                                         } catch (final SQLException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
                                                     setToolbarDisabled(false);
-                                                    AlertUtils.afficherErreur("Erreur", "Impossible de modifier le stock: " + e.getMessage());
+                                                    AlerteUtils.afficherErreur("Erreur", "Impossible de modifier le stock: " + e.getMessage());
                                                 }
                                             });
                                         }
@@ -422,7 +422,7 @@ public class StockController {
                     Platform.runLater(new Runnable() {
                         public void run() {
                             setToolbarDisabled(false);
-                            AlertUtils.afficherErreur("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
+                            AlerteUtils.afficherErreur("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
                         }
                     });
                 }
@@ -434,10 +434,10 @@ public class StockController {
     private void handleSupprimer() {
         Stock selected = tableView.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un lot de stock à supprimer.");
+            AlerteUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un lot de stock à supprimer.");
             return;
         }
-        boolean confirm = AlertUtils.confirmer(
+        boolean confirm = AlerteUtils.confirmer(
                 "Supprimer ce lot de stock?",
                 "Voulez-vous vraiment supprimer ce lot de \"" + selected.getMedicament().getNomCommercial() + "\"?"
         );
@@ -452,21 +452,21 @@ public class StockController {
                             public void run() {
                                 setToolbarDisabled(false);
                                 chargerDonnees();
-                                AlertUtils.afficherSucces("Lot de stock supprimé!");
+                                AlerteUtils.afficherSucces("Lot de stock supprimé!");
                             }
                         });
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherErreur("Erreur", "Impossible de supprimer le stock: " + e.getMessage());
+                                AlerteUtils.afficherErreur("Erreur", "Impossible de supprimer le stock: " + e.getMessage());
                             }
                         });
                     }
@@ -481,10 +481,10 @@ public class StockController {
     }
 
     private void configurerExport() {
-        if (!com.pharmacie.util.SecurityUtils.estPharmacien()) return;
+        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) return;
 
         Button exportBtn = new Button("Exporter PDF");
-        exportBtn.setGraphic(Icons.telecharger());
+        exportBtn.setGraphic(IconeUtils.telecharger());
         exportBtn.getStyleClass().add("btn-compact");
         exportBtn.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
             @Override
@@ -508,7 +508,7 @@ public class StockController {
         java.io.File fichier = fc.showSaveDialog(tableView.getScene().getWindow());
         if (fichier == null) return;
 
-        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat(DateFormatConstants.FORMAT_DATE_IU);
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat(DateFormatUtils.FORMAT_DATE_IU);
         java.util.List<String> colonnes = java.util.Arrays.asList("ID", "M\u00e9dicament", "Quantit\u00e9", "Seuil Min.", "Date P\u00e9remption");
         java.util.List<String[]> lignes = new java.util.ArrayList<String[]>();
         for (Stock s : tableView.getItems()) {
@@ -521,10 +521,10 @@ public class StockController {
             });
         }
         try {
-            com.pharmacie.util.PdfExporter.exporterTable("Stock", colonnes, lignes, fichier, stockList.size());
-            AlertUtils.afficherSucces("Export PDF g\u00e9n\u00e9r\u00e9 : " + fichier.getName());
+            com.pharmacie.util.PdfUtils.exporterTable("Stock", colonnes, lignes, fichier, stockList.size());
+            AlerteUtils.afficherSucces("Export PDF g\u00e9n\u00e9r\u00e9 : " + fichier.getName());
         } catch (Exception ex) {
-            AlertUtils.afficherErreur("Erreur d'export", ex.getMessage());
+            AlerteUtils.afficherErreur("Erreur d'export", ex.getMessage());
         }
     }
 }

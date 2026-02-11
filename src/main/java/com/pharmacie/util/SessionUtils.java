@@ -2,18 +2,18 @@ package com.pharmacie.util;
 
 import com.pharmacie.model.Utilisateur;
 
-public class SessionManager {
+public class SessionUtils {
 
-    private static SessionManager instance;
+    private static SessionUtils instance;
     private volatile Utilisateur utilisateurCourant;
 
-    private SessionManager() {
+    private SessionUtils() {
         this.utilisateurCourant = null;
     }
 
-    public static synchronized SessionManager obtenirInstance() {
+    public static synchronized SessionUtils obtenirInstance() {
         if (instance == null) {
-            instance = new SessionManager();
+            instance = new SessionUtils();
         }
         return instance;
     }

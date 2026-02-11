@@ -4,7 +4,7 @@ import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
 import com.pharmacie.model.dao.MedicamentDao;
 import com.pharmacie.model.dao.StockDao;
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.DateFormatUtils;
 import org.junit.Test;
 
 import java.sql.SQLException;

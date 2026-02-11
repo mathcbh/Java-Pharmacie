@@ -1,6 +1,6 @@
 package com.pharmacie.view.components;
 
-import com.pharmacie.util.Icons;
+import com.pharmacie.util.IconeUtils;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
@@ -58,17 +58,17 @@ public class AlertBanner extends HBox {
         Node iconNode;
         switch (type) {
             case INFO:
-                iconNode = Icons.avecCouleur(Icons.info(), "white");
+                iconNode = IconeUtils.avecCouleur(IconeUtils.info(), "white");
                 break;
             case SUCCESS:
-                iconNode = Icons.avecCouleur(Icons.succes(), "white");
+                iconNode = IconeUtils.avecCouleur(IconeUtils.succes(), "white");
                 break;
             case WARNING:
-                iconNode = Icons.avecCouleur(Icons.avertissement(), "white");
+                iconNode = IconeUtils.avecCouleur(IconeUtils.avertissement(), "white");
                 break;
             case DANGER:
             default:
-                iconNode = Icons.avecCouleur(Icons.erreur(), "white");
+                iconNode = IconeUtils.avecCouleur(IconeUtils.erreur(), "white");
                 break;
         }
 

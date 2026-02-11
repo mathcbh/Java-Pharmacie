@@ -2,7 +2,7 @@ package com.pharmacie.view.dialogs;
 
 import com.pharmacie.model.Role;
 import com.pharmacie.model.Utilisateur;
-import com.pharmacie.util.PasswordUtils;
+import com.pharmacie.util.MotDePasseUtils;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Insets;
@@ -160,10 +160,10 @@ public class UtilisateurDialog extends Dialog<Utilisateur> {
             if (passwordField.getText().isEmpty()) {
                 u.setPasswordHash(utilisateur.getPasswordHash());
             } else {
-                u.setPasswordHash(PasswordUtils.hacherMotDePasse(passwordField.getText()));
+                u.setPasswordHash(MotDePasseUtils.hacherMotDePasse(passwordField.getText()));
             }
         } else {
-            u.setPasswordHash(PasswordUtils.hacherMotDePasse(passwordField.getText()));
+            u.setPasswordHash(MotDePasseUtils.hacherMotDePasse(passwordField.getText()));
         }
 
         u.setLogin(loginField.getText().trim());

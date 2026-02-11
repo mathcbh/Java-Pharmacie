@@ -14,7 +14,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Callback;
 
-import com.pharmacie.util.Icons;
+import com.pharmacie.util.IconeUtils;
 
 /**
  * Dialog pour permettre à un utilisateur de changer son propre mot de passe.
@@ -42,7 +42,7 @@ public class ChangerMotDePasseDialog extends Dialog<String[]> {
         }
 
         // Icône dans le header
-        setGraphic(Icons.avecCouleur(Icons.utilisateurs(), "#059669"));
+        setGraphic(IconeUtils.avecCouleur(IconeUtils.utilisateurs(), "#059669"));
 
         ButtonType validerButtonType = new ButtonType("Valider", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(validerButtonType, ButtonType.CANCEL);

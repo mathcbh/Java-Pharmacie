@@ -1,6 +1,6 @@
 package com.pharmacie.view.components;
 
-import com.pharmacie.util.Icons;
+import com.pharmacie.util.IconeUtils;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -33,7 +33,7 @@ public class SearchField extends HBox {
         setSpacing(0);
 
         // Icône de recherche
-        searchIcon = Icons.avecCouleur(Icons.rechercher(), "#94A3B8");
+        searchIcon = IconeUtils.avecCouleur(IconeUtils.rechercher(), "#94A3B8");
         StackPane iconPane = new StackPane(searchIcon);
         iconPane.getStyleClass().add("search-icon-pane");
         iconPane.setMinWidth(32);

@@ -6,12 +6,12 @@ import com.pharmacie.model.Vente;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
-public class VenteSearchHelper {
+public class VenteRechercheHelper {
 
     /** Cherche dans : date, montant, ordonnance oui/non, ID, noms de médicaments. */
     public static boolean correspond(Vente vente, String lowerSearch, List<LigneVente> lignesVente) {
         // Recherche par date (même format que DateCellFactory)
-        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_IU);
+        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_IU);
         if (sdf.format(vente.getDateHeure()).toLowerCase().contains(lowerSearch)) {
             return true;
         }

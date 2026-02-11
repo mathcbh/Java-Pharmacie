@@ -5,10 +5,10 @@ import com.pharmacie.model.Role;
 import com.pharmacie.model.SecurityContext;
 import com.pharmacie.model.Utilisateur;
 
-public class SecurityUtils {
+public class SecuriteUtils {
 
     private static void verifierDroitsPharmacien(String contexte) throws DroitsInsuffisantsException {
-        Utilisateur utilisateur = SessionManager.obtenirInstance().getUtilisateur();
+        Utilisateur utilisateur = SessionUtils.obtenirInstance().getUtilisateur();
 
         if (utilisateur == null) {
             throw new DroitsInsuffisantsException("Vous devez être connecté");
@@ -24,7 +24,7 @@ public class SecurityUtils {
     }
 
     public static boolean estPharmacien() {
-        Utilisateur utilisateur = SessionManager.obtenirInstance().getUtilisateur();
+        Utilisateur utilisateur = SessionUtils.obtenirInstance().getUtilisateur();
         return utilisateur != null && Role.PHARMACIEN.name().equals(utilisateur.getRole());
     }
 }

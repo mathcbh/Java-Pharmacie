@@ -2,7 +2,7 @@ package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.DateFormatUtils;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -18,7 +18,7 @@ import java.util.List;
  */
 public class StockDao extends AbstractDao<Stock> {
 
-    private static final String FORMAT_DATE_PATTERN = DateFormatConstants.FORMAT_DATE_BD;
+    private static final String FORMAT_DATE_PATTERN = DateFormatUtils.FORMAT_DATE_BD;
 
     private Stock mapResultSet(ResultSet rs) throws SQLException {
         Medicament medicament = new Medicament(

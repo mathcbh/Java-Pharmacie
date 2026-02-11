@@ -1,7 +1,7 @@
 package com.pharmacie.model.dao;
 
 import com.pharmacie.model.AbstractEntity;
-import com.pharmacie.util.DatabaseConnection;
+import com.pharmacie.util.ConnexionUtils;
 
 import java.sql.Connection;
 
@@ -11,6 +11,6 @@ public abstract class AbstractDao<T extends AbstractEntity> implements IDao<T> {
     protected Connection connexion;
 
     public AbstractDao() {
-        this.connexion = DatabaseConnection.obtenirInstance().getConnexion();
+        this.connexion = ConnexionUtils.obtenirInstance().getConnexion();
     }
 }

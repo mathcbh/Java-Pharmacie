@@ -8,9 +8,9 @@ import com.pharmacie.view.components.RoleCell;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Role;
 import com.pharmacie.model.Utilisateur;
-import com.pharmacie.util.AlertUtils;
+import com.pharmacie.util.AlerteUtils;
 import com.pharmacie.util.ExecutorFactory;
-import com.pharmacie.util.Icons;
+import com.pharmacie.util.IconeUtils;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -81,7 +81,7 @@ public class UtilisateursController {
     }
 
     private void configurerIcones() {
-        Icons.configurerIconesCrud(addBtn, editBtn, deleteBtn, refreshBtn);
+        IconeUtils.configurerIconesCrud(addBtn, editBtn, deleteBtn, refreshBtn);
     }
 
     private void configurerFiltreRole() {
@@ -142,11 +142,11 @@ public class UtilisateursController {
                 handleExporterPDF();
             }
         });
-        if (!com.pharmacie.util.SecurityUtils.estPharmacien()) {
+        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) {
             exportItem.setVisible(false);
         }
         contextMenu.getItems().addAll(editItem, deleteItem, new javafx.scene.control.SeparatorMenuItem(), exportItem, refreshItem);
-        if (!com.pharmacie.util.SecurityUtils.estPharmacien()) {
+        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) {
             editItem.setVisible(false);
             deleteItem.setVisible(false);
         }
@@ -191,7 +191,7 @@ public class UtilisateursController {
                 } catch (final SQLException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            AlertUtils.afficherErreur("Erreur de chargement", "Impossible de charger les utilisateurs: " + e.getMessage());
+                            AlerteUtils.afficherErreur("Erreur de chargement", "Impossible de charger les utilisateurs: " + e.getMessage());
                         }
                     });
                 }
@@ -262,21 +262,21 @@ public class UtilisateursController {
                             public void run() {
                                 setToolbarDisabled(false);
                                 chargerDonnees();
-                                AlertUtils.afficherSucces("Utilisateur créé avec succès!");
+                                AlerteUtils.afficherSucces("Utilisateur créé avec succès!");
                             }
                         });
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherErreur("Erreur", "Impossible de créer l'utilisateur: " + e.getMessage());
+                                AlerteUtils.afficherErreur("Erreur", "Impossible de créer l'utilisateur: " + e.getMessage());
                             }
                         });
                     }
@@ -289,7 +289,7 @@ public class UtilisateursController {
     private void handleModifier() {
         Utilisateur selected = tableView.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un utilisateur à modifier.");
+            AlerteUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un utilisateur à modifier.");
             return;
         }
 
@@ -307,21 +307,21 @@ public class UtilisateursController {
                             public void run() {
                                 setToolbarDisabled(false);
                                 chargerDonnees();
-                                AlertUtils.afficherSucces("Utilisateur modifié avec succès!");
+                                AlerteUtils.afficherSucces("Utilisateur modifié avec succès!");
                             }
                         });
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherErreur("Erreur", "Impossible de modifier l'utilisateur: " + e.getMessage());
+                                AlerteUtils.afficherErreur("Erreur", "Impossible de modifier l'utilisateur: " + e.getMessage());
                             }
                         });
                     }
@@ -334,7 +334,7 @@ public class UtilisateursController {
     private void handleReinitialiserMotDePasse() {
         Utilisateur selected = tableView.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un utilisateur.");
+            AlerteUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un utilisateur.");
             return;
         }
 
@@ -344,7 +344,7 @@ public class UtilisateursController {
         if (result.isPresent()) {
             final String newPassword = result.get();
             if (newPassword.trim().isEmpty()) {
-                AlertUtils.afficherAvertissement("Mot de passe invalide", "Le mot de passe ne peut pas être vide.");
+                AlerteUtils.afficherAvertissement("Mot de passe invalide", "Le mot de passe ne peut pas être vide.");
                 return;
             }
 
@@ -357,21 +357,21 @@ public class UtilisateursController {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherSucces("Mot de passe réinitialisé avec succès!");
+                                AlerteUtils.afficherSucces("Mot de passe réinitialisé avec succès!");
                             }
                         });
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherErreur("Erreur", "Impossible de réinitialiser le mot de passe: " + e.getMessage());
+                                AlerteUtils.afficherErreur("Erreur", "Impossible de réinitialiser le mot de passe: " + e.getMessage());
                             }
                         });
                     }
@@ -384,10 +384,10 @@ public class UtilisateursController {
     private void handleSupprimer() {
         Utilisateur selected = tableView.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un utilisateur à supprimer.");
+            AlerteUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner un utilisateur à supprimer.");
             return;
         }
-        boolean confirm = AlertUtils.confirmer(
+        boolean confirm = AlerteUtils.confirmer(
                 "Supprimer l'utilisateur?",
                 "Voulez-vous vraiment supprimer \"" + selected.getLogin() + "\"?"
         );
@@ -402,28 +402,28 @@ public class UtilisateursController {
                             public void run() {
                                 setToolbarDisabled(false);
                                 chargerDonnees();
-                                AlertUtils.afficherSucces("Utilisateur supprimé!");
+                                AlerteUtils.afficherSucces("Utilisateur supprimé!");
                             }
                         });
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final IllegalArgumentException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherAvertissement("Suppression impossible", e.getMessage());
+                                AlerteUtils.afficherAvertissement("Suppression impossible", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherErreur("Erreur", "Impossible de supprimer l'utilisateur: " + e.getMessage());
+                                AlerteUtils.afficherErreur("Erreur", "Impossible de supprimer l'utilisateur: " + e.getMessage());
                             }
                         });
                     }
@@ -438,10 +438,10 @@ public class UtilisateursController {
     }
 
     private void configurerExport() {
-        if (!com.pharmacie.util.SecurityUtils.estPharmacien()) return;
+        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) return;
 
         Button exportBtn = new Button("Exporter PDF");
-        exportBtn.setGraphic(Icons.telecharger());
+        exportBtn.setGraphic(IconeUtils.telecharger());
         exportBtn.getStyleClass().add("btn-compact");
         exportBtn.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
             @Override
@@ -477,10 +477,10 @@ public class UtilisateursController {
             });
         }
         try {
-            com.pharmacie.util.PdfExporter.exporterTable("Utilisateurs", colonnes, lignes, fichier, utilisateursList.size());
-            AlertUtils.afficherSucces("Export PDF g\u00e9n\u00e9r\u00e9 : " + fichier.getName());
+            com.pharmacie.util.PdfUtils.exporterTable("Utilisateurs", colonnes, lignes, fichier, utilisateursList.size());
+            AlerteUtils.afficherSucces("Export PDF g\u00e9n\u00e9r\u00e9 : " + fichier.getName());
         } catch (Exception ex) {
-            AlertUtils.afficherErreur("Erreur d'export", ex.getMessage());
+            AlerteUtils.afficherErreur("Erreur d'export", ex.getMessage());
         }
     }
 }

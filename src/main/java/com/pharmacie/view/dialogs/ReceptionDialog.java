@@ -3,7 +3,7 @@ package com.pharmacie.view.dialogs;
 import com.pharmacie.controller.service.dto.LigneCommandeDto;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.DateFormatUtils;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Insets;
@@ -167,7 +167,7 @@ public class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
             LocalDate localDate = datePickers.get(i).getValue();
             int seuil = seuilSpinners.get(i).getValue();
 
-            Date datePeremption = DateFormatConstants.versDate(localDate);
+            Date datePeremption = DateFormatUtils.versDate(localDate);
 
             LigneCommandeDto dto = new LigneCommandeDto(
                 lc.getMedicament().getId(),

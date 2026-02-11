@@ -1,7 +1,7 @@
 package com.pharmacie.util;
 
-public final class DesignTokens {
-    private DesignTokens() {}
+public final class DesignUtils {
+    private DesignUtils() {}
 
     // Accent
     public static final String ACCENT = "#059669";

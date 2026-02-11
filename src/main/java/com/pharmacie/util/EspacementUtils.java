@@ -3,9 +3,9 @@ package com.pharmacie.util;
 import javafx.geometry.Insets;
 
 /** Grille de 4px pour paddings/spacings. */
-public final class Spacing {
+public final class EspacementUtils {
 
-    private Spacing() {
+    private EspacementUtils() {
         // Utility class
     }
 

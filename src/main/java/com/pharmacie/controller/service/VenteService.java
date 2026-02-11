@@ -17,8 +17,8 @@ import com.pharmacie.model.dao.LigneVenteDao;
 import com.pharmacie.model.dao.StockDao;
 import com.pharmacie.model.dao.VenteDao;
 import com.pharmacie.exception.AuthentificationException;
-import com.pharmacie.util.DatabaseConnection;
-import com.pharmacie.util.SessionManager;
+import com.pharmacie.util.ConnexionUtils;
+import com.pharmacie.util.SessionUtils;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -104,7 +104,7 @@ public class VenteService {
                    OrdonnanceRequiseException, AuthentificationException {
 
         // Vérifier que l'utilisateur est connecté
-        if (!SessionManager.obtenirInstance().estConnecte()) {
+        if (!SessionUtils.obtenirInstance().estConnecte()) {
             throw new AuthentificationException("Vous devez être connecté pour effectuer une vente");
         }
 
@@ -117,7 +117,7 @@ public class VenteService {
             montantTotal = montantTotal + ligne.getSousTotal();
         }
 
-        Connection connexion = DatabaseConnection.obtenirInstance().getConnexion();
+        Connection connexion = ConnexionUtils.obtenirInstance().getConnexion();
         VenteResultat resultat = null;
 
         try {

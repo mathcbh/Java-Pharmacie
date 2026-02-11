@@ -6,13 +6,13 @@ import javafx.scene.control.Button;
 import javafx.scene.shape.SVGPath;
 
 
-public class Icons {
+public class IconeUtils {
 
     private static final String DEFAULT_FILL = "#1d1d1f";
     private static final double DEFAULT_SIZE = 16;
 
 
-    public static Node dashboard() {
+    public static Node tableauDeBord() {
         return creerIcone("M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z", 24);
     }
 
@@ -36,7 +36,7 @@ public class Icons {
         return creerIcone("M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z", 24);
     }
 
-    public static Node logout() {
+    public static Node deconnexion() {
         return creerIcone("M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z", 24);
     }
 
@@ -129,32 +129,32 @@ public class Icons {
         return creerIcone("M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.8 1.42-1.42zm10.45 14.32l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM12 4V1h-1v3h1zm0 19h-1v-3h1v3zm8-11h3v-1h-3v1zM4 12H1v-1h3v1zm12.24-7.16l1.41-1.41-1.79-1.8-1.42 1.42 1.8 1.79zM4.22 19.78l1.79 1.8 1.41-1.42-1.8-1.79-1.4 1.41zM12 6.5A5.5 5.5 0 1 0 17.5 12 5.5 5.5 0 0 0 12 6.5zm0 9A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z", 24);
     }
 
-    public static Node pharmacyCross() {
+    public static Node croixPharmacie() {
         // Croix grecque simple (forme de +)
         return creerIcone("M11 2v7H4v6h7v7h6v-7h7V9h-7V2h-6z", 24);
     }
 
-    public static Node pharmacyCrossGreen() {
-        return avecCouleur(pharmacyCross(), "#34C759");
+    public static Node croixPharmacieVerte() {
+        return avecCouleur(croixPharmacie(), "#34C759");
     }
 
-    public static Node pharmacyCrossAccent() {
-        return avecCouleur(pharmacyCross(), "#5856D6");
+    public static Node croixPharmacieAccent() {
+        return avecCouleur(croixPharmacie(), "#5856D6");
     }
 
 
     public static void configurerIconesCrud(Button add, Button edit, Button delete, Button refresh) {
         if (add != null) {
-            add.setGraphic(Icons.ajouter());
+            add.setGraphic(IconeUtils.ajouter());
         }
         if (edit != null) {
-            edit.setGraphic(Icons.modifier());
+            edit.setGraphic(IconeUtils.modifier());
         }
         if (delete != null) {
-            delete.setGraphic(Icons.supprimer());
+            delete.setGraphic(IconeUtils.supprimer());
         }
         if (refresh != null) {
-            refresh.setGraphic(Icons.rafraichir());
+            refresh.setGraphic(IconeUtils.rafraichir());
         }
     }
 

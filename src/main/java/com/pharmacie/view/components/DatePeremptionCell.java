@@ -1,8 +1,8 @@
 package com.pharmacie.view.components;
 
 import com.pharmacie.model.Stock;
-import com.pharmacie.util.DateFormatConstants;
-import com.pharmacie.util.DateFormatConstants.StatutPeremption;
+import com.pharmacie.util.DateFormatUtils;
+import com.pharmacie.util.DateFormatUtils.StatutPeremption;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.util.Callback;
@@ -32,7 +32,7 @@ public class DatePeremptionCell extends TableCell<Stock, String> {
             setText(item);
             Stock stock = getTableRow().getItem();
             if (stock != null) {
-                StatutPeremption statut = DateFormatConstants.evaluerPeremption(stock.getDatePeremption());
+                StatutPeremption statut = DateFormatUtils.evaluerPeremption(stock.getDatePeremption());
                 switch (statut) {
                     case PERIME:
                         getStyleClass().add("peremption-expiree");

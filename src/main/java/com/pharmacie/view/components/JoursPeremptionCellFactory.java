@@ -1,6 +1,6 @@
 package com.pharmacie.view.components;
 
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.DateFormatUtils;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.control.TableColumn;
@@ -28,7 +28,7 @@ public class JoursPeremptionCellFactory<S> implements Callback<TableColumn.CellD
 
     @Override
     public ObservableValue<String> call(TableColumn.CellDataFeatures<S, String> cellData) {
-        long days = DateFormatConstants.joursAvantDate(extractor.extraire(cellData.getValue()));
+        long days = DateFormatUtils.joursAvantDate(extractor.extraire(cellData.getValue()));
         if (days < 0) {
             return new SimpleStringProperty("EXPIRE (" + Math.abs(days) + "j)");
         }

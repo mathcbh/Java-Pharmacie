@@ -13,9 +13,9 @@ import com.pharmacie.model.dao.CommandeDao;
 import com.pharmacie.model.dao.LigneCommandeDao;
 import com.pharmacie.model.dao.MedicamentDao;
 import com.pharmacie.model.dao.StockDao;
-import com.pharmacie.util.DatabaseConnection;
-import com.pharmacie.util.DateFormatConstants;
-import com.pharmacie.util.SecurityUtils;
+import com.pharmacie.util.ConnexionUtils;
+import com.pharmacie.util.DateFormatUtils;
+import com.pharmacie.util.SecuriteUtils;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -34,7 +34,7 @@ public class CommandeService {
     private LigneCommandeDao ligneCommandeDao;
     private StockDao stockDao;
     private MedicamentDao medicamentDao;
-    private static final String FORMAT_DATE_PATTERN = DateFormatConstants.FORMAT_DATE_BD;
+    private static final String FORMAT_DATE_PATTERN = DateFormatUtils.FORMAT_DATE_BD;
 
     public CommandeService() {
         this.commandeDao = new CommandeDao();
@@ -47,7 +47,7 @@ public class CommandeService {
     public boolean creerCommande(Commande commande)
             throws SQLException, DroitsInsuffisantsException {
 
-        SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
+        SecuriteUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
 
         if (commande.getDateCommande() == null) {
             commande.setDateCommande(new Date());
@@ -62,21 +62,21 @@ public class CommandeService {
     public boolean creerLigneCommande(LigneCommande ligneCommande)
             throws SQLException, DroitsInsuffisantsException {
 
-        SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
+        SecuriteUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
         return ligneCommandeDao.creer(ligneCommande);
     }
 
     public boolean modifierLigneCommande(LigneCommande ligneCommande)
             throws SQLException, DroitsInsuffisantsException {
 
-        SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
+        SecuriteUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
         return ligneCommandeDao.modifier(ligneCommande);
     }
 
     public boolean supprimerLigneCommande(Integer id)
             throws SQLException, DroitsInsuffisantsException {
 
-        SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
+        SecuriteUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
         return ligneCommandeDao.supprimer(id);
     }
 
@@ -89,7 +89,7 @@ public class CommandeService {
     public void receptionnerCommande(Integer commandeId, List<LigneCommandeDto> lignes)
             throws SQLException, DroitsInsuffisantsException {
 
-        SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
+        SecuriteUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
 
         Commande commande = commandeDao.trouverParId(commandeId);
         if (commande == null) {
@@ -108,7 +108,7 @@ public class CommandeService {
             throw new IllegalArgumentException("Aucune ligne de réception fournie");
         }
 
-        Connection connexion = DatabaseConnection.obtenirInstance().getConnexion();
+        Connection connexion = ConnexionUtils.obtenirInstance().getConnexion();
 
         try {
             connexion.setAutoCommit(false);
@@ -185,7 +185,7 @@ public class CommandeService {
     public int ajouterProduitsEnAlerte(Commande commande, List<LigneCommande> lignesExistantes, List<Stock> stocksBas)
             throws SQLException, DroitsInsuffisantsException {
 
-        SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
+        SecuriteUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
 
         int ajoutees = 0;
         for (Stock stock : stocksBas) {
@@ -231,12 +231,12 @@ public class CommandeService {
     }
 
     public boolean modifierCommande(Commande commande) throws SQLException, DroitsInsuffisantsException {
-        SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
+        SecuriteUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
         return commandeDao.modifier(commande);
     }
 
     public boolean supprimerCommande(Integer id) throws SQLException, DroitsInsuffisantsException {
-        SecurityUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
+        SecuriteUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
         return commandeDao.supprimer(id);
     }
 }

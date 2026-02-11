@@ -5,10 +5,10 @@ import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.StatutCommande;
-import com.pharmacie.util.AlertUtils;
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.AlerteUtils;
+import com.pharmacie.util.DateFormatUtils;
 import com.pharmacie.util.FormatUtils;
-import com.pharmacie.util.Icons;
+import com.pharmacie.util.IconeUtils;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ObservableValue;
@@ -80,7 +80,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         infoBar.setPadding(new Insets(12, 16, 12, 16));
         infoBar.getStyleClass().add("commande-info-bar");
 
-        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_IU);
+        SimpleDateFormat sdf = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_IU);
 
         Label fournisseurLabel = new Label(commande.getFournisseur().getNom());
         fournisseurLabel.getStyleClass().add("commande-fournisseur");
@@ -109,7 +109,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         // Barre d'avertissement si non modifiable
         if (!editable) {
             Label warningLabel = new Label("  Cette commande n'est plus modifiable (statut: " + commande.getStatut() + ")");
-            warningLabel.setGraphic(Icons.avecCouleur(Icons.info(), "#EF4444"));
+            warningLabel.setGraphic(IconeUtils.avecCouleur(IconeUtils.info(), "#EF4444"));
             warningLabel.getStyleClass().add("commande-warning");
             warningLabel.setMaxWidth(Double.MAX_VALUE);
             content.getChildren().add(warningLabel);
@@ -120,7 +120,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         toolbar.setAlignment(Pos.CENTER_LEFT);
 
         Button addBtn = new Button("Ajouter");
-        addBtn.setGraphic(Icons.ajouter());
+        addBtn.setGraphic(IconeUtils.ajouter());
         addBtn.getStyleClass().addAll("btn-primary", "btn-compact");
         addBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
@@ -130,7 +130,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         });
 
         Button editBtn = new Button("Modifier");
-        editBtn.setGraphic(Icons.modifier());
+        editBtn.setGraphic(IconeUtils.modifier());
         editBtn.getStyleClass().add("btn-compact");
         editBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
@@ -140,7 +140,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         });
 
         Button deleteBtn = new Button("Supprimer");
-        deleteBtn.setGraphic(Icons.supprimer());
+        deleteBtn.setGraphic(IconeUtils.supprimer());
         deleteBtn.getStyleClass().addAll("btn-danger", "btn-compact");
         deleteBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
@@ -150,7 +150,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         });
 
         Button alertBtn = new Button("Produits en alerte");
-        alertBtn.setGraphic(Icons.avertissement());
+        alertBtn.setGraphic(IconeUtils.avertissement());
         alertBtn.getStyleClass().add("btn-compact");
         alertBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
@@ -264,7 +264,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
     private void handleModifierLigne() {
         LigneCommande selected = lignesTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner une ligne à modifier.");
+            AlerteUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner une ligne à modifier.");
             return;
         }
 
@@ -281,10 +281,10 @@ public class LignesCommandeDialog extends Dialog<Void> {
     private void handleSupprimerLigne() {
         LigneCommande selected = lignesTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner une ligne à supprimer.");
+            AlerteUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner une ligne à supprimer.");
             return;
         }
-        boolean confirm = AlertUtils.confirmer(
+        boolean confirm = AlerteUtils.confirmer(
                 "Supprimer cette ligne?",
                 "Voulez-vous supprimer " + selected.getMedicament().getNomCommercial() + "?"
         );
@@ -302,9 +302,9 @@ public class LignesCommandeDialog extends Dialog<Void> {
         if (ajoutees >= 0) {
             rafraichirLignes();
             if (ajoutees == 0) {
-                AlertUtils.afficherSucces("Aucun produit en alerte de stock bas à ajouter.");
+                AlerteUtils.afficherSucces("Aucun produit en alerte de stock bas à ajouter.");
             } else {
-                AlertUtils.afficherSucces(ajoutees + " produit(s) en alerte ajouté(s) à la commande.");
+                AlerteUtils.afficherSucces(ajoutees + " produit(s) en alerte ajouté(s) à la commande.");
             }
         }
     }

@@ -1,6 +1,6 @@
 package com.pharmacie.model.dao;
 
-import com.pharmacie.util.DatabaseConnection;
+import com.pharmacie.util.ConnexionUtils;
 import org.junit.After;
 import org.junit.Before;
 
@@ -21,13 +21,13 @@ public abstract class BaseDaoTest {
     @Before
     public void setUp() throws Exception {
         // Reset le singleton avant chaque test
-        DatabaseConnection.reinitialiserPourTests();
+        ConnexionUtils.reinitialiserPourTests();
 
         // Créer une nouvelle connexion SQLite en mémoire
         connexion = java.sql.DriverManager.getConnection("jdbc:sqlite::memory:");
 
         // Injecter la connexion de test dans le singleton
-        DatabaseConnection.setConnexionPourTests(connexion);
+        ConnexionUtils.setConnexionPourTests(connexion);
 
         // Initialiser le schéma
         initialiserSchema();
@@ -38,7 +38,7 @@ public abstract class BaseDaoTest {
         if (connexion != null && !connexion.isClosed()) {
             connexion.close();
         }
-        DatabaseConnection.reinitialiserPourTests();
+        ConnexionUtils.reinitialiserPourTests();
     }
 
     /**

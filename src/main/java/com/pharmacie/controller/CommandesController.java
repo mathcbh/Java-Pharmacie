@@ -18,11 +18,11 @@ import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.StatutCommande;
-import com.pharmacie.util.AlertUtils;
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.AlerteUtils;
+import com.pharmacie.util.DateFormatUtils;
 import com.pharmacie.util.ExecutorFactory;
-import com.pharmacie.util.Icons;
-import com.pharmacie.util.SecurityUtils;
+import com.pharmacie.util.IconeUtils;
+import com.pharmacie.util.SecuriteUtils;
 import com.pharmacie.util.TableViewHelper;
 import com.pharmacie.view.components.StatutCommandeCell;
 import javafx.beans.value.ChangeListener;
@@ -104,21 +104,21 @@ public class CommandesController {
 
     private void configurerIcones() {
         if (newBtn != null) {
-            newBtn.setGraphic(Icons.ajouter());
+            newBtn.setGraphic(IconeUtils.ajouter());
         }
         if (receiveBtn != null) {
-            receiveBtn.setGraphic(Icons.valider());
+            receiveBtn.setGraphic(IconeUtils.valider());
         }
         if (cancelBtn != null) {
-            cancelBtn.setGraphic(Icons.fermer());
+            cancelBtn.setGraphic(IconeUtils.fermer());
         }
         if (refreshBtn != null) {
-            refreshBtn.setGraphic(Icons.rafraichir());
+            refreshBtn.setGraphic(IconeUtils.rafraichir());
         }
     }
 
     private void configurerPermissions() {
-        PermissionHelper.masquerSiNonAutorise(SecurityUtils.estPharmacien(), newBtn, receiveBtn, cancelBtn);
+        PermissionHelper.masquerSiNonAutorise(SecuriteUtils.estPharmacien(), newBtn, receiveBtn, cancelBtn);
     }
 
     private void configurerComboFiltre() {
@@ -149,14 +149,14 @@ public class CommandesController {
             public Date extraire(Commande c) {
                 return c.getDateCommande();
             }
-        }, DateFormatConstants.FORMAT_DATE_HEURE_IU));
+        }, DateFormatUtils.FORMAT_DATE_HEURE_IU));
 
         dateReceptionCol.setCellValueFactory(new DateCellFactory<Commande>(new DateCellFactory.ExtracteurDate<Commande>() {
             @Override
             public Date extraire(Commande c) {
                 return c.getDateReception();
             }
-        }, DateFormatConstants.FORMAT_DATE_HEURE_IU, "-"));
+        }, DateFormatUtils.FORMAT_DATE_HEURE_IU, "-"));
 
         statutCol.setCellValueFactory(new PropertyValueFactory<Commande, String>("statut"));
         statutCol.setCellFactory(StatutCommandeCell.fabrique());
@@ -203,11 +203,11 @@ public class CommandesController {
                 handleExporterPDF();
             }
         });
-        if (!com.pharmacie.util.SecurityUtils.estPharmacien()) {
+        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) {
             exportItem.setVisible(false);
         }
         contextMenu.getItems().addAll(lignesItem, receiveItem, cancelItem, new javafx.scene.control.SeparatorMenuItem(), exportItem, refreshItem);
-        if (!com.pharmacie.util.SecurityUtils.estPharmacien()) {
+        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) {
             receiveItem.setVisible(false);
             cancelItem.setVisible(false);
         }
@@ -252,7 +252,7 @@ public class CommandesController {
                 } catch (final SQLException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            AlertUtils.afficherErreur("Erreur de chargement", "Impossible de charger les commandes: " + e.getMessage());
+                            AlerteUtils.afficherErreur("Erreur de chargement", "Impossible de charger les commandes: " + e.getMessage());
                         }
                     });
                 }
@@ -337,21 +337,21 @@ public class CommandesController {
                                                 public void run() {
                                                     setToolbarDisabled(false);
                                                     chargerDonnees();
-                                                    AlertUtils.afficherSucces("Commande créée avec succès! (N° " + commande.getId() + ")");
+                                                    AlerteUtils.afficherSucces("Commande créée avec succès! (N° " + commande.getId() + ")");
                                                 }
                                             });
                                         } catch (final DroitsInsuffisantsException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
                                                     setToolbarDisabled(false);
-                                                    AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                                    AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                                                 }
                                             });
                                         } catch (final SQLException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
                                                     setToolbarDisabled(false);
-                                                    AlertUtils.afficherErreur("Erreur", "Impossible de créer la commande: " + e.getMessage());
+                                                    AlerteUtils.afficherErreur("Erreur", "Impossible de créer la commande: " + e.getMessage());
                                                 }
                                             });
                                         }
@@ -364,7 +364,7 @@ public class CommandesController {
                     Platform.runLater(new Runnable() {
                         public void run() {
                             setToolbarDisabled(false);
-                            AlertUtils.afficherErreur("Erreur", "Impossible de charger les fournisseurs: " + e.getMessage());
+                            AlerteUtils.afficherErreur("Erreur", "Impossible de charger les fournisseurs: " + e.getMessage());
                         }
                     });
                 }
@@ -376,7 +376,7 @@ public class CommandesController {
     private void handleLignes() {
         Commande selected = tableView.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner une commande.");
+            AlerteUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner une commande.");
             return;
         }
         afficherDetailsCommande(selected);
@@ -386,12 +386,12 @@ public class CommandesController {
     private void handleReceptionner() {
         final Commande selected = tableView.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner une commande à réceptionner.");
+            AlerteUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner une commande à réceptionner.");
             return;
         }
 
         if (!StatutCommande.EN_COURS.name().equals(selected.getStatut())) {
-            AlertUtils.afficherAvertissement("Action impossible", "Seules les commandes en cours peuvent être réceptionnées.");
+            AlerteUtils.afficherAvertissement("Action impossible", "Seules les commandes en cours peuvent être réceptionnées.");
             return;
         }
 
@@ -406,7 +406,7 @@ public class CommandesController {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherAvertissement("Commande vide", "Cette commande n'a pas de lignes. Ajoutez des lignes avant de réceptionner.");
+                                AlerteUtils.afficherAvertissement("Commande vide", "Cette commande n'a pas de lignes. Ajoutez des lignes avant de réceptionner.");
                             }
                         });
                         return;
@@ -430,28 +430,28 @@ public class CommandesController {
                                                 public void run() {
                                                     setToolbarDisabled(false);
                                                     chargerDonnees();
-                                                    AlertUtils.afficherSucces("Commande réceptionnée et stock mis à jour!");
+                                                    AlerteUtils.afficherSucces("Commande réceptionnée et stock mis à jour!");
                                                 }
                                             });
                                         } catch (final DroitsInsuffisantsException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
                                                     setToolbarDisabled(false);
-                                                    AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                                    AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                                                 }
                                             });
                                         } catch (final SQLException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
                                                     setToolbarDisabled(false);
-                                                    AlertUtils.afficherErreur("Erreur", "Erreur lors de la réception: " + e.getMessage());
+                                                    AlerteUtils.afficherErreur("Erreur", "Erreur lors de la réception: " + e.getMessage());
                                                 }
                                             });
                                         } catch (final IllegalArgumentException e) {
                                             Platform.runLater(new Runnable() {
                                                 public void run() {
                                                     setToolbarDisabled(false);
-                                                    AlertUtils.afficherAvertissement("Erreur de validation", e.getMessage());
+                                                    AlerteUtils.afficherAvertissement("Erreur de validation", e.getMessage());
                                                 }
                                             });
                                         }
@@ -466,7 +466,7 @@ public class CommandesController {
                     Platform.runLater(new Runnable() {
                         public void run() {
                             setToolbarDisabled(false);
-                            AlertUtils.afficherErreur("Erreur", "Impossible de charger les lignes: " + e.getMessage());
+                            AlerteUtils.afficherErreur("Erreur", "Impossible de charger les lignes: " + e.getMessage());
                         }
                     });
                 }
@@ -478,15 +478,15 @@ public class CommandesController {
     private void handleAnnuler() {
         final Commande selected = tableView.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            AlertUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner une commande à annuler.");
+            AlerteUtils.afficherAvertissement("Sélection requise", "Veuillez sélectionner une commande à annuler.");
             return;
         }
 
         if (!StatutCommande.EN_COURS.name().equals(selected.getStatut())) {
-            AlertUtils.afficherAvertissement("Action impossible", "Seules les commandes en cours peuvent être annulées.");
+            AlerteUtils.afficherAvertissement("Action impossible", "Seules les commandes en cours peuvent être annulées.");
             return;
         }
-        boolean confirm = AlertUtils.confirmer(
+        boolean confirm = AlerteUtils.confirmer(
                 "Annuler la commande N°" + selected.getId() + "?",
                 "Cette action est irréversible."
         );
@@ -501,21 +501,21 @@ public class CommandesController {
                             public void run() {
                                 setToolbarDisabled(false);
                                 chargerDonnees();
-                                AlertUtils.afficherSucces("Commande annulée.");
+                                AlerteUtils.afficherSucces("Commande annulée.");
                             }
                         });
                     } catch (final DroitsInsuffisantsException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                             }
                         });
                     } catch (final SQLException e) {
                         Platform.runLater(new Runnable() {
                             public void run() {
                                 setToolbarDisabled(false);
-                                AlertUtils.afficherErreur("Erreur", "Impossible d'annuler la commande: " + e.getMessage());
+                                AlerteUtils.afficherErreur("Erreur", "Impossible d'annuler la commande: " + e.getMessage());
                             }
                         });
                     }
@@ -530,10 +530,10 @@ public class CommandesController {
     }
 
     private void configurerExport() {
-        if (!com.pharmacie.util.SecurityUtils.estPharmacien()) return;
+        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) return;
 
         Button exportBtn = new Button("Exporter PDF");
-        exportBtn.setGraphic(Icons.telecharger());
+        exportBtn.setGraphic(IconeUtils.telecharger());
         exportBtn.getStyleClass().add("btn-compact");
         exportBtn.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
             @Override
@@ -557,7 +557,7 @@ public class CommandesController {
         java.io.File fichier = fc.showSaveDialog(tableView.getScene().getWindow());
         if (fichier == null) return;
 
-        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat(DateFormatConstants.FORMAT_DATE_HEURE_IU);
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_IU);
         java.util.List<String> colonnes = java.util.Arrays.asList("ID", "Fournisseur", "Date", "Statut");
         java.util.List<String[]> lignes = new java.util.ArrayList<String[]>();
         for (Commande c : tableView.getItems()) {
@@ -569,10 +569,10 @@ public class CommandesController {
             });
         }
         try {
-            com.pharmacie.util.PdfExporter.exporterTable("Commandes", colonnes, lignes, fichier, commandesList.size());
-            AlertUtils.afficherSucces("Export PDF g\u00e9n\u00e9r\u00e9 : " + fichier.getName());
+            com.pharmacie.util.PdfUtils.exporterTable("Commandes", colonnes, lignes, fichier, commandesList.size());
+            AlerteUtils.afficherSucces("Export PDF g\u00e9n\u00e9r\u00e9 : " + fichier.getName());
         } catch (Exception ex) {
-            AlertUtils.afficherErreur("Erreur d'export", ex.getMessage());
+            AlerteUtils.afficherErreur("Erreur d'export", ex.getMessage());
         }
     }
 
@@ -593,7 +593,7 @@ public class CommandesController {
                                     try {
                                         return commandeService.listerLignesCommande(commande.getId());
                                     } catch (SQLException e) {
-                                        AlertUtils.afficherErreur("Erreur", "Impossible de charger les lignes: " + e.getMessage());
+                                        AlerteUtils.afficherErreur("Erreur", "Impossible de charger les lignes: " + e.getMessage());
                                         return new java.util.ArrayList<LigneCommande>();
                                     }
                                 }
@@ -601,10 +601,10 @@ public class CommandesController {
                                     try {
                                         return commandeService.creerLigneCommande(ligne);
                                     } catch (DroitsInsuffisantsException e) {
-                                        AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                        AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                                         return false;
                                     } catch (SQLException e) {
-                                        AlertUtils.afficherErreur("Erreur", "Impossible d'ajouter la ligne: " + e.getMessage());
+                                        AlerteUtils.afficherErreur("Erreur", "Impossible d'ajouter la ligne: " + e.getMessage());
                                         return false;
                                     }
                                 }
@@ -612,10 +612,10 @@ public class CommandesController {
                                     try {
                                         return commandeService.modifierLigneCommande(ligne);
                                     } catch (DroitsInsuffisantsException e) {
-                                        AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                        AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                                         return false;
                                     } catch (SQLException e) {
-                                        AlertUtils.afficherErreur("Erreur", "Impossible de modifier la ligne: " + e.getMessage());
+                                        AlerteUtils.afficherErreur("Erreur", "Impossible de modifier la ligne: " + e.getMessage());
                                         return false;
                                     }
                                 }
@@ -623,10 +623,10 @@ public class CommandesController {
                                     try {
                                         return commandeService.supprimerLigneCommande(ligneId);
                                     } catch (DroitsInsuffisantsException e) {
-                                        AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                        AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                                         return false;
                                     } catch (SQLException e) {
-                                        AlertUtils.afficherErreur("Erreur", "Impossible de supprimer la ligne: " + e.getMessage());
+                                        AlerteUtils.afficherErreur("Erreur", "Impossible de supprimer la ligne: " + e.getMessage());
                                         return false;
                                     }
                                 }
@@ -636,10 +636,10 @@ public class CommandesController {
                                         List<Stock> stocksBas = stockService.listerStocksBas();
                                         return commandeService.ajouterProduitsEnAlerte(commande, lignesExistantes, stocksBas);
                                     } catch (DroitsInsuffisantsException e) {
-                                        AlertUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
+                                        AlerteUtils.afficherAvertissement("Droits insuffisants", e.getMessage());
                                         return -1;
                                     } catch (SQLException e) {
-                                        AlertUtils.afficherErreur("Erreur", "Impossible d'ajouter les produits en alerte: " + e.getMessage());
+                                        AlerteUtils.afficherErreur("Erreur", "Impossible d'ajouter les produits en alerte: " + e.getMessage());
                                         return -1;
                                     }
                                 }
@@ -653,7 +653,7 @@ public class CommandesController {
                 } catch (final SQLException e) {
                     Platform.runLater(new Runnable() {
                         public void run() {
-                            AlertUtils.afficherErreur("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
+                            AlerteUtils.afficherErreur("Erreur", "Impossible de charger les médicaments: " + e.getMessage());
                         }
                     });
                 }

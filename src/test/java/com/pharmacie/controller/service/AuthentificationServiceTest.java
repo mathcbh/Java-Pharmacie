@@ -4,7 +4,7 @@ import com.pharmacie.exception.AuthentificationException;
 import com.pharmacie.model.Pharmacien;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.model.dao.UtilisateurDao;
-import com.pharmacie.util.SessionManager;
+import com.pharmacie.util.SessionUtils;
 import org.junit.Test;
 import org.mindrot.jbcrypt.BCrypt;
 

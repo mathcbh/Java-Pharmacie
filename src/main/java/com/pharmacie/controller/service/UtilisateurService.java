@@ -5,8 +5,8 @@ import com.pharmacie.exception.EnregistrementsLiesException;
 import com.pharmacie.model.SecurityContext;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.model.dao.UtilisateurDao;
-import com.pharmacie.util.SecurityUtils;
-import com.pharmacie.util.SessionManager;
+import com.pharmacie.util.SecuriteUtils;
+import com.pharmacie.util.SessionUtils;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.sql.SQLException;
@@ -30,9 +30,9 @@ public class UtilisateurService extends AbstractCrudService<Utilisateur> {
     @Override
     public boolean supprimer(Integer id)
             throws SQLException, DroitsInsuffisantsException, EnregistrementsLiesException {
-        SecurityUtils.verifierDroitsPharmacien(getContexteSecurite());
+        SecuriteUtils.verifierDroitsPharmacien(getContexteSecurite());
 
-        Utilisateur utilisateurCourant = SessionManager.obtenirInstance().getUtilisateur();
+        Utilisateur utilisateurCourant = SessionUtils.obtenirInstance().getUtilisateur();
         if (utilisateurCourant != null && utilisateurCourant.getId().equals(id)) {
             throw new IllegalArgumentException("Vous ne pouvez pas supprimer votre propre compte");
         }
@@ -62,7 +62,7 @@ public class UtilisateurService extends AbstractCrudService<Utilisateur> {
     public boolean reinitialiserMotDePasse(Integer utilisateurId, String nouveauMotDePasse)
             throws SQLException, DroitsInsuffisantsException {
 
-        SecurityUtils.verifierDroitsPharmacien(getContexteSecurite());
+        SecuriteUtils.verifierDroitsPharmacien(getContexteSecurite());
 
         Utilisateur utilisateur = dao.trouverParId(utilisateurId);
         if (utilisateur == null) {

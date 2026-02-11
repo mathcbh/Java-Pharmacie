@@ -3,7 +3,7 @@ package com.pharmacie.controller.service;
 import com.pharmacie.exception.AuthentificationException;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.model.dao.UtilisateurDao;
-import com.pharmacie.util.SessionManager;
+import com.pharmacie.util.SessionUtils;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.sql.SQLException;
@@ -14,11 +14,11 @@ import java.sql.SQLException;
 public class AuthentificationService {
 
     private UtilisateurDao utilisateurDao;
-    private SessionManager sessionManager;
+    private SessionUtils sessionManager;
 
     public AuthentificationService() {
         this.utilisateurDao = new UtilisateurDao();
-        this.sessionManager = SessionManager.obtenirInstance();
+        this.sessionManager = SessionUtils.obtenirInstance();
     }
 
     /**

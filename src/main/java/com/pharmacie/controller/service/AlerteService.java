@@ -1,7 +1,7 @@
 package com.pharmacie.controller.service;
 
 import com.pharmacie.model.Stock;
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.DateFormatUtils;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -96,7 +96,7 @@ public class AlerteService implements Runnable {
 
     public boolean estPeremptionProche(Stock stock) {
         Date maintenant = new Date();
-        Date dansTroisMois = new Date(maintenant.getTime() + DateFormatConstants.SEUIL_PEREMPTION_MILLIS);
+        Date dansTroisMois = new Date(maintenant.getTime() + DateFormatUtils.SEUIL_PEREMPTION_MILLIS);
 
         return stock.getDatePeremption().before(dansTroisMois);
     }

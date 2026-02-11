@@ -2,7 +2,7 @@ package com.pharmacie.view.dialogs;
 
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.DateFormatUtils;
 import com.pharmacie.view.components.MedicamentListCell;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -93,7 +93,7 @@ public class StockDialog extends Dialog<Stock> {
             }
             quantiteSpinner.getValueFactory().setValue(stock.getQuantite());
             seuilSpinner.getValueFactory().setValue(stock.getSeuilMinimum());
-            peremptionPicker.setValue(DateFormatConstants.versLocalDate(stock.getDatePeremption()));
+            peremptionPicker.setValue(DateFormatUtils.versLocalDate(stock.getDatePeremption()));
         }
 
         grid.add(new Label("Médicament *"), 0, 0);
@@ -158,7 +158,7 @@ public class StockDialog extends Dialog<Stock> {
         s.setMedicament(medicamentCombo.getValue());
         s.setQuantite(quantiteSpinner.getValue());
         s.setSeuilMinimum(seuilSpinner.getValue());
-        s.setDatePeremption(DateFormatConstants.versDate(peremptionPicker.getValue()));
+        s.setDatePeremption(DateFormatUtils.versDate(peremptionPicker.getValue()));
         return s;
     }
 }

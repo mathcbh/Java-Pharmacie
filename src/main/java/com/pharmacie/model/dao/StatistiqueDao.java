@@ -1,6 +1,6 @@
 package com.pharmacie.model.dao;
 
-import com.pharmacie.util.DatabaseConnection;
+import com.pharmacie.util.ConnexionUtils;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -16,7 +16,7 @@ public class StatistiqueDao {
     private Connection connexion;
 
     public StatistiqueDao() {
-        this.connexion = DatabaseConnection.obtenirInstance().getConnexion();
+        this.connexion = ConnexionUtils.obtenirInstance().getConnexion();
     }
 
     public int compterMedicaments() throws SQLException {

@@ -4,9 +4,9 @@ import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.SecurityContext;
 import com.pharmacie.model.Stock;
 import com.pharmacie.model.dao.StockDao;
-import com.pharmacie.util.SecurityUtils;
+import com.pharmacie.util.SecuriteUtils;
 
-import com.pharmacie.util.DateFormatConstants;
+import com.pharmacie.util.DateFormatUtils;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -28,17 +28,17 @@ public class StockService {
     }
 
     public boolean creerStock(Stock stock) throws SQLException, DroitsInsuffisantsException {
-        SecurityUtils.verifierDroitsPharmacien(SecurityContext.STOCK);
+        SecuriteUtils.verifierDroitsPharmacien(SecurityContext.STOCK);
         return stockDao.creer(stock);
     }
 
     public boolean modifierStock(Stock stock) throws SQLException, DroitsInsuffisantsException {
-        SecurityUtils.verifierDroitsPharmacien(SecurityContext.STOCK);
+        SecuriteUtils.verifierDroitsPharmacien(SecurityContext.STOCK);
         return stockDao.modifier(stock);
     }
 
     public boolean supprimerStock(Integer id) throws SQLException, DroitsInsuffisantsException {
-        SecurityUtils.verifierDroitsPharmacien(SecurityContext.STOCK);
+        SecuriteUtils.verifierDroitsPharmacien(SecurityContext.STOCK);
         return stockDao.supprimer(id);
     }
 
@@ -69,7 +69,7 @@ public class StockService {
         List<Stock> stocksPeremptionProche = new ArrayList<Stock>();
 
         Date maintenant = new Date();
-        Date dansTroisMois = new Date(maintenant.getTime() + DateFormatConstants.SEUIL_PEREMPTION_MILLIS);
+        Date dansTroisMois = new Date(maintenant.getTime() + DateFormatUtils.SEUIL_PEREMPTION_MILLIS);
 
         for (Stock stock : tousLesStocks) {
             Date datePeremption = stock.getDatePeremption();
