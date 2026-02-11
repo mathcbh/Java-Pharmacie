@@ -13,7 +13,7 @@ public class DatabaseConnection {
 
     private DatabaseConnection() {
         try {
-            String urlBd = System.getenv("DB_URL");
+            String urlBd = System.getProperty("DB_URL", System.getenv("DB_URL"));
             if (urlBd == null || urlBd.isEmpty()) {
                 // Utiliser une base de données SQLite locale par défaut
                 urlBd = "jdbc:sqlite:pharmacie.db";

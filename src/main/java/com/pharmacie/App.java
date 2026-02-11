@@ -1,7 +1,7 @@
 package com.pharmacie;
 
 import atlantafx.base.theme.CupertinoLight;
-import com.pharmacie.util.DatabaseInitializer;
+import com.pharmacie.util.EnvironnementUtils;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -45,7 +45,7 @@ public class App extends Application {
     @Override
     public void init() throws Exception {
         super.init();
-        DatabaseInitializer.initialiser();
+        EnvironnementUtils.charger(".env");
     }
 
     public static void main(String[] args) {
