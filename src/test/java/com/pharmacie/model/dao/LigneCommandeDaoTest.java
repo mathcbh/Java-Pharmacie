@@ -35,8 +35,6 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
         medicamentDao = new MedicamentDao();
     }
 
-    // ==================== Tests CREATE ====================
-
     @Test
     public void testCreate_Success() throws SQLException {
         Commande commande = creerCommandeEnBase();
@@ -61,8 +59,6 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
         List<LigneCommande> lignes = ligneCommandeDao.trouverParCommandeId(commande.getId());
         assertEquals("Doit avoir 2 lignes", 2, lignes.size());
     }
-
-    // ==================== Tests READ ====================
 
     @Test
     public void testFindById_Existe() throws SQLException {
@@ -123,8 +119,6 @@ public class LigneCommandeDaoTest extends BaseDaoTest {
 
         assertEquals(2, toutes.size());
     }
-
-    // ==================== Tests UPDATE ====================
 
     @Test
     public void testUpdate_Success() throws SQLException {

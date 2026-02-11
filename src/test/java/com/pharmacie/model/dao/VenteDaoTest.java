@@ -26,8 +26,6 @@ public class VenteDaoTest extends BaseDaoTest {
         dao = new VenteDao();
     }
 
-    // ==================== Tests CREATE ====================
-
     @Test
     public void testCreate_Success() throws SQLException {
         Vente vente = creerVente(25.50, false);
@@ -59,8 +57,6 @@ public class VenteDaoTest extends BaseDaoTest {
         List<Vente> toutes = dao.listerTous();
         assertEquals("Doit avoir 3 ventes", 3, toutes.size());
     }
-
-    // ==================== Tests READ ====================
 
     @Test
     public void testFindById_Existe() throws SQLException {
@@ -110,8 +106,6 @@ public class VenteDaoTest extends BaseDaoTest {
                 toutes.get(0).getDateHeure().compareTo(toutes.get(2).getDateHeure()) >= 0);
     }
 
-    // ==================== Tests UPDATE ====================
-
     @Test
     public void testUpdate_Success() throws SQLException {
         Vente vente = creerVente(25.50, false);
@@ -138,8 +132,6 @@ public class VenteDaoTest extends BaseDaoTest {
         assertFalse("Le update doit retourner false si ID n'existe pas", resultat);
     }
 
-    // ==================== Tests DELETE ====================
-
     @Test
     public void testDelete_Success() throws SQLException {
         Vente vente = creerVente(25.50, false);
@@ -158,8 +150,6 @@ public class VenteDaoTest extends BaseDaoTest {
 
         assertFalse("Le delete doit retourner false si ID n'existe pas", resultat);
     }
-
-    // ==================== Méthode utilitaire ====================
 
     private Vente creerVente(double montant, boolean surOrdonnance) {
         Vente v = new Vente();

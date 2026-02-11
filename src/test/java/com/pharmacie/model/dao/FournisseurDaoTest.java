@@ -25,8 +25,6 @@ public class FournisseurDaoTest extends BaseDaoTest {
         dao = new FournisseurDao();
     }
 
-    // ==================== Tests CREATE ====================
-
     @Test
     public void testCreate_Success() throws SQLException {
         Fournisseur fournisseur = creerFournisseur("PharmaCorp", "01 23 45 67 89", "123 Rue de la Santé");
@@ -49,8 +47,6 @@ public class FournisseurDaoTest extends BaseDaoTest {
         List<Fournisseur> tous = dao.listerTous();
         assertEquals("Doit avoir 2 fournisseurs", 2, tous.size());
     }
-
-    // ==================== Tests READ ====================
 
     @Test
     public void testFindById_Existe() throws SQLException {
@@ -93,8 +89,6 @@ public class FournisseurDaoTest extends BaseDaoTest {
         assertEquals("Zenith Pharma", tous.get(2).getNom());
     }
 
-    // ==================== Tests UPDATE ====================
-
     @Test
     public void testUpdate_Success() throws SQLException {
         Fournisseur fournisseur = creerFournisseur("PharmaCorp", "01 23 45 67 89", "Paris");
@@ -121,8 +115,6 @@ public class FournisseurDaoTest extends BaseDaoTest {
         assertFalse("Le update doit retourner false si ID n'existe pas", resultat);
     }
 
-    // ==================== Tests DELETE ====================
-
     @Test
     public void testDelete_Success() throws SQLException {
         Fournisseur fournisseur = creerFournisseur("PharmaCorp", "01 23 45 67 89", "Paris");
@@ -142,8 +134,6 @@ public class FournisseurDaoTest extends BaseDaoTest {
         assertFalse("Le delete doit retourner false si ID n'existe pas", resultat);
     }
 
-    // ==================== Tests hasRelatedRecords ====================
-
     @Test
     public void testHasRelatedRecords_SansLiens() throws SQLException {
         Fournisseur fournisseur = creerFournisseur("PharmaCorp", "01 23 45 67 89", "Paris");
@@ -153,8 +143,6 @@ public class FournisseurDaoTest extends BaseDaoTest {
 
         assertNull("Doit retourner null si pas de liens", liens);
     }
-
-    // ==================== Méthode utilitaire ====================
 
     private Fournisseur creerFournisseur(String nom, String contact, String adresse) {
         Fournisseur f = new Fournisseur();

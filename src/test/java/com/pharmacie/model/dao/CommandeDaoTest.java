@@ -30,8 +30,6 @@ public class CommandeDaoTest extends BaseDaoTest {
         fournisseurDao = new FournisseurDao();
     }
 
-    // ==================== Tests CREATE ====================
-
     @Test
     public void testCreate_Success() throws SQLException {
         Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "contact", "adresse");
@@ -55,8 +53,6 @@ public class CommandeDaoTest extends BaseDaoTest {
         Commande trouve = commandeDao.trouverParId(commande.getId());
         assertNotNull("La date de réception doit être enregistrée", trouve.getDateReception());
     }
-
-    // ==================== Tests READ ====================
 
     @Test
     public void testFindById_Existe() throws SQLException {
@@ -98,8 +94,6 @@ public class CommandeDaoTest extends BaseDaoTest {
 
         assertEquals(2, toutes.size());
     }
-
-    // ==================== Tests UPDATE ====================
 
     @Test
     public void testUpdate_ChangerStatut() throws SQLException {
@@ -144,8 +138,6 @@ public class CommandeDaoTest extends BaseDaoTest {
         assertFalse("Le update doit retourner false si ID n'existe pas", resultat);
     }
 
-    // ==================== Tests DELETE ====================
-
     @Test
     public void testDelete_Success() throws SQLException {
         Fournisseur fournisseur = creerFournisseurEnBase("PharmaCorp", "contact", "adresse");
@@ -165,8 +157,6 @@ public class CommandeDaoTest extends BaseDaoTest {
 
         assertFalse("Le delete doit retourner false si ID n'existe pas", resultat);
     }
-
-    // ==================== Méthodes utilitaires ====================
 
     private Fournisseur creerFournisseurEnBase(String nom, String contact, String adresse) throws SQLException {
         Fournisseur f = new Fournisseur();

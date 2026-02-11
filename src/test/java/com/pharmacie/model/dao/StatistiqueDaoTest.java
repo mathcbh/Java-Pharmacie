@@ -29,8 +29,6 @@ public class StatistiqueDaoTest extends BaseDaoTest {
         medicamentDao = new MedicamentDao();
     }
 
-    // ==================== Tests compterMedicaments ====================
-
     @Test
     public void testCompterMedicaments_BaseVide() throws SQLException {
         int count = dao.compterMedicaments();
@@ -48,8 +46,6 @@ public class StatistiqueDaoTest extends BaseDaoTest {
 
         assertEquals("Doit retourner 3", 3, count);
     }
-
-    // ==================== Tests chiffreAffairesDuJour ====================
 
     @Test
     public void testChiffreAffairesDuJour_SansVentes() throws SQLException {
@@ -78,8 +74,6 @@ public class StatistiqueDaoTest extends BaseDaoTest {
         assertEquals("Doit ignorer les ventes anciennes", 25.50, ca, 0.001);
     }
 
-    // ==================== Tests chiffreAffairesParJour ====================
-
     @Test
     public void testChiffreAffairesParJour_SansDonnees() throws SQLException {
         Map<String, Double> resultats = dao.chiffreAffairesParJour("-6 days");
@@ -104,8 +98,6 @@ public class StatistiqueDaoTest extends BaseDaoTest {
         assertTrue("Doit contenir la date du jour", resultats.containsKey(aujourdhui));
         assertEquals("Montant du jour doit être 40.00", 40.00, resultats.get(aujourdhui), 0.001);
     }
-
-    // ==================== Tests topMedicamentsVendus ====================
 
     @Test
     public void testTopMedicamentsVendus_SansDonnees() throws SQLException {
@@ -148,8 +140,6 @@ public class StatistiqueDaoTest extends BaseDaoTest {
         assertEquals("Doit respecter la limite de 2", 2, resultats.size());
     }
 
-    // ==================== Tests stockParFormeGalenique ====================
-
     @Test
     public void testStockParFormeGalenique_SansDonnees() throws SQLException {
         LinkedHashMap<String, Double> resultats = dao.stockParFormeGalenique();
@@ -176,8 +166,6 @@ public class StatistiqueDaoTest extends BaseDaoTest {
         assertEquals("Comprimé doit être en premier", "Comprimé", premiereForme);
         assertEquals("Comprimé doit avoir 80 unités", 80.0, resultats.get("Comprimé"), 0.001);
     }
-
-    // ==================== Tests topStockMedicaments ====================
 
     @Test
     public void testTopStockMedicaments_SansDonnees() throws SQLException {
@@ -217,8 +205,6 @@ public class StatistiqueDaoTest extends BaseDaoTest {
 
         assertEquals("Doit respecter la limite de 2", 2, resultats.size());
     }
-
-    // ==================== Méthodes utilitaires ====================
 
     private int insererMedicament(String nom, String principeActif, String forme,
                                    String dosage, double prix) throws SQLException {

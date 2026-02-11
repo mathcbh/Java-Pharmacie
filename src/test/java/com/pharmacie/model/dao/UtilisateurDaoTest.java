@@ -28,8 +28,6 @@ public class UtilisateurDaoTest extends BaseDaoTest {
         dao = new UtilisateurDao();
     }
 
-    // ==================== Tests CREATE ====================
-
     @Test
     public void testCreate_Pharmacien() throws SQLException {
         Pharmacien pharmacien = creerPharmacien("admin", "hash123", "Dupont", "Jean");
@@ -58,8 +56,6 @@ public class UtilisateurDaoTest extends BaseDaoTest {
         Pharmacien p2 = creerPharmacien("admin", "hash2", "Autre", "Nom");
         dao.creer(p2); // Doit lever SQLException pour login dupliqué
     }
-
-    // ==================== Tests READ ====================
 
     @Test
     public void testFindById_Pharmacien() throws SQLException {
@@ -135,8 +131,6 @@ public class UtilisateurDaoTest extends BaseDaoTest {
         assertEquals("Beta", tous.get(1).getPrenom());
     }
 
-    // ==================== Tests UPDATE ====================
-
     @Test
     public void testUpdate_Success() throws SQLException {
         Pharmacien pharmacien = creerPharmacien("admin", "hash123", "Dupont", "Jean");
@@ -163,8 +157,6 @@ public class UtilisateurDaoTest extends BaseDaoTest {
         assertFalse("Le update doit retourner false si ID n'existe pas", resultat);
     }
 
-    // ==================== Tests DELETE ====================
-
     @Test
     public void testDelete_Success() throws SQLException {
         Pharmacien pharmacien = creerPharmacien("admin", "hash123", "Dupont", "Jean");
@@ -183,8 +175,6 @@ public class UtilisateurDaoTest extends BaseDaoTest {
 
         assertFalse("Le delete doit retourner false si ID n'existe pas", resultat);
     }
-
-    // ==================== Méthodes utilitaires ====================
 
     private Pharmacien creerPharmacien(String login, String hash, String nom, String prenom) {
         Pharmacien p = new Pharmacien();

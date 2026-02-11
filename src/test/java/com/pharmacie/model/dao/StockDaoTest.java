@@ -31,8 +31,6 @@ public class StockDaoTest extends BaseDaoTest {
         medicamentDao = new MedicamentDao();
     }
 
-    // ==================== Tests CREATE ====================
-
     @Test
     public void testCreate_Success() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
@@ -56,8 +54,6 @@ public class StockDaoTest extends BaseDaoTest {
         List<Stock> stocks = stockDao.listerParMedicamentId(medicament.getId());
         assertEquals("Doit avoir 2 lots", 2, stocks.size());
     }
-
-    // ==================== Tests READ ====================
 
     @Test
     public void testFindById_Existe() throws SQLException {
@@ -128,8 +124,6 @@ public class StockDaoTest extends BaseDaoTest {
                 stocks.get(0).getDatePeremption().before(stocks.get(1).getDatePeremption()));
     }
 
-    // ==================== Tests UPDATE ====================
-
     @Test
     public void testUpdate_Success() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
@@ -158,8 +152,6 @@ public class StockDaoTest extends BaseDaoTest {
         assertFalse("Le update doit retourner false si ID n'existe pas", resultat);
     }
 
-    // ==================== Tests DELETE ====================
-
     @Test
     public void testDelete_Success() throws SQLException {
         Medicament medicament = creerMedicamentEnBase("Doliprane", "Paracétamol");
@@ -179,8 +171,6 @@ public class StockDaoTest extends BaseDaoTest {
 
         assertFalse("Le delete doit retourner false si ID n'existe pas", resultat);
     }
-
-    // ==================== Tests méthodes spécifiques ====================
 
     @Test
     public void testDecrementerQuantite() throws SQLException {
@@ -279,8 +269,6 @@ public class StockDaoTest extends BaseDaoTest {
         assertEquals("Le lot proche doit être épuisé", 0, lotProcheApres.getQuantite());
         assertEquals("Le lot loin doit avoir 40 restants", 40, lotLoinApres.getQuantite());
     }
-
-    // ==================== Méthodes utilitaires ====================
 
     private Medicament creerMedicamentEnBase(String nom, String principeActif) throws SQLException {
         Medicament m = new Medicament();
