@@ -7,11 +7,11 @@
 
     <groupId>com.pharmacie</groupId>
     <artifactId>dauphine-pharmacie</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>1.0</version>
     <packaging>jar</packaging>
 
     <name>Dauphine Pharmacie</name>
-    <description>Projet M1 - Gestion de pharmacie en Java avec JavaFX</description>
+    <description>Projet M1 - Gestion de pharmacie</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
