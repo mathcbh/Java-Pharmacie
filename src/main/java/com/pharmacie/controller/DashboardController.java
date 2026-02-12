@@ -323,7 +323,9 @@ public class DashboardController {
                 }
             };
         }
-        dashboardBuilder.construire(contentArea, onRapportPDF);
+        Utilisateur utilisateur = sessionManager.getUtilisateur();
+        String prenom = (utilisateur != null) ? utilisateur.getPrenom() : null;
+        dashboardBuilder.construire(contentArea, onRapportPDF, prenom);
         configurerClicsWidgets();
         chargerDashboardDonnees();
         DashboardContentBuilder.animerContenu(contentArea);

@@ -44,10 +44,10 @@ public class DashboardContentBuilder {
     private Label alerteStockLabel;
     private Label alertePeremptionLabel;
 
-    public void construire(VBox contentArea, EventHandler<ActionEvent> onRapportPDF) {
+    public void construire(VBox contentArea, EventHandler<ActionEvent> onRapportPDF, String prenomUtilisateur) {
         contentArea.getChildren().clear();
 
-        VBox header = creerEntete(onRapportPDF);
+        VBox header = creerEntete(onRapportPDF, prenomUtilisateur);
         HBox widgetsRow = creerLigneWidgets();
         GridPane chartsGrid = creerGrilleGraphiques();
         GridPane dataGrid = creerGrilleDonnees();
@@ -57,11 +57,14 @@ public class DashboardContentBuilder {
 
     // ========== HEADER ==========
 
-    private VBox creerEntete(EventHandler<ActionEvent> onRapportPDF) {
+    private VBox creerEntete(EventHandler<ActionEvent> onRapportPDF, String prenomUtilisateur) {
         VBox header = new VBox(5);
         header.getStyleClass().add("page-header");
 
-        Label title = new Label("Bienvenue sur Dauphine Pharmacie");
+        String salutation = (prenomUtilisateur != null && !prenomUtilisateur.isEmpty())
+            ? "Bonjour " + prenomUtilisateur + ", bienvenue sur Dauphine Pharmacie"
+            : "Bienvenue sur Dauphine Pharmacie";
+        Label title = new Label(salutation);
         title.getStyleClass().add("page-title");
 
         Label subtitle = new Label("Gestion de pharmacie - Vue d'ensemble");
