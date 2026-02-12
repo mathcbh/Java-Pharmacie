@@ -86,7 +86,7 @@ public class WidgetCard extends HBox {
         return new WidgetCard(
             IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.pilule(), color), 24),
             String.valueOf(count),
-            "Medicaments",
+            "Médicaments",
             color
         );
     }
@@ -126,7 +126,7 @@ public class WidgetCard extends HBox {
         return new WidgetCard(
             IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.calendrier(), color), 24),
             String.valueOf(count),
-            "Peremption proche",
+            "Péremption proche",
             color
         );
     }
