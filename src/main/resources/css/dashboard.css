@@ -177,6 +177,9 @@
 .drawer-item {
     -fx-padding: 12 16;
     -fx-background-radius: 10;
+    -fx-border-color: transparent;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
     -fx-cursor: hand;
     -fx-alignment: center-left;
 }
@@ -212,6 +215,7 @@
 .drawer-item.selected .icon {
     -fx-text-fill: -color-accent;
 }
+
 
 .drawer-footer {
     -fx-padding: 20;
@@ -287,6 +291,9 @@
     -fx-font-size: 13px;
     -fx-font-weight: 500;
     -fx-background-radius: 10;
+    -fx-border-color: transparent;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
     -fx-padding: 10 14;
     -fx-cursor: hand;
 }
@@ -638,6 +645,7 @@
 .text-field, .password-field, .text-area {
     -fx-background-color: -color-bg-primary;
     -fx-border-color: -color-border-strong;
+    -fx-border-width: 1;
     -fx-border-radius: 10;
     -fx-background-radius: 10;
     -fx-padding: 12 16;
@@ -646,7 +654,6 @@
 
 .text-field:focused, .password-field:focused, .text-area:focused {
     -fx-border-color: -color-accent;
-    -fx-border-width: 2;
     -fx-effect: dropshadow(gaussian, -color-focus-ring, 12, 0, 0, 0);
 }
 
@@ -659,12 +666,12 @@
 .text-field.search-field:focused {
     -fx-background-color: -color-bg-primary;
     -fx-border-color: -color-accent;
-    -fx-border-width: 2;
 }
 
 .combo-box {
     -fx-background-color: -color-bg-primary;
     -fx-border-color: -color-border-strong;
+    -fx-border-width: 1;
     -fx-border-radius: 10;
     -fx-background-radius: 10;
 }
@@ -703,6 +710,7 @@
 .spinner {
     -fx-background-color: -color-bg-primary;
     -fx-border-color: -color-border-strong;
+    -fx-border-width: 1;
     -fx-border-radius: 10;
     -fx-background-radius: 10;
 }
@@ -848,7 +856,6 @@
 .login-input:focused {
     -fx-background-color: -color-bg-primary;
     -fx-border-color: -color-accent;
-    -fx-border-width: 2;
     -fx-effect: dropshadow(gaussian, -color-focus-ring, 16, 0, 0, 0);
 }
 
@@ -1536,15 +1543,12 @@
 
 .button:focused {
     -fx-border-color: -color-accent;
-    -fx-border-width: 2;
-    -fx-border-radius: 8;
     -fx-effect: dropshadow(gaussian, -color-focus-ring, 4, 0, 0, 0);
 }
 
 .spinner:focused,
 .date-picker:focused {
     -fx-border-color: -color-accent;
-    -fx-border-width: 1.5;
 }
 
 /* ========== VALIDATION (Idea 5) ========== */
@@ -1559,7 +1563,6 @@
 .combo-box.invalid,
 .spinner.invalid {
     -fx-border-color: -color-danger;
-    -fx-border-width: 2;
 }
 
 /* ========== TOAST / SNACKBAR (Idea 2) ========== */
@@ -1766,6 +1769,8 @@
 .sidebar-toggle-btn {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
     -fx-padding: 6;
     -fx-background-radius: 8;
     -fx-cursor: hand;
@@ -1781,6 +1786,7 @@
     -fx-background-color: -color-bg-secondary;
     -fx-background-radius: 10;
     -fx-border-color: transparent;
+    -fx-border-width: 1;
     -fx-border-radius: 10;
     -fx-padding: 0 8 0 0;
     -fx-min-height: 40;
@@ -1791,7 +1797,6 @@
 .search-field-wrapper:focused-within {
     -fx-background-color: -color-bg-primary;
     -fx-border-color: -color-accent;
-    -fx-border-width: 2;
 }
 
 .search-icon-pane {

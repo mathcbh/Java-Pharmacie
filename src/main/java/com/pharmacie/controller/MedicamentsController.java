@@ -295,7 +295,7 @@ public class MedicamentsController {
                             public void run() {
                                 setToolbarDisabled(false);
                                 chargerDonnees();
-                                AlerteUtils.afficherSucces("Médicament modifié avec succès!");
+                                AlerteUtils.afficherSucces("Médicament modifié avec succès !");
                             }
                         });
                     } catch (final DroitsInsuffisantsException e) {
