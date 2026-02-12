@@ -65,6 +65,8 @@ public class DashboardController {
     // Drawer elements
     @FXML private BorderPane rootContainer;
     @FXML private VBox drawer;
+    @FXML private VBox drawerHeader;
+    @FXML private VBox drawerSearch;
     @FXML private Button sidebarToggleBtn;
     @FXML private Label logoIcon;
     @FXML private VBox logoTextContainer;
@@ -140,6 +142,10 @@ public class DashboardController {
         configurerRecherche();
         afficherDashboardContent();
         chargerAlertes();
+
+        // Aligner la hauteur du drawer-header sur celle du navbar
+        drawerHeader.minHeightProperty().bind(navbar.heightProperty());
+        drawerHeader.maxHeightProperty().bind(navbar.heightProperty());
 
         // Setup toast container - wrap root in StackPane if needed
         Platform.runLater(new Runnable() {
@@ -615,7 +621,7 @@ public class DashboardController {
             drawer.getStyleClass().add("collapsed");
             cacherNoeud(logoTextContainer);
             cacherNoeud(logoIcon);
-            cacherNoeud(searchField);
+            cacherNoeud(drawerSearch);
             cacherNoeud(sectionPrincipal);
             cacherNoeud(sectionGestion);
             cacherNoeud(sectionAdmin);
@@ -636,7 +642,7 @@ public class DashboardController {
                     drawer.getStyleClass().remove("collapsed");
                     restaurerNoeud(logoTextContainer);
                     restaurerNoeud(logoIcon);
-                    restaurerNoeud(searchField);
+                    restaurerNoeud(drawerSearch);
                     restaurerNoeud(sectionPrincipal);
                     restaurerNoeud(sectionGestion);
                     restaurerNoeud(sectionAdmin);

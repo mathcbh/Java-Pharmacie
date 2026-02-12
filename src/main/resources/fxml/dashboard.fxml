@@ -21,7 +21,7 @@
     <left>
         <VBox fx:id="drawer" id="drawer">
             <!-- Header -->
-            <VBox styleClass="drawer-header" spacing="12">
+            <VBox fx:id="drawerHeader" styleClass="drawer-header">
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <Button fx:id="sidebarToggleBtn" styleClass="sidebar-toggle-btn">
                         <tooltip><Tooltip text="Replier/Déplier le menu"/></tooltip>
@@ -32,12 +32,14 @@
                         <Label text="Pharmacie" styleClass="drawer-subtitle"/>
                     </VBox>
                 </HBox>
+            </VBox>
+            <VBox fx:id="drawerSearch" styleClass="drawer-search">
                 <TextField fx:id="searchField" promptText="Rechercher..." styleClass="search-field"/>
             </VBox>
 
             <!-- Menu -->
             <ScrollPane fitToWidth="true" styleClass="drawer-menu-scroll" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
-                <VBox fx:id="menuContainer" styleClass="drawer-menu" spacing="2">
+                <VBox fx:id="menuContainer" styleClass="drawer-menu" spacing="4">
 
                     <Label fx:id="sectionPrincipal" text="PRINCIPAL" styleClass="drawer-section-title"/>
                     <Button fx:id="btnDashboard" text="Dashboard" styleClass="drawer-item"

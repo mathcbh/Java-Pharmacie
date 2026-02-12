@@ -106,19 +106,24 @@ public class SearchField extends HBox {
         if (textField.getParent() == null) return null;
 
         javafx.scene.Parent parent = textField.getParent();
-        SearchField searchField = new SearchField(textField);
+
+        // Sauvegarder l'index AVANT de creer le SearchField,
+        // car le constructeur retire le TextField de son parent
+        int index = -1;
         if (parent instanceof HBox) {
-            HBox hbox = (HBox) parent;
-            int index = hbox.getChildren().indexOf(textField);
-            if (index >= 0) {
-                hbox.getChildren().set(index, searchField);
-                HBox.setHgrow(searchField, Priority.SOMETIMES);
-            }
+            index = ((HBox) parent).getChildren().indexOf(textField);
         } else if (parent instanceof javafx.scene.layout.VBox) {
-            javafx.scene.layout.VBox vbox = (javafx.scene.layout.VBox) parent;
-            int index = vbox.getChildren().indexOf(textField);
-            if (index >= 0) {
-                vbox.getChildren().set(index, searchField);
+            index = ((javafx.scene.layout.VBox) parent).getChildren().indexOf(textField);
+        }
+
+        SearchField searchField = new SearchField(textField);
+
+        if (index >= 0) {
+            if (parent instanceof HBox) {
+                ((HBox) parent).getChildren().add(index, searchField);
+                HBox.setHgrow(searchField, Priority.SOMETIMES);
+            } else if (parent instanceof javafx.scene.layout.VBox) {
+                ((javafx.scene.layout.VBox) parent).getChildren().add(index, searchField);
             }
         }
 
