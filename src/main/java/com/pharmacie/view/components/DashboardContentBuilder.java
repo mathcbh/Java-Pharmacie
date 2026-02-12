@@ -53,6 +53,16 @@ public class DashboardContentBuilder {
         GridPane dataGrid = creerGrilleDonnees();
 
         contentArea.getChildren().addAll(header, widgetsRow, chartsGrid, dataGrid);
+
+        activerCacheGPU(widgetsRow);
+        activerCacheGPU(chartsGrid);
+        activerCacheGPU(dataGrid);
+    }
+
+    /** Active le cache GPU sur un noeud pour éviter le re-rendu pendant le scroll. */
+    private static void activerCacheGPU(javafx.scene.Node noeud) {
+        noeud.setCache(true);
+        noeud.setCacheHint(javafx.scene.CacheHint.SPEED);
     }
 
     private VBox creerEntete(EventHandler<ActionEvent> onRapportPDF, String prenomUtilisateur) {

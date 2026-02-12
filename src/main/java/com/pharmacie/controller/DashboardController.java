@@ -593,10 +593,16 @@ public class DashboardController {
         if (drawer == null) {
             return;
         }
-        Rectangle clip = new Rectangle();
-        clip.widthProperty().bind(drawer.widthProperty());
-        clip.heightProperty().bind(drawer.heightProperty());
+        Rectangle clip = new Rectangle(SIDEBAR_EXPANDED_WIDTH, 800);
         drawer.setClip(clip);
+        drawer.layoutBoundsProperty().addListener(new ChangeListener<javafx.geometry.Bounds>() {
+            @Override
+            public void changed(ObservableValue<? extends javafx.geometry.Bounds> obs,
+                                javafx.geometry.Bounds ancien, javafx.geometry.Bounds nouveau) {
+                clip.setWidth(nouveau.getWidth());
+                clip.setHeight(nouveau.getHeight());
+            }
+        });
     }
 
     /**

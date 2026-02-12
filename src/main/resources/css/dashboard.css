@@ -548,7 +548,7 @@
     -fx-background-insets: 0, 3;
     -fx-background-radius: 8;
     -fx-padding: 6;
-    -fx-effect: dropshadow(gaussian, rgba(5, 150, 105, 0.3), 4, 0, 0, 1);
+    -fx-effect: none;
 }
 
 .default-color1.chart-line-symbol {

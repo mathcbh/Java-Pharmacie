@@ -102,7 +102,7 @@
                         <option>javafx.graphics/com.sun.glass.ui=ALL-UNNAMED</option>
                         <option>--enable-native-access=javafx.graphics</option>
                         <option>--enable-native-access=ALL-UNNAMED</option>
-                        <option>-Dprism.order=metal,es2,sw</option>
+                        <option>-Dprism.order=mtl,es2,sw</option>
                         <option>-Dprism.forceGPU=true</option>
                         <option>-Dprism.lcdtext=false</option>
                         <option>-Xmx2g</option>
