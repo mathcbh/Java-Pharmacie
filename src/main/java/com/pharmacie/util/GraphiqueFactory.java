@@ -25,7 +25,7 @@ public class GraphiqueFactory {
         LineChart<String, Number> chart = new LineChart<String, Number>(xAxis, yAxis);
         chart.setTitle(title);
         chart.setLegendVisible(false);
-        chart.setAnimated(true);
+        chart.setAnimated(false);
 
         XYChart.Series<String, Number> series = new XYChart.Series<String, Number>();
         series.setName("Données");
@@ -53,7 +53,7 @@ public class GraphiqueFactory {
         PieChart chart = new PieChart();
         chart.setTitle(title);
         chart.setLegendVisible(true);
-        chart.setAnimated(true);
+        chart.setAnimated(false);
 
         for (Map.Entry<String, Number> entry : data.entrySet()) {
             String label = entry.getKey();
@@ -82,7 +82,7 @@ public class GraphiqueFactory {
         BarChart<String, Number> chart = new BarChart<String, Number>(xAxis, yAxis);
         chart.setTitle(title);
         chart.setLegendVisible(false);
-        chart.setAnimated(true);
+        chart.setAnimated(false);
 
         XYChart.Series<String, Number> series = new XYChart.Series<String, Number>();
         series.setName("Données");

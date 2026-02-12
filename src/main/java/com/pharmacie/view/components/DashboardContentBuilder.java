@@ -193,6 +193,7 @@ public class DashboardContentBuilder {
         chart.setPrefHeight(280);
         chart.setMinHeight(280);
         chart.getStyleClass().add("chart");
+        chart.setAnimated(false);
 
         ventesSeries = new XYChart.Series<String, Number>();
         chart.getData().add(ventesSeries);
@@ -214,6 +215,7 @@ public class DashboardContentBuilder {
         chart.setPrefHeight(280);
         chart.setMinHeight(280);
         chart.getStyleClass().add("chart");
+        chart.setAnimated(false);
         chart.setCategoryGap(20);
         chart.setBarGap(3);
 
@@ -226,6 +228,7 @@ public class DashboardContentBuilder {
         PieChart chart = new PieChart();
         chart.setPrefHeight(250);
         chart.getStyleClass().add("chart");
+        chart.setAnimated(false);
         return chart;
     }
 
