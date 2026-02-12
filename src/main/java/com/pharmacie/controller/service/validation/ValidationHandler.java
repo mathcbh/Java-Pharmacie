@@ -6,7 +6,7 @@ import com.pharmacie.exception.StockInsuffisantException;
 import com.pharmacie.model.Stock;
 
 /**
- * Base de la chaîne de responsabilité (CoR) pour la validation des ventes.
+ * Base de la chaîne de responsabilité pour la validation des ventes.
  */
 public abstract class ValidationHandler {
 

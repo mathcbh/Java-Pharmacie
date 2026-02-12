@@ -58,18 +58,15 @@ public class Toast extends HBox {
         setPrefHeight(TOAST_HEIGHT);
         setMaxWidth(Region.USE_PREF_SIZE);
 
-        // Icone coloree
         Label iconeLabel = new Label(type.getIcone());
         iconeLabel.getStyleClass().addAll("toast-icone", type.getStyleClass());
         iconeLabel.setMinSize(22, 22);
         iconeLabel.setMaxSize(22, 22);
         iconeLabel.setAlignment(Pos.CENTER);
 
-        // Message
         Label messageLabel = new Label(message);
         messageLabel.getStyleClass().add("toast-message");
 
-        // Bouton fermer
         Label closeBtn = new Label("\u2715");
         closeBtn.getStyleClass().add("toast-close");
         final Toast self = this;
@@ -82,7 +79,6 @@ public class Toast extends HBox {
 
         getChildren().addAll(iconeLabel, messageLabel, closeBtn);
 
-        // Auto-dismiss
         PauseTransition pause = new PauseTransition(Duration.seconds(durationSeconds));
         pause.setOnFinished(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
             @Override
@@ -128,7 +124,6 @@ public class Toast extends HBox {
         StackPane.setAlignment(toast, Pos.BOTTOM_RIGHT);
         StackPane.setMargin(toast, new javafx.geometry.Insets(0, 20, 20, 0));
 
-        // Remove oldest if too many
         while (activeToasts.size() >= MAX_VISIBLE) {
             masquer(activeToasts.get(0));
         }
@@ -153,11 +148,8 @@ public class Toast extends HBox {
         slideIn.play();
     }
 
-    // ========== PUBLIC API ==========
-
     private static StackPane defaultContainer;
 
-    /** Doit etre appele une fois au demarrage du dashboard. */
     public static void definirConteneurParDefaut(StackPane container) {
         defaultContainer = container;
     }

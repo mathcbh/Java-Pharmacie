@@ -7,7 +7,6 @@ import com.pharmacie.model.Stock;
 
 /**
  * Rejette la vente si le lot a une quantité <= 0.
- * NB: la vérification agrégée (quantité totale vs demandée) est dans VenteService.validerPanier().
  */
 public class StockHandler extends ValidationHandler {
 

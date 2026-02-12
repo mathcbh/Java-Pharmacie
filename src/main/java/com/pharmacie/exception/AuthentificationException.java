@@ -1,7 +1,7 @@
 package com.pharmacie.exception;
 
 /**
- * Exception lanc\u00e9e lorsque l'authentification \u00e9choue (login ou mot de passe incorrect).
+ * Exception lancée lorsque l'authentification échoue.
  */
 public class AuthentificationException extends PharmacieException {
 

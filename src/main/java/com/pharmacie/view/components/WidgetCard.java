@@ -10,8 +10,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
- * WidgetCard component - Design moderne avec icône colorée.
- * Layout: [Icon Box] [Value + Label]
+ * WidgetCard component.
  */
 public class WidgetCard extends HBox {
 
@@ -78,8 +77,6 @@ public class WidgetCard extends HBox {
     public void setText(String text) {
         textLabel.setText(text);
     }
-
-    // ========== Factory methods avec couleurs distinctes ==========
 
     public static WidgetCard medicaments(int count) {
         String color = "#6366F1"; // Indigo

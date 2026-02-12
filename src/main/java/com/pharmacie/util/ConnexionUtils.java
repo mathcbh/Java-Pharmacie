@@ -5,7 +5,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-/** Singleton de connexion SQLite. Active PRAGMA foreign_keys = ON. */
+/** Singleton de connexion SQLite. */
 public class ConnexionUtils {
 
     private static ConnexionUtils instance;

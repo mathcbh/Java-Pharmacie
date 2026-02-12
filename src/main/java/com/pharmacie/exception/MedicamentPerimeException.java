@@ -1,7 +1,7 @@
 package com.pharmacie.exception;
 
 /**
- * Exception lanc\u00e9e lorsqu'une vente est impossible car le m\u00e9dicament est p\u00e9rim\u00e9.
+ * Exception lancée lorsqu'une vente est impossible car le médicament est périmé
  */
 public class MedicamentPerimeException extends PharmacieException {
 
