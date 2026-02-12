@@ -55,8 +55,6 @@ public class DashboardContentBuilder {
         contentArea.getChildren().addAll(header, widgetsRow, chartsGrid, dataGrid);
     }
 
-    // ========== HEADER ==========
-
     private VBox creerEntete(EventHandler<ActionEvent> onRapportPDF, String prenomUtilisateur) {
         VBox header = new VBox(5);
         header.getStyleClass().add("page-header");
@@ -89,8 +87,6 @@ public class DashboardContentBuilder {
         return header;
     }
 
-    // ========== WIDGETS ROW ==========
-
     private HBox creerLigneWidgets() {
         HBox row = new HBox(20);
         row.getStyleClass().add("widgets-row");
@@ -108,8 +104,6 @@ public class DashboardContentBuilder {
         row.getChildren().addAll(medicamentsWidget, ventesWidget, stockWidget, peremptionWidget);
         return row;
     }
-
-    // ========== CHARTS GRID ==========
 
     private GridPane creerGrilleGraphiques() {
         GridPane grid = new GridPane();
@@ -132,8 +126,6 @@ public class DashboardContentBuilder {
         grid.getChildren().addAll(ventesTile, topTile);
         return grid;
     }
-
-    // ========== DATA GRID ==========
 
     private GridPane creerGrilleDonnees() {
         GridPane grid = new GridPane();
@@ -186,8 +178,6 @@ public class DashboardContentBuilder {
         return grid;
     }
 
-    // ========== CHARTS ==========
-
     private LineChart<String, Number> creerGraphiqueVentes() {
         ventesXAxis = new CategoryAxis();
         ventesXAxis.setAutoRanging(false);
@@ -238,8 +228,6 @@ public class DashboardContentBuilder {
         chart.getStyleClass().add("chart");
         return chart;
     }
-
-    // ========== APPLICATION DES DONNÉES ==========
 
     public static class NomValeur {
         private final String name;
@@ -379,8 +367,6 @@ public class DashboardContentBuilder {
         }
     }
 
-    // ========== UTILITAIRES ==========
-
     /** Fondu d'apparition (160ms). */
     public static void animerContenu(javafx.scene.Parent view) {
         try {
@@ -408,8 +394,6 @@ public class DashboardContentBuilder {
         }
         return t.substring(0, max - 3) + "...";
     }
-
-    // ========== ACCESSEURS ==========
 
     public WidgetCard getMedicamentsWidget() {
         return medicamentsWidget;

@@ -4,7 +4,7 @@ import com.pharmacie.controller.service.MedicamentService;
 import com.pharmacie.controller.service.VenteService;
 import com.pharmacie.model.LigneVente;
 import com.pharmacie.view.components.ActionButtonCell;
-import com.pharmacie.view.components.BooleanOuiNonCellFactory;
+import com.pharmacie.view.components.BooleanCellFactory;
 import com.pharmacie.view.components.CurrencyCellFactory;
 import com.pharmacie.view.components.DateCellFactory;
 import com.pharmacie.view.components.DoubleClickRowFactory;
@@ -204,7 +204,7 @@ public class VentesController {
             }
         }));
 
-        histOrdonnanceCol.setCellValueFactory(new BooleanOuiNonCellFactory<Vente>(new BooleanOuiNonCellFactory.ExtracteurBooleen<Vente>() {
+        histOrdonnanceCol.setCellValueFactory(new BooleanCellFactory<Vente>(new BooleanCellFactory.ExtracteurBooleen<Vente>() {
             @Override
             public boolean extraire(Vente v) {
                 return v.isSurOrdonnance();

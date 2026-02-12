@@ -1,7 +1,7 @@
 package com.pharmacie.controller;
 
 import com.pharmacie.controller.service.MedicamentService;
-import com.pharmacie.view.components.BooleanOuiNonCellFactory;
+import com.pharmacie.view.components.BooleanCellFactory;
 import com.pharmacie.view.components.CurrencyCellFactory;
 import com.pharmacie.view.components.DoubleClickRowFactory;
 import com.pharmacie.view.components.PermissionHelper;
@@ -103,7 +103,7 @@ public class MedicamentsController {
             }
         }));
 
-        ordonnanceCol.setCellValueFactory(new BooleanOuiNonCellFactory<Medicament>(new BooleanOuiNonCellFactory.ExtracteurBooleen<Medicament>() {
+        ordonnanceCol.setCellValueFactory(new BooleanCellFactory<Medicament>(new BooleanCellFactory.ExtracteurBooleen<Medicament>() {
             @Override
             public boolean extraire(Medicament m) {
                 return m.isNecessiteOrdonnance();

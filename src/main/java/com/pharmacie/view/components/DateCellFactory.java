@@ -10,7 +10,7 @@ import java.util.Date;
 
 /**
  * Cell value factory pour afficher une date formatée.
- * Crée une instance locale de SimpleDateFormat (thread-safety).
+ * Crée une instance locale de SimpleDateFormat.
  *
  * @param <S> le type de la ligne du tableau
  */

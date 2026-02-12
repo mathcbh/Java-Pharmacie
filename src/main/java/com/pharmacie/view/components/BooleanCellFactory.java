@@ -10,7 +10,7 @@ import javafx.util.Callback;
  *
  * @param <S> le type de la ligne du tableau
  */
-public class BooleanOuiNonCellFactory<S> implements Callback<TableColumn.CellDataFeatures<S, String>, ObservableValue<String>> {
+public class BooleanCellFactory<S> implements Callback<TableColumn.CellDataFeatures<S, String>, ObservableValue<String>> {
 
     private final ExtracteurBooleen<S> extractor;
 
@@ -18,7 +18,7 @@ public class BooleanOuiNonCellFactory<S> implements Callback<TableColumn.CellDat
         boolean extraire(S item);
     }
 
-    public BooleanOuiNonCellFactory(ExtracteurBooleen<S> extractor) {
+    public BooleanCellFactory(ExtracteurBooleen<S> extractor) {
         this.extractor = extractor;
     }
 

@@ -7,7 +7,6 @@ import javafx.scene.layout.VBox;
 
 /**
  * Carte blanche générique pour contenir des graphiques, tableaux, etc.
- * Inspirée de DashboardFx Tile component.
  */
 public class DashboardTile extends VBox {
 
