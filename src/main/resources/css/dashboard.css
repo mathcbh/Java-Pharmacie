@@ -1560,40 +1560,50 @@
 /* ========== TOAST / SNACKBAR (Idea 2) ========== */
 
 .toast {
-    -fx-background-color: -color-text-primary;
-    -fx-background-radius: 8;
-    -fx-padding: 12 20;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 12, 0, 0, 4);
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-padding: 0 14 0 10;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 16, 0, 0, 4);
+    -fx-border-color: rgba(0,0,0,0.06);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
 }
 
-.toast-success {
-    -fx-background-color: -color-success;
+.toast-icone {
+    -fx-background-radius: 100;
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-text-fill: white;
+    -fx-alignment: center;
 }
 
-.toast-info {
-    -fx-background-color: -color-indigo;
+.toast-icone.toast-success {
+    -fx-background-color: #34c759;
 }
 
-.toast-warning {
-    -fx-background-color: -color-warning;
+.toast-icone.toast-info {
+    -fx-background-color: #007aff;
+}
+
+.toast-icone.toast-warning {
+    -fx-background-color: #ff9500;
 }
 
 .toast-message {
-    -fx-text-fill: white;
+    -fx-text-fill: #1d1d1f;
     -fx-font-size: 13px;
     -fx-font-weight: 500;
 }
 
 .toast-close {
-    -fx-background-color: transparent;
-    -fx-text-fill: rgba(255,255,255,0.8);
-    -fx-font-size: 14px;
+    -fx-text-fill: #8e8e93;
+    -fx-font-size: 11px;
     -fx-cursor: hand;
-    -fx-padding: 0 0 0 8;
+    -fx-padding: 4;
 }
 
 .toast-close:hover {
-    -fx-text-fill: white;
+    -fx-text-fill: #1d1d1f;
 }
 
 /* ========== EMPTY STATE (Idea 7) ========== */

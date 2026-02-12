@@ -69,8 +69,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
         principeField.setPromptText("Ex: Paracétamol");
 
         formeCombo = new ComboBox<String>();
-        formeCombo.setEditable(true);
-        formeCombo.setPromptText("Sélectionner ou saisir...");
+        formeCombo.setPromptText("Sélectionner...");
         formeCombo.setPrefWidth(250);
         formeCombo.getItems().addAll(
             "Comprimé", "Comprimé effervescent", "Comprimé enrobé",
@@ -136,7 +135,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
 
         nomField.textProperty().addListener(validationListener);
         principeField.textProperty().addListener(validationListener);
-        formeCombo.getEditor().textProperty().addListener(validationListener);
+        formeCombo.valueProperty().addListener(validationListener);
         dosageValeurField.textProperty().addListener(validationListener);
         prixField.textProperty().addListener(validationListener);
 
@@ -164,7 +163,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
     private void validerFormulaire(Button saveButton) {
         boolean valid = !nomField.getText().trim().isEmpty()
             && !principeField.getText().trim().isEmpty()
-            && !(formeCombo.getEditor().getText() == null || formeCombo.getEditor().getText().trim().isEmpty())
+            && formeCombo.getValue() != null && !formeCombo.getValue().trim().isEmpty()
             && estDosageValide(dosageValeurField.getText())
             && ValidationUtils.estPrixValide(prixField.getText());
 
@@ -204,7 +203,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
         }
         m.setNomCommercial(nomField.getText().trim());
         m.setPrincipeActif(principeField.getText().trim());
-        m.setFormeGalenique(formeCombo.getEditor().getText().trim());
+        m.setFormeGalenique(formeCombo.getValue().trim());
         m.setDosage(dosageValeurField.getText().trim() + dosageUniteCombo.getValue());
         m.setPrixPublic(ValidationUtils.extrairePrix(prixField.getText()));
         m.setNecessiteOrdonnance(ordonnanceCheck.isSelected());

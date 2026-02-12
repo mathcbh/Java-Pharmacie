@@ -5,15 +5,12 @@ import javafx.animation.PauseTransition;
 import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
 import java.util.ArrayList;
@@ -27,47 +24,63 @@ import java.util.List;
 public class Toast extends HBox {
 
     private static final int MAX_VISIBLE = 3;
+    private static final double TOAST_HEIGHT = 40;
+    private static final double TOAST_GAP = 8;
     private static final List<Toast> activeToasts = new ArrayList<Toast>();
 
     public enum Type {
-        SUCCESS("toast-success"),
-        INFO("toast-info"),
-        WARNING("toast-warning");
+        SUCCESS("toast-success", "\u2713"),
+        INFO("toast-info", "i"),
+        WARNING("toast-warning", "!");
 
         private final String styleClass;
+        private final String icone;
 
-        Type(String styleClass) {
+        Type(String styleClass, String icone) {
             this.styleClass = styleClass;
+            this.icone = icone;
         }
 
         public String getStyleClass() {
             return styleClass;
         }
+
+        public String getIcone() {
+            return icone;
+        }
     }
 
     private Toast(String message, Type type, double durationSeconds) {
-        getStyleClass().addAll("toast", type.getStyleClass());
+        getStyleClass().add("toast");
         setAlignment(Pos.CENTER_LEFT);
-        setSpacing(12);
-        setMaxWidth(400);
-        setMinWidth(250);
+        setSpacing(10);
+        setMaxHeight(Region.USE_PREF_SIZE);
+        setPrefHeight(TOAST_HEIGHT);
+        setMaxWidth(Region.USE_PREF_SIZE);
 
+        // Icone coloree
+        Label iconeLabel = new Label(type.getIcone());
+        iconeLabel.getStyleClass().addAll("toast-icone", type.getStyleClass());
+        iconeLabel.setMinSize(22, 22);
+        iconeLabel.setMaxSize(22, 22);
+        iconeLabel.setAlignment(Pos.CENTER);
+
+        // Message
         Label messageLabel = new Label(message);
         messageLabel.getStyleClass().add("toast-message");
-        messageLabel.setWrapText(true);
-        HBox.setHgrow(messageLabel, Priority.ALWAYS);
 
-        Button closeBtn = new Button("\u00D7");
+        // Bouton fermer
+        Label closeBtn = new Label("\u2715");
         closeBtn.getStyleClass().add("toast-close");
         final Toast self = this;
-        closeBtn.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
+        closeBtn.setOnMouseClicked(new javafx.event.EventHandler<javafx.scene.input.MouseEvent>() {
             @Override
-            public void handle(javafx.event.ActionEvent e) {
+            public void handle(javafx.scene.input.MouseEvent e) {
                 masquer(self);
             }
         });
 
-        getChildren().addAll(messageLabel, closeBtn);
+        getChildren().addAll(iconeLabel, messageLabel, closeBtn);
 
         // Auto-dismiss
         PauseTransition pause = new PauseTransition(Duration.seconds(durationSeconds));
@@ -81,6 +94,7 @@ public class Toast extends HBox {
     }
 
     private static void masquer(final Toast toast) {
+        if (!activeToasts.contains(toast)) return;
         FadeTransition fade = new FadeTransition(Duration.millis(200), toast);
         fade.setToValue(0);
         fade.setOnFinished(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
@@ -99,7 +113,7 @@ public class Toast extends HBox {
     private static void repositionnerToasts() {
         int index = 0;
         for (Toast toast : activeToasts) {
-            double targetY = -(12 + index * 56);
+            double targetY = -(index * (TOAST_HEIGHT + TOAST_GAP));
             TranslateTransition move = new TranslateTransition(Duration.millis(150), toast);
             move.setToY(targetY);
             move.play();
@@ -112,14 +126,14 @@ public class Toast extends HBox {
 
         final Toast toast = new Toast(message, type, seconds);
         StackPane.setAlignment(toast, Pos.BOTTOM_RIGHT);
-        StackPane.setMargin(toast, new javafx.geometry.Insets(0, 24, 24, 0));
+        StackPane.setMargin(toast, new javafx.geometry.Insets(0, 20, 20, 0));
 
         // Remove oldest if too many
         while (activeToasts.size() >= MAX_VISIBLE) {
             masquer(activeToasts.get(0));
         }
 
-        double offsetY = -(activeToasts.size() * 56);
+        double offsetY = -(activeToasts.size() * (TOAST_HEIGHT + TOAST_GAP));
         toast.setTranslateY(offsetY);
         toast.setOpacity(0);
 
@@ -127,12 +141,12 @@ public class Toast extends HBox {
         container.getChildren().add(toast);
 
         // Slide in + fade in
-        FadeTransition fadeIn = new FadeTransition(Duration.millis(200), toast);
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(250), toast);
         fadeIn.setFromValue(0);
         fadeIn.setToValue(1);
 
-        TranslateTransition slideIn = new TranslateTransition(Duration.millis(200), toast);
-        slideIn.setFromX(50);
+        TranslateTransition slideIn = new TranslateTransition(Duration.millis(250), toast);
+        slideIn.setFromX(30);
         slideIn.setToX(0);
 
         fadeIn.play();
