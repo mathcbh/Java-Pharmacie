@@ -755,8 +755,8 @@ public class DashboardController {
     @FXML
     private void handleDeconnexion() {
         boolean confirm = AlerteUtils.confirmer(
-                "Deconnexion",
-                "Etes-vous sur de vouloir vous deconnecter ?\nToute donnee non sauvegardee sera perdue.");
+                "Déconnexion",
+                "Êtes-vous sur de vouloir vous déconnecter ?\nToute donnée non sauvegardée sera perdue.");
         if (!confirm) return;
 
         executor.shutdownNow();
