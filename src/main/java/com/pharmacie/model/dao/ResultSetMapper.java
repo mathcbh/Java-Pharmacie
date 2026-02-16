@@ -28,7 +28,7 @@ public class ResultSetMapper {
             rs.getString("forme_galenique"),
             rs.getString("dosage"),
             rs.getDouble("prix_public"),
-            rs.getInt("necessite_ordonnance") == 1
+            rs.getBoolean("necessite_ordonnance")
         );
     }
 
@@ -71,7 +71,7 @@ public class ResultSetMapper {
                 rs.getInt("id"),
                 dateHeure,
                 rs.getDouble("montant_total"),
-                rs.getInt("sur_ordonnance") == 1
+                rs.getBoolean("sur_ordonnance")
             );
         } catch (ParseException e) {
             throw new SQLException("Erreur lors de la conversion de la date et heure", e);

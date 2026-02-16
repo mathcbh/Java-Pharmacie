@@ -20,12 +20,12 @@ public class VenteDao extends AbstractDao<Vente> {
     public boolean creer(Vente vente) throws SQLException {
         String sql = "INSERT INTO vente (date_heure, montant_total, sur_ordonnance) VALUES (?, ?, ?)";
 
-        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+        try (PreparedStatement stmt = connexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
 
             stmt.setString(1, formatDateHeure.format(vente.getDateHeure()));
             stmt.setDouble(2, vente.getMontantTotal());
-            stmt.setInt(3, vente.isSurOrdonnance() ? 1 : 0);
+            stmt.setBoolean(3, vente.isSurOrdonnance());
 
             int lignesAffectees = stmt.executeUpdate();
 
@@ -33,9 +33,7 @@ public class VenteDao extends AbstractDao<Vente> {
                 return false;
             }
 
-            // Récupérer l'ID généré avec last_insert_rowid() pour SQLite
-            try (Statement stmtId = connexion.createStatement();
-                 ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
+            try (ResultSet rsId = stmt.getGeneratedKeys()) {
                 if (rsId.next()) {
                     vente.setId(rsId.getInt(1));
                 }
@@ -83,7 +81,7 @@ public class VenteDao extends AbstractDao<Vente> {
 
             stmt.setString(1, formatDateHeure.format(vente.getDateHeure()));
             stmt.setDouble(2, vente.getMontantTotal());
-            stmt.setInt(3, vente.isSurOrdonnance() ? 1 : 0);
+            stmt.setBoolean(3, vente.isSurOrdonnance());
             stmt.setInt(4, vente.getId());
 
             int lignesAffectees = stmt.executeUpdate();

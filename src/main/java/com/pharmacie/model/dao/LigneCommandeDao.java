@@ -54,7 +54,7 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
                 rs.getString("forme_galenique"),
                 rs.getString("dosage"),
                 rs.getDouble("prix_public"),
-                rs.getInt("necessite_ordonnance") == 1
+                rs.getBoolean("necessite_ordonnance")
             );
 
             return new LigneCommande(
@@ -73,7 +73,7 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
     public boolean creer(LigneCommande ligneCommande) throws SQLException {
         String sql = "INSERT INTO ligne_commande (commande_id, medicament_id, quantite, prix_achat) VALUES (?, ?, ?, ?)";
 
-        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+        try (PreparedStatement stmt = connexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setInt(1, ligneCommande.getCommande().getId());
             stmt.setInt(2, ligneCommande.getMedicament().getId());
             stmt.setInt(3, ligneCommande.getQuantite());
@@ -85,9 +85,7 @@ public class LigneCommandeDao extends AbstractDao<LigneCommande> {
                 return false;
             }
 
-            // Récupérer l'ID généré avec last_insert_rowid() pour SQLite
-            try (Statement stmtId = connexion.createStatement();
-                 ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
+            try (ResultSet rsId = stmt.getGeneratedKeys()) {
                 if (rsId.next()) {
                     ligneCommande.setId(rsId.getInt(1));
                 }

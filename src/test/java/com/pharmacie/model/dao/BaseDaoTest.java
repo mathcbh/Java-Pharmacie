@@ -12,7 +12,7 @@ import java.sql.Statement;
 
 /**
  * Classe de base pour les tests DAO.
- * Configure une base de données SQLite en mémoire avant chaque test.
+ * Configure une base de données H2 en mémoire (mode PostgreSQL) avant chaque test.
  */
 public abstract class BaseDaoTest {
 
@@ -23,8 +23,8 @@ public abstract class BaseDaoTest {
         // Reset le singleton avant chaque test
         ConnexionUtils.reinitialiserPourTests();
 
-        // Créer une nouvelle connexion SQLite en mémoire
-        connexion = java.sql.DriverManager.getConnection("jdbc:sqlite::memory:");
+        // Créer une nouvelle connexion H2 en mémoire (mode PostgreSQL)
+        connexion = java.sql.DriverManager.getConnection("jdbc:h2:mem:;MODE=PostgreSQL");
 
         // Injecter la connexion de test dans le singleton
         ConnexionUtils.setConnexionPourTests(connexion);

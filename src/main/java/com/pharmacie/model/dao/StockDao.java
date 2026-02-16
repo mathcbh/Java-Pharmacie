@@ -28,7 +28,7 @@ public class StockDao extends AbstractDao<Stock> {
             rs.getString("forme_galenique"),
             rs.getString("dosage"),
             rs.getDouble("prix_public"),
-            rs.getInt("necessite_ordonnance") == 1
+            rs.getBoolean("necessite_ordonnance")
         );
 
         try {
@@ -49,7 +49,7 @@ public class StockDao extends AbstractDao<Stock> {
     public boolean creer(Stock stock) throws SQLException {
         String sql = "INSERT INTO stock (medicament_id, quantite, seuil_minimum, date_peremption) VALUES (?, ?, ?, ?)";
 
-        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+        try (PreparedStatement stmt = connexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setInt(1, stock.getMedicament().getId());
             stmt.setInt(2, stock.getQuantite());
             stmt.setInt(3, stock.getSeuilMinimum());
@@ -61,9 +61,7 @@ public class StockDao extends AbstractDao<Stock> {
                 return false;
             }
 
-            // Récupérer l'ID généré avec last_insert_rowid() pour SQLite
-            try (Statement stmtId = connexion.createStatement();
-                 ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
+            try (ResultSet rsId = stmt.getGeneratedKeys()) {
                 if (rsId.next()) {
                     stock.setId(rsId.getInt(1));
                 }
@@ -197,7 +195,7 @@ public class StockDao extends AbstractDao<Stock> {
                      "m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, m.dosage, m.prix_public, m.necessite_ordonnance " +
                      "FROM stock s " +
                      "INNER JOIN medicament m ON s.medicament_id = m.id " +
-                     "WHERE s.medicament_id = ? AND s.date_peremption > date('now') AND s.quantite > 0 " +
+                     "WHERE s.medicament_id = ? AND s.date_peremption > CURRENT_DATE AND s.quantite > 0 " +
                      "ORDER BY s.date_peremption ASC";
         List<Stock> stocks = new ArrayList<Stock>();
 
@@ -215,7 +213,7 @@ public class StockDao extends AbstractDao<Stock> {
     /** Quantité totale disponible (non périmée) pour un médicament. */
     public int getQuantiteTotaleDisponible(Integer medicamentId) throws SQLException {
         String sql = "SELECT COALESCE(SUM(quantite), 0) as total FROM stock " +
-                     "WHERE medicament_id = ? AND date_peremption > date('now') AND quantite > 0";
+                     "WHERE medicament_id = ? AND date_peremption > CURRENT_DATE AND quantite > 0";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, medicamentId);

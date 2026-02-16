@@ -27,7 +27,7 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
                 rs.getInt("vente_id_val"),
                 formatDateHeure.parse(rs.getString("date_heure")),
                 rs.getDouble("montant_total"),
-                rs.getInt("sur_ordonnance") == 1
+                rs.getBoolean("sur_ordonnance")
             );
 
             Medicament medicament = new Medicament(
@@ -37,7 +37,7 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
                 rs.getString("forme_galenique"),
                 rs.getString("dosage"),
                 rs.getDouble("prix_public"),
-                rs.getInt("necessite_ordonnance") == 1
+                rs.getBoolean("necessite_ordonnance")
             );
 
             return new LigneVente(
@@ -57,7 +57,7 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
     public boolean creer(LigneVente ligneVente) throws SQLException {
         String sql = "INSERT INTO ligne_vente (vente_id, medicament_id, quantite, prix_unitaire, sous_total) VALUES (?, ?, ?, ?, ?)";
 
-        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+        try (PreparedStatement stmt = connexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setInt(1, ligneVente.getVente().getId());
             stmt.setInt(2, ligneVente.getMedicament().getId());
             stmt.setInt(3, ligneVente.getQuantite());
@@ -70,9 +70,7 @@ public class LigneVenteDao extends AbstractDao<LigneVente> {
                 return false;
             }
 
-            // Récupérer l'ID généré avec last_insert_rowid() pour SQLite
-            try (Statement stmtId = connexion.createStatement();
-                 ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
+            try (ResultSet rsId = stmt.getGeneratedKeys()) {
                 if (rsId.next()) {
                     ligneVente.setId(rsId.getInt(1));
                 }

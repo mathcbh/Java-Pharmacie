@@ -3,9 +3,8 @@ package com.pharmacie.util;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
 
-/** Singleton de connexion SQLite. */
+/** Singleton de connexion PostgreSQL. */
 public class ConnexionUtils {
 
     private static ConnexionUtils instance;
@@ -15,14 +14,11 @@ public class ConnexionUtils {
         try {
             String urlBd = System.getProperty("DB_URL", System.getenv("DB_URL"));
             if (urlBd == null || urlBd.isEmpty()) {
-                // Utiliser une base de données SQLite locale par défaut
-                urlBd = "jdbc:sqlite:pharmacie.db";
+                urlBd = "jdbc:postgresql://localhost:5433/sgpa";
             }
-            connexion = DriverManager.getConnection(urlBd);
-            // Activer les contraintes de clés étrangères (désactivées par défaut dans SQLite)
-            try (Statement stmt = connexion.createStatement()) {
-                stmt.execute("PRAGMA foreign_keys = ON");
-            }
+            String user = System.getProperty("DB_USER", System.getenv("DB_USER"));
+            String password = System.getProperty("DB_PASSWORD", System.getenv("DB_PASSWORD"));
+            connexion = DriverManager.getConnection(urlBd, user, password);
         } catch (SQLException e) {
             throw new RuntimeException("Erreur lors de la connexion à la base de données", e);
         }

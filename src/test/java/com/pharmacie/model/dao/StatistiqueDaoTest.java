@@ -3,7 +3,9 @@ package com.pharmacie.model.dao;
 import org.junit.Test;
 
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -76,7 +78,7 @@ public class StatistiqueDaoTest extends BaseDaoTest {
 
     @Test
     public void testChiffreAffairesParJour_SansDonnees() throws SQLException {
-        Map<String, Double> resultats = dao.chiffreAffairesParJour("-6 days");
+        Map<String, Double> resultats = dao.chiffreAffairesParJour(6);
 
         assertNotNull(resultats);
         assertTrue("Doit retourner une map vide", resultats.isEmpty());
@@ -87,7 +89,7 @@ public class StatistiqueDaoTest extends BaseDaoTest {
         insererVenteAujourdhui(25.50);
         insererVenteAujourdhui(14.50);
 
-        Map<String, Double> resultats = dao.chiffreAffairesParJour("-6 days");
+        Map<String, Double> resultats = dao.chiffreAffairesParJour(6);
 
         assertNotNull(resultats);
         assertFalse("Doit avoir au moins un jour", resultats.isEmpty());
@@ -209,17 +211,18 @@ public class StatistiqueDaoTest extends BaseDaoTest {
     private int insererMedicament(String nom, String principeActif, String forme,
                                    String dosage, double prix) throws SQLException {
         String sql = "INSERT INTO medicament (nom_commercial, principe_actif, forme_galenique, dosage, prix_public, necessite_ordonnance) " +
-                "VALUES (?, ?, ?, ?, ?, 0)";
-        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+                "VALUES (?, ?, ?, ?, ?, FALSE)";
+        try (PreparedStatement stmt = connexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, nom);
             stmt.setString(2, principeActif);
             stmt.setString(3, forme);
             stmt.setString(4, dosage);
             stmt.setDouble(5, prix);
             stmt.executeUpdate();
-        }
-        try (PreparedStatement stmt = connexion.prepareStatement("SELECT last_insert_rowid()")) {
-            return stmt.executeQuery().getInt(1);
+            try (ResultSet rsId = stmt.getGeneratedKeys()) {
+                rsId.next();
+                return rsId.getInt(1);
+            }
         }
     }
 
@@ -240,7 +243,7 @@ public class StatistiqueDaoTest extends BaseDaoTest {
     }
 
     private void insererVenteAvecDate(String dateHeure, double montant) throws SQLException {
-        String sql = "INSERT INTO vente (date_heure, montant_total, sur_ordonnance) VALUES (?, ?, 0)";
+        String sql = "INSERT INTO vente (date_heure, montant_total, sur_ordonnance) VALUES (?, ?, FALSE)";
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setString(1, dateHeure);
             stmt.setDouble(2, montant);
@@ -251,14 +254,15 @@ public class StatistiqueDaoTest extends BaseDaoTest {
     private int insererVenteEtRetournerId(double montant) throws SQLException {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         String dateStr = sdf.format(new Date());
-        String sql = "INSERT INTO vente (date_heure, montant_total, sur_ordonnance) VALUES (?, ?, 0)";
-        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+        String sql = "INSERT INTO vente (date_heure, montant_total, sur_ordonnance) VALUES (?, ?, FALSE)";
+        try (PreparedStatement stmt = connexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, dateStr);
             stmt.setDouble(2, montant);
             stmt.executeUpdate();
-        }
-        try (PreparedStatement stmt = connexion.prepareStatement("SELECT last_insert_rowid()")) {
-            return stmt.executeQuery().getInt(1);
+            try (ResultSet rsId = stmt.getGeneratedKeys()) {
+                rsId.next();
+                return rsId.getInt(1);
+            }
         }
     }
 

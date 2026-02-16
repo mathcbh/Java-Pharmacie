@@ -18,7 +18,7 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
     public boolean creer(Utilisateur utilisateur) throws SQLException {
         String sql = "INSERT INTO utilisateur (login, password_hash, nom, prenom, role) VALUES (?, ?, ?, ?, ?)";
 
-        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+        try (PreparedStatement stmt = connexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, utilisateur.getLogin());
             stmt.setString(2, utilisateur.getPasswordHash());
             stmt.setString(3, utilisateur.getNom());
@@ -31,9 +31,7 @@ public class UtilisateurDao extends AbstractDao<Utilisateur> {
                 return false;
             }
 
-            // Récupérer l'ID généré avec last_insert_rowid() pour SQLite
-            try (Statement stmtId = connexion.createStatement();
-                 ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
+            try (ResultSet rsId = stmt.getGeneratedKeys()) {
                 if (rsId.next()) {
                     utilisateur.setId(rsId.getInt(1));
                 }

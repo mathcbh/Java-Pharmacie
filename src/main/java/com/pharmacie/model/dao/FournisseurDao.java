@@ -18,7 +18,7 @@ public class FournisseurDao extends AbstractDao<Fournisseur> {
     public boolean creer(Fournisseur fournisseur) throws SQLException {
         String sql = "INSERT INTO fournisseur (nom, contact, adresse) VALUES (?, ?, ?)";
 
-        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+        try (PreparedStatement stmt = connexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, fournisseur.getNom());
             stmt.setString(2, fournisseur.getContact());
             stmt.setString(3, fournisseur.getAdresse());
@@ -29,9 +29,7 @@ public class FournisseurDao extends AbstractDao<Fournisseur> {
                 return false;
             }
 
-            // Récupérer l'ID généré avec last_insert_rowid() pour SQLite
-            try (Statement stmtId = connexion.createStatement();
-                 ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
+            try (ResultSet rsId = stmt.getGeneratedKeys()) {
                 if (rsId.next()) {
                     fournisseur.setId(rsId.getInt(1));
                 }

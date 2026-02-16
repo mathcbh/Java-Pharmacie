@@ -18,13 +18,13 @@ public class MedicamentDao extends AbstractDao<Medicament> {
     public boolean creer(Medicament medicament) throws SQLException {
         String sql = "INSERT INTO medicament (nom_commercial, principe_actif, forme_galenique, dosage, prix_public, necessite_ordonnance) VALUES (?, ?, ?, ?, ?, ?)";
 
-        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+        try (PreparedStatement stmt = connexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, medicament.getNomCommercial());
             stmt.setString(2, medicament.getPrincipeActif());
             stmt.setString(3, medicament.getFormeGalenique());
             stmt.setString(4, medicament.getDosage());
             stmt.setDouble(5, medicament.getPrixPublic());
-            stmt.setInt(6, medicament.isNecessiteOrdonnance() ? 1 : 0);
+            stmt.setBoolean(6, medicament.isNecessiteOrdonnance());
 
             int lignesAffectees = stmt.executeUpdate();
 
@@ -32,9 +32,7 @@ public class MedicamentDao extends AbstractDao<Medicament> {
                 return false;
             }
 
-            // Récupérer l'ID généré avec last_insert_rowid() pour SQLite
-            try (Statement stmtId = connexion.createStatement();
-                 ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
+            try (ResultSet rsId = stmt.getGeneratedKeys()) {
                 if (rsId.next()) {
                     medicament.setId(rsId.getInt(1));
                 }
@@ -83,7 +81,7 @@ public class MedicamentDao extends AbstractDao<Medicament> {
             stmt.setString(3, medicament.getFormeGalenique());
             stmt.setString(4, medicament.getDosage());
             stmt.setDouble(5, medicament.getPrixPublic());
-            stmt.setInt(6, medicament.isNecessiteOrdonnance() ? 1 : 0);
+            stmt.setBoolean(6, medicament.isNecessiteOrdonnance());
             stmt.setInt(7, medicament.getId());
 
             int lignesAffectees = stmt.executeUpdate();

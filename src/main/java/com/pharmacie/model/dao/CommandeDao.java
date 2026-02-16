@@ -51,7 +51,7 @@ public class CommandeDao extends AbstractDao<Commande> {
     public boolean creer(Commande commande) throws SQLException {
         String sql = "INSERT INTO commande (fournisseur_id, date_commande, date_reception, statut) VALUES (?, ?, ?, ?)";
 
-        try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+        try (PreparedStatement stmt = connexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
             stmt.setInt(1, commande.getFournisseur().getId());
             stmt.setString(2, formatDateHeure.format(commande.getDateCommande()));
@@ -68,9 +68,7 @@ public class CommandeDao extends AbstractDao<Commande> {
                 return false;
             }
 
-            // Récupérer l'ID généré avec last_insert_rowid() pour SQLite
-            try (Statement stmtId = connexion.createStatement();
-                 ResultSet rsId = stmtId.executeQuery("SELECT last_insert_rowid()")) {
+            try (ResultSet rsId = stmt.getGeneratedKeys()) {
                 if (rsId.next()) {
                     commande.setId(rsId.getInt(1));
                 }

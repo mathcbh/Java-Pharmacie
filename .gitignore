@@ -1,14 +1,11 @@
-# Env
+# Env (le .env.example est commité, pas le .env)
 .env
 
-# Database
+# Claude Code
+CLAUDE.md
+
+# Database (anciens fichiers SQLite)
 *.db
-
-# Markdown
-*.md
-
-# PDF
-*.pdf
 
 # macOS
 .DS_Store
@@ -31,20 +28,13 @@ eclipse/
 # Claude
 .claude/
 
-# Public assets
+# PDF
+*.pdf
+
+# Assets hors repo
 public/
-
-# Images
-img/
-*.png
-*.jpg
-*.jpeg
-*.gif
-*.svg
-*.ico
-
-# UML
 uml/
+img/
 
 # Logs
 *.log

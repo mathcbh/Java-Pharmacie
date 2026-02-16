@@ -100,15 +100,16 @@ Model  -->  DAO  -->  Service  -->  Controller  -->  View
 | Langage | Java | 21 |
 | Interface graphique | JavaFX | 25 |
 | Theme UI | AtlantaFX (CupertinoLight) | 2.1.0 |
-| Base de donnees | SQLite | 3.51 |
+| Base de donnees | PostgreSQL | 17 |
+| Conteneurisation | Docker Compose | - |
 | Hachage mots de passe | BCrypt (jBCrypt) | 0.4 |
 | Generation PDF | OpenPDF | 1.3.30 |
-| Tests | JUnit 4 | 4.13.2 |
+| Tests | JUnit 4 + H2 (mode PostgreSQL) | 4.13.2 |
 | Build | Maven | - |
 
 ## Schema de la base de donnees
 
-La base SQLite comporte 7 tables avec contraintes d'integrite referentielle (`PRAGMA foreign_keys = ON`) :
+La base PostgreSQL comporte 7 tables avec contraintes d'integrite referentielle :
 
 ```
 utilisateur          medicament            fournisseur
@@ -172,7 +173,7 @@ Chaque maillon herite de `ValidationHandler` et passe au suivant via `setSuivant
 
 ### Singleton
 
-`ConnexionUtils` (connexion SQLite) et `SessionUtils` (session utilisateur) utilisent le pattern Singleton pour garantir une instance unique.
+`ConnexionUtils` (connexion PostgreSQL) et `SessionUtils` (session utilisateur) utilisent le pattern Singleton pour garantir une instance unique.
 
 ### DAO (Data Access Object)
 
@@ -207,7 +208,7 @@ Le projet comprend **298 tests unitaires** (JUnit 4), tous passants, repartis en
 | Validation (CoR) | 3 classes | Chaine de validation complete + chaque maillon isolement |
 | Model | 3 classes | Entites, enums, methodes metier |
 
-Les tests s'executent sur une **base SQLite en memoire** reinitialisee a chaque test via `BaseDaoTest` et `BaseServiceTest`.
+Les tests s'executent sur une **base H2 en memoire** (mode PostgreSQL) reinitialisee a chaque test via `BaseDaoTest` et `BaseServiceTest`.
 
 ```bash
 # Lancer tous les tests
@@ -226,19 +227,25 @@ mvn test -Dtest=VenteServiceTest#testCreerVente_Success
 
 - **Java 21** ou superieur
 - **Maven** 3.8+
+- **Docker** et **Docker Compose** (pour PostgreSQL)
 
 ### Lancement rapide
 
 ```bash
+# 1. Demarrer PostgreSQL
+docker compose up -d
+
+# 2. Configurer l'environnement
+cp .env.example .env
+
+# 3. Lancer l'application
 ./run.sh
 ```
-
-Ce script positionne la variable `DB_URL` et lance l'application via Maven.
 
 ### Lancement manuel
 
 ```bash
-export DB_URL="jdbc:sqlite:sgpa.db"
+docker compose up -d
 mvn clean javafx:run
 ```
 
@@ -246,6 +253,14 @@ mvn clean javafx:run
 
 ```bash
 mvn compile
+```
+
+### Commandes Docker
+
+```bash
+docker compose up -d          # Demarrer PostgreSQL (schema + donnees)
+docker compose down           # Arreter
+docker compose down -v        # Arreter + supprimer les donnees (reset complet)
 ```
 
 ### Comptes de test
@@ -314,5 +329,7 @@ src/
 │       ├── fxml/                              # 8 ecrans FXML
 │       ├── schema.sql                         # Schema de la BDD
 │       └── styles/                            # Feuilles CSS
-└── test/java/com/pharmacie/                   # 26 classes de test
+├── test/java/com/pharmacie/                   # 26 classes de test
+docker-compose.yml                             # PostgreSQL containerise
+docker/init/02-data.sql                        # Donnees initiales
 ```

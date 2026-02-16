@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -34,7 +35,7 @@ public class StatistiqueDao {
     public double chiffreAffairesDuJour() throws SQLException {
         String sql = "SELECT COALESCE(SUM(montant_total), 0) " +
                 "FROM vente " +
-                "WHERE date(date_heure, 'localtime') = date('now', 'localtime')";
+                "WHERE CAST(date_heure AS DATE) = CURRENT_DATE";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
@@ -45,18 +46,20 @@ public class StatistiqueDao {
         }
     }
 
-    /** @param offsetParam décalage SQLite (ex: "-6 days") */
-    public Map<String, Double> chiffreAffairesParJour(String offsetParam) throws SQLException {
-        String sql = "SELECT date(date_heure, 'localtime') AS jour, COALESCE(SUM(montant_total), 0) AS total " +
+    /** @param nbJours nombre de jours d'historique */
+    public Map<String, Double> chiffreAffairesParJour(int nbJours) throws SQLException {
+        String sql = "SELECT CAST(date_heure AS DATE) AS jour, COALESCE(SUM(montant_total), 0) AS total " +
                 "FROM vente " +
-                "WHERE date(date_heure, 'localtime') >= date('now', 'localtime', ?) " +
+                "WHERE CAST(date_heure AS DATE) >= ? " +
                 "GROUP BY jour " +
                 "ORDER BY jour ASC";
 
         Map<String, Double> resultats = new HashMap<String, Double>();
 
+        LocalDate cutoff = LocalDate.now().minusDays(nbJours);
+
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
-            stmt.setString(1, offsetParam);
+            stmt.setString(1, cutoff.toString());
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     resultats.put(rs.getString("jour"), rs.getDouble("total"));

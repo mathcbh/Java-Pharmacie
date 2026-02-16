@@ -1,81 +1,81 @@
--- Schema SQLite pour Dauphine Pharmacie
+-- Schema PostgreSQL pour Dauphine Pharmacie
 
 -- Table Utilisateur (Pharmacien et Préparateur)
 CREATE TABLE IF NOT EXISTS utilisateur (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    login TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    nom TEXT NOT NULL,
-    prenom TEXT NOT NULL,
-    role TEXT NOT NULL CHECK(role IN ('PHARMACIEN', 'PREPARATEUR'))
+    id SERIAL PRIMARY KEY,
+    login VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    nom VARCHAR(255) NOT NULL,
+    prenom VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL CHECK(role IN ('PHARMACIEN', 'PREPARATEUR'))
 );
 
 -- Table Médicament
 CREATE TABLE IF NOT EXISTS medicament (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom_commercial TEXT NOT NULL,
-    principe_actif TEXT NOT NULL,
-    forme_galenique TEXT NOT NULL,
-    dosage TEXT NOT NULL,
-    prix_public REAL NOT NULL CHECK(prix_public >= 0),
-    necessite_ordonnance INTEGER NOT NULL DEFAULT 0 CHECK(necessite_ordonnance IN (0, 1))
+    id SERIAL PRIMARY KEY,
+    nom_commercial VARCHAR(255) NOT NULL,
+    principe_actif VARCHAR(255) NOT NULL,
+    forme_galenique VARCHAR(255) NOT NULL,
+    dosage VARCHAR(255) NOT NULL,
+    prix_public DOUBLE PRECISION NOT NULL CHECK(prix_public >= 0),
+    necessite_ordonnance BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 -- Table Stock (avec date de péremption par lot)
 CREATE TABLE IF NOT EXISTS stock (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
     medicament_id INTEGER NOT NULL,
     quantite INTEGER NOT NULL DEFAULT 0 CHECK(quantite >= 0),
     seuil_minimum INTEGER NOT NULL DEFAULT 10 CHECK(seuil_minimum >= 0),
-    date_peremption TEXT NOT NULL, -- Format: YYYY-MM-DD
+    date_peremption DATE NOT NULL,
     FOREIGN KEY (medicament_id) REFERENCES medicament(id) ON DELETE CASCADE
 );
 
 -- Table Fournisseur
 CREATE TABLE IF NOT EXISTS fournisseur (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom TEXT NOT NULL,
-    contact TEXT NOT NULL,
-    adresse TEXT NOT NULL
+    id SERIAL PRIMARY KEY,
+    nom VARCHAR(255) NOT NULL,
+    contact VARCHAR(255) NOT NULL,
+    adresse VARCHAR(255) NOT NULL
 );
 
 -- Table Commande
 CREATE TABLE IF NOT EXISTS commande (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
     fournisseur_id INTEGER NOT NULL,
-    date_commande TEXT NOT NULL, -- Format: YYYY-MM-DD HH:MM:SS
-    date_reception TEXT, -- Format: YYYY-MM-DD HH:MM:SS (NULL si pas encore reçue)
-    statut TEXT NOT NULL CHECK(statut IN ('EN_COURS', 'RECUE', 'ANNULEE')) DEFAULT 'EN_COURS',
+    date_commande TIMESTAMP NOT NULL,
+    date_reception TIMESTAMP,
+    statut VARCHAR(20) NOT NULL DEFAULT 'EN_COURS' CHECK(statut IN ('EN_COURS', 'RECUE', 'ANNULEE')),
     FOREIGN KEY (fournisseur_id) REFERENCES fournisseur(id) ON DELETE RESTRICT
 );
 
 -- Table LigneCommande
 CREATE TABLE IF NOT EXISTS ligne_commande (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
     commande_id INTEGER NOT NULL,
     medicament_id INTEGER NOT NULL,
     quantite INTEGER NOT NULL CHECK(quantite > 0),
-    prix_achat REAL NOT NULL CHECK(prix_achat >= 0),
+    prix_achat DOUBLE PRECISION NOT NULL CHECK(prix_achat >= 0),
     FOREIGN KEY (commande_id) REFERENCES commande(id) ON DELETE CASCADE,
     FOREIGN KEY (medicament_id) REFERENCES medicament(id) ON DELETE RESTRICT
 );
 
 -- Table Vente
 CREATE TABLE IF NOT EXISTS vente (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    date_heure TEXT NOT NULL, -- Format: YYYY-MM-DD HH:MM:SS
-    montant_total REAL NOT NULL CHECK(montant_total >= 0),
-    sur_ordonnance INTEGER NOT NULL DEFAULT 0 CHECK(sur_ordonnance IN (0, 1))
+    id SERIAL PRIMARY KEY,
+    date_heure TIMESTAMP NOT NULL,
+    montant_total DOUBLE PRECISION NOT NULL CHECK(montant_total >= 0),
+    sur_ordonnance BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 -- Table LigneVente
 CREATE TABLE IF NOT EXISTS ligne_vente (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
     vente_id INTEGER NOT NULL,
     medicament_id INTEGER NOT NULL,
     quantite INTEGER NOT NULL CHECK(quantite > 0),
-    prix_unitaire REAL NOT NULL CHECK(prix_unitaire >= 0),
-    sous_total REAL NOT NULL CHECK(sous_total >= 0),
+    prix_unitaire DOUBLE PRECISION NOT NULL CHECK(prix_unitaire >= 0),
+    sous_total DOUBLE PRECISION NOT NULL CHECK(sous_total >= 0),
     FOREIGN KEY (vente_id) REFERENCES vente(id) ON DELETE CASCADE,
     FOREIGN KEY (medicament_id) REFERENCES medicament(id) ON DELETE RESTRICT
 );

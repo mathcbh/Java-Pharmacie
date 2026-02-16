@@ -39,9 +39,8 @@ public class DashboardService {
         }
 
         int offset = nbJours - 1;
-        String offsetParam = "-" + offset + " days";
 
-        Map<String, Double> byDay = statistiqueDao.chiffreAffairesParJour(offsetParam);
+        Map<String, Double> byDay = statistiqueDao.chiffreAffairesParJour(offset);
 
         List<JourValeur> out = new ArrayList<JourValeur>();
         LocalDate today = LocalDate.now();
