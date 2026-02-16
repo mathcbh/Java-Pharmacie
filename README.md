@@ -227,9 +227,11 @@ mvn test -Dtest=VenteServiceTest#testCreerVente_Success
 
 - **Java 21** ou supérieur
 - **Maven** 3.8+
-- **Docker** et **Docker Compose** (pour PostgreSQL)
+- **PostgreSQL 17** (via Docker ou installation native, voir ci-dessous)
 
-### Lancement rapide
+### Option A : PostgreSQL via Docker (recommandé)
+
+Fonctionne sur **macOS**, **Linux** et **Windows** (nécessite [Docker Desktop](https://www.docker.com/products/docker-desktop/) avec WSL2 sur Windows).
 
 ```bash
 # 1. Démarrer PostgreSQL
@@ -239,28 +241,43 @@ docker compose up -d
 cp .env.example .env
 
 # 3. Lancer l'application
-./run.sh
-```
-
-### Lancement manuel
-
-```bash
-docker compose up -d
 mvn clean javafx:run
 ```
 
-### Compilation seule
-
-```bash
-mvn compile
-```
-
-### Commandes Docker
+#### Commandes Docker utiles
 
 ```bash
 docker compose up -d          # Démarrer PostgreSQL (schéma + données)
 docker compose down           # Arrêter
 docker compose down -v        # Arrêter + supprimer les données (reset complet)
+```
+
+### Option B : PostgreSQL natif (sans Docker)
+
+Pour les environnements où Docker n'est pas disponible (notamment **Windows** sans WSL2).
+
+1. **Installer PostgreSQL 17** depuis [postgresql.org](https://www.postgresql.org/download/)
+2. **Créer la base de données** et importer le schéma (depuis la racine du projet) :
+   ```bash
+   createdb -U postgres sgpa
+   psql -U postgres -d sgpa -f src/main/resources/schema.sql
+   psql -U postgres -d sgpa -f docker/init/02-data.sql
+   ```
+3. **Configurer le fichier `.env`** en adaptant le port et les identifiants :
+   ```
+   DB_URL=jdbc:postgresql://localhost:5432/sgpa
+   DB_USER=postgres
+   DB_PASSWORD=votre_mot_de_passe
+   ```
+4. **Lancer l'application** :
+   ```bash
+   mvn clean javafx:run
+   ```
+
+### Compilation seule
+
+```bash
+mvn compile
 ```
 
 ### Comptes de test
