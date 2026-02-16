@@ -236,6 +236,15 @@ public class UtilisateursController {
         if (statusBar != null && filteredList != null) {
             statusBar.mettreAJourCompteur(filteredList.size(), utilisateursList.size());
         }
+
+        if (filteredList.isEmpty()) {
+            if (utilisateursList.isEmpty()) {
+                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.aucuneDonnee("utilisateur"));
+            } else {
+                String terme = (search != null && !search.isEmpty()) ? search : role;
+                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.aucunResultat(terme != null ? terme : ""));
+            }
+        }
     }
 
     private void setToolbarDisabled(boolean disabled) {

@@ -285,6 +285,15 @@ public class StockController {
         if (statusBar != null && filteredList != null) {
             statusBar.mettreAJourCompteur(filteredList.size(), stockList.size());
         }
+
+        if (filteredList.isEmpty()) {
+            if (stockList.isEmpty()) {
+                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.aucuneDonnee("lot de stock"));
+            } else {
+                String terme = (search != null && !search.isEmpty()) ? search : filter;
+                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.aucunResultat(terme != null ? terme : ""));
+            }
+        }
     }
 
     private void setToolbarDisabled(boolean disabled) {

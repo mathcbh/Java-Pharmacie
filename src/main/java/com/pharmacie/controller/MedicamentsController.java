@@ -225,6 +225,14 @@ public class MedicamentsController {
         if (statusBar != null && filteredList != null) {
             statusBar.mettreAJourCompteur(filteredList.size(), medicamentsList.size());
         }
+
+        if (filteredList.isEmpty()) {
+            if (medicamentsList.isEmpty()) {
+                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.aucuneDonnee("médicament"));
+            } else {
+                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.aucunResultat(search != null ? search : ""));
+            }
+        }
     }
 
     private void setToolbarDisabled(boolean disabled) {

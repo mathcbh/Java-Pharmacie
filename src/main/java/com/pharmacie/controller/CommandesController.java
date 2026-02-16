@@ -297,6 +297,15 @@ public class CommandesController {
         if (statusBar != null && filteredList != null) {
             statusBar.mettreAJourCompteur(filteredList.size(), commandesList.size());
         }
+
+        if (filteredList.isEmpty()) {
+            if (commandesList.isEmpty()) {
+                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.aucuneDonnee("commande"));
+            } else {
+                String terme = (search != null && !search.isEmpty()) ? search : filter;
+                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.aucunResultat(terme != null ? terme : ""));
+            }
+        }
     }
 
     private void setToolbarDisabled(boolean disabled) {

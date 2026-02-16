@@ -204,6 +204,14 @@ public class FournisseursController {
         if (statusBar != null && filteredList != null) {
             statusBar.mettreAJourCompteur(filteredList.size(), fournisseursList.size());
         }
+
+        if (filteredList.isEmpty()) {
+            if (fournisseursList.isEmpty()) {
+                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.aucuneDonnee("fournisseur"));
+            } else {
+                tableView.setPlaceholder(com.pharmacie.view.components.EmptyState.aucunResultat(search != null ? search : ""));
+            }
+        }
     }
 
     private void setToolbarDisabled(boolean disabled) {

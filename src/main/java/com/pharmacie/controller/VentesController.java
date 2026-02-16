@@ -266,6 +266,14 @@ public class VentesController {
                 return VenteRechercheHelper.correspond(vente, search.toLowerCase(), lignes);
             }
         });
+
+        if (filteredVentesList.isEmpty()) {
+            if (ventesList.isEmpty()) {
+                historyTable.setPlaceholder(com.pharmacie.view.components.EmptyState.aucuneDonnee("vente"));
+            } else {
+                historyTable.setPlaceholder(com.pharmacie.view.components.EmptyState.aucunResultat(search != null ? search : ""));
+            }
+        }
     }
 
     private void afficherDetailsVente(Vente vente) {
@@ -282,6 +290,7 @@ public class VentesController {
     }
 
     private void chargerDonnees() {
+        historyTable.setPlaceholder(com.pharmacie.view.components.EmptyState.chargement());
         executor.execute(new Runnable() {
             public void run() {
                 try {
@@ -311,6 +320,9 @@ public class VentesController {
                                 }
                             });
                             historyTable.setItems(filteredVentesList);
+                            if (ventesList.isEmpty()) {
+                                historyTable.setPlaceholder(com.pharmacie.view.components.EmptyState.aucuneDonnee("vente"));
+                            }
                         }
                     });
                 } catch (final SQLException e) {
