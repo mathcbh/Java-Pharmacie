@@ -1,19 +1,27 @@
 package com.pharmacie.util;
 
+import javafx.animation.AnimationTimer;
+import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
+import javafx.geometry.Orientation;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.geometry.Pos;
+import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.HBox;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.util.Callback;
 
 import java.util.function.Function;
 
 public class TableViewHelper {
+
+    private static final int LIGNES_PAR_DEFILEMENT = 3;
+    private static final double FACTEUR_LISSAGE = 0.075;
 
     public static <T> void configurer(TableView<T> table) {
         // Style de base
@@ -30,6 +38,9 @@ public class TableViewHelper {
 
         // Focus traversable
         table.setFocusTraversable(true);
+
+        // Défilement fluide
+        activerDefilementFluide(table);
     }
 
     public static <T> void configurerSansReordonnancement(final TableView<T> table) {
@@ -62,6 +73,87 @@ public class TableViewHelper {
                 }
             }
         });
+    }
+
+    private static <T> void activerDefilementFluide(TableView<T> table) {
+        table.skinProperty().addListener(new ChangeListener<Skin<?>>() {
+            @Override
+            public void changed(ObservableValue<? extends Skin<?>> obs, Skin<?> oldSkin, Skin<?> newSkin) {
+                if (newSkin == null) return;
+                obs.removeListener(this);
+
+                Platform.runLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        ScrollBar barre = trouverBarreDefilementVerticale(table);
+                        if (barre == null) return;
+                        installerDefilementFluide(table, barre);
+                    }
+                });
+            }
+        });
+    }
+
+    private static <T> void installerDefilementFluide(TableView<T> table, ScrollBar barre) {
+        final double[] cible = { barre.getValue() };
+        final boolean[] actif = { false };
+
+        final AnimationTimer timer = new AnimationTimer() {
+            @Override
+            public void handle(long maintenant) {
+                double actuel = barre.getValue();
+                double diff = cible[0] - actuel;
+
+                if (Math.abs(diff) < 0.0001) {
+                    barre.setValue(cible[0]);
+                    actif[0] = false;
+                    stop();
+                    return;
+                }
+
+                barre.setValue(actuel + diff * FACTEUR_LISSAGE);
+            }
+        };
+
+        table.addEventFilter(ScrollEvent.SCROLL, new EventHandler<ScrollEvent>() {
+            @Override
+            public void handle(ScrollEvent event) {
+                event.consume();
+
+                int nbItems = table.getItems().size();
+                if (nbItems == 0) return;
+
+                double increment = (event.getDeltaY() / 40.0) * LIGNES_PAR_DEFILEMENT / nbItems;
+                cible[0] = Math.max(0, Math.min(1, cible[0] - increment));
+
+                if (!actif[0]) {
+                    actif[0] = true;
+                    timer.start();
+                }
+            }
+        });
+
+        // Synchroniser la cible quand le scroll change par d'autres moyens (clavier, clic)
+        barre.valueProperty().addListener(new ChangeListener<Number>() {
+            @Override
+            public void changed(ObservableValue<? extends Number> obs, Number oldVal, Number newVal) {
+                if (!actif[0]) {
+                    cible[0] = newVal.doubleValue();
+                }
+            }
+        });
+    }
+
+    private static ScrollBar trouverBarreDefilementVerticale(TableView<?> table) {
+        for (Node node : table.lookupAll(".scroll-bar")) {
+            if (node instanceof ScrollBar) {
+                ScrollBar sb = (ScrollBar) node;
+                if (sb.getOrientation() == Orientation.VERTICAL) {
+                    return sb;
+                }
+            }
+        }
+        return null;
     }
 
     public static <T> TableColumn<T, String> colonneTexte(String title, String property, double width) {
