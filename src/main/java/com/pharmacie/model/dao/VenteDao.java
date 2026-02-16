@@ -1,13 +1,12 @@
 package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Vente;
-import com.pharmacie.util.DateFormatUtils;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.text.SimpleDateFormat;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,9 +20,7 @@ public class VenteDao extends AbstractDao<Vente> {
         String sql = "INSERT INTO vente (date_heure, montant_total, sur_ordonnance) VALUES (?, ?, ?)";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
-
-            stmt.setString(1, formatDateHeure.format(vente.getDateHeure()));
+            stmt.setTimestamp(1, new Timestamp(vente.getDateHeure().getTime()));
             stmt.setDouble(2, vente.getMontantTotal());
             stmt.setBoolean(3, vente.isSurOrdonnance());
 
@@ -77,9 +74,7 @@ public class VenteDao extends AbstractDao<Vente> {
         String sql = "UPDATE vente SET date_heure = ?, montant_total = ?, sur_ordonnance = ? WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
-
-            stmt.setString(1, formatDateHeure.format(vente.getDateHeure()));
+            stmt.setTimestamp(1, new Timestamp(vente.getDateHeure().getTime()));
             stmt.setDouble(2, vente.getMontantTotal());
             stmt.setBoolean(3, vente.isSurOrdonnance());
             stmt.setInt(4, vente.getId());

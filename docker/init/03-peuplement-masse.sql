@@ -68,7 +68,7 @@ INSERT INTO medicament (nom_commercial, principe_actif, forme_galenique, dosage,
     ('Emla', 'Lidocaïne/Prilocaïne', 'Crème', '5%', 9.10, TRUE);
 
 -- ============================================================
--- 3. Stock pour tous les médicaments (2-4 lots chacun)
+-- 3. Stock pour les nouveaux médicaments (2 lots chacun)
 -- ============================================================
 INSERT INTO stock (medicament_id, quantite, seuil_minimum, date_peremption)
 SELECT
@@ -79,17 +79,6 @@ SELECT
 FROM medicament m
 CROSS JOIN generate_series(1, 2) AS lot
 WHERE m.id > 5;
-
--- Lots supplémentaires pour les 5 médicaments originaux
-INSERT INTO stock (medicament_id, quantite, seuil_minimum, date_peremption)
-SELECT
-    m.id,
-    50 + (random() * 150)::int,
-    20 + (random() * 30)::int,
-    CURRENT_DATE + ((90 + (random() * 365)::int) || ' days')::interval
-FROM medicament m
-CROSS JOIN generate_series(1, 2) AS lot
-WHERE m.id <= 5;
 
 -- Quelques lots proches de la péremption (alertes)
 INSERT INTO stock (medicament_id, quantite, seuil_minimum, date_peremption)
@@ -102,31 +91,28 @@ FROM medicament m
 WHERE m.id IN (6, 12, 18, 25, 35, 42);
 
 -- ============================================================
--- 4. Ventes : ~10 000 sur les 12 derniers mois
+-- 4-5. Ventes + lignes de vente (~10 000 ventes, ~22 000 lignes)
 -- ============================================================
-INSERT INTO vente (date_heure, montant_total, sur_ordonnance)
-SELECT
-    (CURRENT_DATE - ((random() * 365)::int || ' days')::interval)
-        + ((8 + (random() * 12)::int) || ' hours')::interval
-        + ((random() * 59)::int || ' minutes')::interval,
-    0.0,
-    (random() < 0.35)
-FROM generate_series(1, 10000);
-
--- ============================================================
--- 5. Lignes de vente : 2-3 par vente (~25 000)
--- ============================================================
-
--- Médicaments disponibles (on stocke le max id)
 DO $$
 DECLARE
+    max_vente_id_avant int;
     max_med_id int;
-    max_vente_id int;
 BEGIN
+    -- Capturer les IDs existants AVANT insertion
+    SELECT COALESCE(MAX(id), 0) INTO max_vente_id_avant FROM vente;
     SELECT MAX(id) INTO max_med_id FROM medicament;
-    SELECT MAX(id) INTO max_vente_id FROM vente;
 
-    -- Ligne 1 pour chaque vente (10 000 lignes)
+    -- Créer 10 000 ventes
+    INSERT INTO vente (date_heure, montant_total, sur_ordonnance)
+    SELECT
+        (CURRENT_DATE - ((random() * 365)::int || ' days')::interval)
+            + ((8 + (random() * 12)::int) || ' hours')::interval
+            + ((random() * 59)::int || ' minutes')::interval,
+        0.0,
+        (random() < 0.35)
+    FROM generate_series(1, 10000);
+
+    -- Ligne 1 pour chaque NOUVELLE vente
     INSERT INTO ligne_vente (vente_id, medicament_id, quantite, prix_unitaire, sous_total)
     SELECT
         v.id,
@@ -135,9 +121,9 @@ BEGIN
         0.0,
         0.0
     FROM vente v
-    WHERE v.id > 2;
+    WHERE v.id > max_vente_id_avant;
 
-    -- Ligne 2 pour ~80% des ventes (8 000 lignes)
+    -- Ligne 2 pour ~80% des nouvelles ventes
     INSERT INTO ligne_vente (vente_id, medicament_id, quantite, prix_unitaire, sous_total)
     SELECT
         v.id,
@@ -146,9 +132,9 @@ BEGIN
         0.0,
         0.0
     FROM vente v
-    WHERE v.id > 2 AND random() < 0.8;
+    WHERE v.id > max_vente_id_avant AND random() < 0.8;
 
-    -- Ligne 3 pour ~40% des ventes (4 000 lignes)
+    -- Ligne 3 pour ~40% des nouvelles ventes
     INSERT INTO ligne_vente (vente_id, medicament_id, quantite, prix_unitaire, sous_total)
     SELECT
         v.id,
@@ -157,7 +143,7 @@ BEGIN
         0.0,
         0.0
     FROM vente v
-    WHERE v.id > 2 AND random() < 0.4;
+    WHERE v.id > max_vente_id_avant AND random() < 0.4;
 END $$;
 
 -- Mettre à jour prix_unitaire depuis le médicament
@@ -182,19 +168,20 @@ FROM (
 WHERE v.id = sub.vente_id AND v.montant_total = 0.0;
 
 -- ============================================================
--- 6. Commandes : ~1 000 sur les 12 derniers mois
+-- 6. Commandes + lignes de commande (~1 000 commandes, ~2 500 lignes)
 -- ============================================================
-
--- Nombre de fournisseurs
 DO $$
 DECLARE
+    max_cmd_id_avant int;
     max_fourn_id int;
     max_med_id int;
 BEGIN
+    -- Capturer les IDs existants AVANT insertion
+    SELECT COALESCE(MAX(id), 0) INTO max_cmd_id_avant FROM commande;
     SELECT MAX(id) INTO max_fourn_id FROM fournisseur;
     SELECT MAX(id) INTO max_med_id FROM medicament;
 
-    -- Commandes (1 000)
+    -- Créer 1 000 commandes
     INSERT INTO commande (fournisseur_id, date_commande, date_reception, statut)
     SELECT
         1 + (random() * (max_fourn_id - 1))::int,
@@ -204,20 +191,19 @@ BEGIN
         'EN_COURS'
     FROM generate_series(1, 1000);
 
-    -- ~70% reçues (avec date de réception 1-10 jours après commande)
+    -- ~70% reçues (uniquement les NOUVELLES commandes)
     UPDATE commande
     SET
         statut = 'RECUE',
         date_reception = date_commande + ((1 + (random() * 9)::int) || ' days')::interval
-    WHERE id > 2 AND random() < 0.7;
+    WHERE id > max_cmd_id_avant AND random() < 0.7;
 
-    -- ~10% annulées
+    -- ~10% annulées (uniquement les NOUVELLES commandes encore EN_COURS)
     UPDATE commande
     SET statut = 'ANNULEE'
-    WHERE id > 2 AND statut = 'EN_COURS' AND random() < 0.33;
+    WHERE id > max_cmd_id_avant AND statut = 'EN_COURS' AND random() < 0.33;
 
-    -- Lignes de commande : 2-4 par commande (~3 000)
-    -- Ligne 1
+    -- Ligne 1 pour chaque NOUVELLE commande
     INSERT INTO ligne_commande (commande_id, medicament_id, quantite, prix_achat)
     SELECT
         c.id,
@@ -225,7 +211,7 @@ BEGIN
         10 + (random() * 90)::int,
         1.0 + (random() * 20)::numeric(10,2)
     FROM commande c
-    WHERE c.id > 2;
+    WHERE c.id > max_cmd_id_avant;
 
     -- Ligne 2 (~90%)
     INSERT INTO ligne_commande (commande_id, medicament_id, quantite, prix_achat)
@@ -235,7 +221,7 @@ BEGIN
         10 + (random() * 60)::int,
         1.0 + (random() * 15)::numeric(10,2)
     FROM commande c
-    WHERE c.id > 2 AND random() < 0.9;
+    WHERE c.id > max_cmd_id_avant AND random() < 0.9;
 
     -- Ligne 3 (~50%)
     INSERT INTO ligne_commande (commande_id, medicament_id, quantite, prix_achat)
@@ -245,7 +231,7 @@ BEGIN
         5 + (random() * 40)::int,
         1.0 + (random() * 12)::numeric(10,2)
     FROM commande c
-    WHERE c.id > 2 AND random() < 0.5;
+    WHERE c.id > max_cmd_id_avant AND random() < 0.5;
 END $$;
 
 -- ============================================================

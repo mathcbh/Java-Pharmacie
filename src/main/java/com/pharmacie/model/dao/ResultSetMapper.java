@@ -7,13 +7,9 @@ import com.pharmacie.model.Preparateur;
 import com.pharmacie.model.Role;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.model.Vente;
-import com.pharmacie.util.DateFormatUtils;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 
 /**
  * Convertit les ResultSet SQL en objets du modèle.
@@ -64,17 +60,11 @@ public class ResultSetMapper {
     }
 
     public static Vente versVente(ResultSet rs) throws SQLException {
-        SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
-        try {
-            Date dateHeure = formatDateHeure.parse(rs.getString("date_heure"));
-            return new Vente(
-                rs.getInt("id"),
-                dateHeure,
-                rs.getDouble("montant_total"),
-                rs.getBoolean("sur_ordonnance")
-            );
-        } catch (ParseException e) {
-            throw new SQLException("Erreur lors de la conversion de la date et heure", e);
-        }
+        return new Vente(
+            rs.getInt("id"),
+            rs.getTimestamp("date_heure"),
+            rs.getDouble("montant_total"),
+            rs.getBoolean("sur_ordonnance")
+        );
     }
 }

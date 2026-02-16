@@ -4,14 +4,12 @@ import com.pharmacie.model.Commande;
 import com.pharmacie.model.Fournisseur;
 import com.pharmacie.model.LigneCommande;
 import com.pharmacie.model.Medicament;
-import com.pharmacie.util.DateFormatUtils;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,53 +18,42 @@ import java.util.List;
  */
 public class LigneCommandeDao extends AbstractDao<LigneCommande> {
 
-    private static final String FORMAT_DATE_HEURE_PATTERN = DateFormatUtils.FORMAT_DATE_HEURE_BD;
-
     private LigneCommande mapResultSet(ResultSet rs) throws SQLException {
-        try {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(FORMAT_DATE_HEURE_PATTERN);
+        Fournisseur fournisseur = new Fournisseur(
+            rs.getInt("fourn_id"),
+            rs.getString("nom"),
+            rs.getString("contact"),
+            rs.getString("adresse")
+        );
 
-            Fournisseur fournisseur = new Fournisseur(
-                rs.getInt("fourn_id"),
-                rs.getString("nom"),
-                rs.getString("contact"),
-                rs.getString("adresse")
-            );
+        Timestamp tsReception = rs.getTimestamp("date_reception");
+        java.util.Date dateReception = tsReception != null ? new java.util.Date(tsReception.getTime()) : null;
 
-            String dateReceptionStr = rs.getString("date_reception");
-            java.util.Date dateReception = null;
-            if (dateReceptionStr != null) {
-                dateReception = formatDateHeure.parse(dateReceptionStr);
-            }
+        Commande commande = new Commande(
+            rs.getInt("cmd_id"),
+            fournisseur,
+            rs.getTimestamp("date_commande"),
+            dateReception,
+            rs.getString("statut")
+        );
 
-            Commande commande = new Commande(
-                rs.getInt("cmd_id"),
-                fournisseur,
-                formatDateHeure.parse(rs.getString("date_commande")),
-                dateReception,
-                rs.getString("statut")
-            );
+        Medicament medicament = new Medicament(
+            rs.getInt("med_id"),
+            rs.getString("nom_commercial"),
+            rs.getString("principe_actif"),
+            rs.getString("forme_galenique"),
+            rs.getString("dosage"),
+            rs.getDouble("prix_public"),
+            rs.getBoolean("necessite_ordonnance")
+        );
 
-            Medicament medicament = new Medicament(
-                rs.getInt("med_id"),
-                rs.getString("nom_commercial"),
-                rs.getString("principe_actif"),
-                rs.getString("forme_galenique"),
-                rs.getString("dosage"),
-                rs.getDouble("prix_public"),
-                rs.getBoolean("necessite_ordonnance")
-            );
-
-            return new LigneCommande(
-                rs.getInt("lc_id"),
-                commande,
-                medicament,
-                rs.getInt("quantite"),
-                rs.getDouble("prix_achat")
-            );
-        } catch (ParseException e) {
-            throw new SQLException("Erreur lors du parsing des dates", e);
-        }
+        return new LigneCommande(
+            rs.getInt("lc_id"),
+            commande,
+            medicament,
+            rs.getInt("quantite"),
+            rs.getDouble("prix_achat")
+        );
     }
 
     @Override

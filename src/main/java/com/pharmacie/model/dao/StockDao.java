@@ -2,14 +2,11 @@ package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
-import com.pharmacie.util.DateFormatUtils;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,8 +14,6 @@ import java.util.List;
  * DAO pour la gestion du stock.
  */
 public class StockDao extends AbstractDao<Stock> {
-
-    private static final String FORMAT_DATE_PATTERN = DateFormatUtils.FORMAT_DATE_BD;
 
     private Stock mapResultSet(ResultSet rs) throws SQLException {
         Medicament medicament = new Medicament(
@@ -31,18 +26,13 @@ public class StockDao extends AbstractDao<Stock> {
             rs.getBoolean("necessite_ordonnance")
         );
 
-        try {
-            SimpleDateFormat formatDate = new SimpleDateFormat(FORMAT_DATE_PATTERN);
-            return new Stock(
-                rs.getInt("stock_id"),
-                medicament,
-                rs.getInt("quantite"),
-                rs.getInt("seuil_minimum"),
-                formatDate.parse(rs.getString("date_peremption"))
-            );
-        } catch (ParseException e) {
-            throw new SQLException("Erreur lors du parsing de la date de péremption", e);
-        }
+        return new Stock(
+            rs.getInt("stock_id"),
+            medicament,
+            rs.getInt("quantite"),
+            rs.getInt("seuil_minimum"),
+            rs.getDate("date_peremption")
+        );
     }
 
     @Override
@@ -53,7 +43,7 @@ public class StockDao extends AbstractDao<Stock> {
             stmt.setInt(1, stock.getMedicament().getId());
             stmt.setInt(2, stock.getQuantite());
             stmt.setInt(3, stock.getSeuilMinimum());
-            stmt.setString(4, new SimpleDateFormat(FORMAT_DATE_PATTERN).format(stock.getDatePeremption()));
+            stmt.setDate(4, new java.sql.Date(stock.getDatePeremption().getTime()));
 
             int lignesAffectees = stmt.executeUpdate();
 
@@ -116,7 +106,7 @@ public class StockDao extends AbstractDao<Stock> {
             stmt.setInt(1, stock.getMedicament().getId());
             stmt.setInt(2, stock.getQuantite());
             stmt.setInt(3, stock.getSeuilMinimum());
-            stmt.setString(4, new SimpleDateFormat(FORMAT_DATE_PATTERN).format(stock.getDatePeremption()));
+            stmt.setDate(4, new java.sql.Date(stock.getDatePeremption().getTime()));
             stmt.setInt(5, stock.getId());
 
             int lignesAffectees = stmt.executeUpdate();

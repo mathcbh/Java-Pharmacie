@@ -59,7 +59,7 @@ public class StatistiqueDao {
         LocalDate cutoff = LocalDate.now().minusDays(nbJours);
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
-            stmt.setString(1, cutoff.toString());
+            stmt.setObject(1, cutoff);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     resultats.put(rs.getString("jour"), rs.getDouble("total"));

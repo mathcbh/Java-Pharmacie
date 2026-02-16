@@ -3,13 +3,12 @@ package com.pharmacie.model.dao;
 import com.pharmacie.model.Commande;
 import com.pharmacie.model.Fournisseur;
 
-import com.pharmacie.util.DateFormatUtils;
-
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.text.SimpleDateFormat;
+import java.sql.Timestamp;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,32 +18,23 @@ import java.util.List;
 public class CommandeDao extends AbstractDao<Commande> {
 
     private Commande mapResultSet(ResultSet rs) throws SQLException {
-        try {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
+        Fournisseur fournisseur = new Fournisseur(
+            rs.getInt("fourn_id"),
+            rs.getString("nom"),
+            rs.getString("contact"),
+            rs.getString("adresse")
+        );
 
-            Fournisseur fournisseur = new Fournisseur(
-                rs.getInt("fourn_id"),
-                rs.getString("nom"),
-                rs.getString("contact"),
-                rs.getString("adresse")
-            );
+        Timestamp tsReception = rs.getTimestamp("date_reception");
+        java.util.Date dateReception = tsReception != null ? new java.util.Date(tsReception.getTime()) : null;
 
-            String dateReceptionStr = rs.getString("date_reception");
-            java.util.Date dateReception = null;
-            if (dateReceptionStr != null) {
-                dateReception = formatDateHeure.parse(dateReceptionStr);
-            }
-
-            return new Commande(
-                rs.getInt("cmd_id"),
-                fournisseur,
-                formatDateHeure.parse(rs.getString("date_commande")),
-                dateReception,
-                rs.getString("statut")
-            );
-        } catch (java.text.ParseException e) {
-            throw new SQLException("Erreur lors du parsing des dates", e);
-        }
+        return new Commande(
+            rs.getInt("cmd_id"),
+            fournisseur,
+            rs.getTimestamp("date_commande"),
+            dateReception,
+            rs.getString("statut")
+        );
     }
 
     @Override
@@ -52,13 +42,12 @@ public class CommandeDao extends AbstractDao<Commande> {
         String sql = "INSERT INTO commande (fournisseur_id, date_commande, date_reception, statut) VALUES (?, ?, ?, ?)";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
             stmt.setInt(1, commande.getFournisseur().getId());
-            stmt.setString(2, formatDateHeure.format(commande.getDateCommande()));
+            stmt.setTimestamp(2, new Timestamp(commande.getDateCommande().getTime()));
             if (commande.getDateReception() != null) {
-                stmt.setString(3, formatDateHeure.format(commande.getDateReception()));
+                stmt.setTimestamp(3, new Timestamp(commande.getDateReception().getTime()));
             } else {
-                stmt.setString(3, null);
+                stmt.setNull(3, Types.TIMESTAMP);
             }
             stmt.setString(4, commande.getStatut());
 
@@ -120,13 +109,12 @@ public class CommandeDao extends AbstractDao<Commande> {
         String sql = "UPDATE commande SET fournisseur_id = ?, date_commande = ?, date_reception = ?, statut = ? WHERE id = ?";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
             stmt.setInt(1, commande.getFournisseur().getId());
-            stmt.setString(2, formatDateHeure.format(commande.getDateCommande()));
+            stmt.setTimestamp(2, new Timestamp(commande.getDateCommande().getTime()));
             if (commande.getDateReception() != null) {
-                stmt.setString(3, formatDateHeure.format(commande.getDateReception()));
+                stmt.setTimestamp(3, new Timestamp(commande.getDateReception().getTime()));
             } else {
-                stmt.setString(3, null);
+                stmt.setNull(3, Types.TIMESTAMP);
             }
             stmt.setString(4, commande.getStatut());
             stmt.setInt(5, commande.getId());

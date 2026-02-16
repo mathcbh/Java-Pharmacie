@@ -4,14 +4,10 @@ import com.pharmacie.model.LigneVente;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Vente;
 
-import com.pharmacie.util.DateFormatUtils;
-
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,36 +17,31 @@ import java.util.List;
 public class LigneVenteDao extends AbstractDao<LigneVente> {
 
     private LigneVente mapResultSet(ResultSet rs) throws SQLException {
-        try {
-            SimpleDateFormat formatDateHeure = new SimpleDateFormat(DateFormatUtils.FORMAT_DATE_HEURE_BD);
-            Vente vente = new Vente(
-                rs.getInt("vente_id_val"),
-                formatDateHeure.parse(rs.getString("date_heure")),
-                rs.getDouble("montant_total"),
-                rs.getBoolean("sur_ordonnance")
-            );
+        Vente vente = new Vente(
+            rs.getInt("vente_id_val"),
+            rs.getTimestamp("date_heure"),
+            rs.getDouble("montant_total"),
+            rs.getBoolean("sur_ordonnance")
+        );
 
-            Medicament medicament = new Medicament(
-                rs.getInt("med_id"),
-                rs.getString("nom_commercial"),
-                rs.getString("principe_actif"),
-                rs.getString("forme_galenique"),
-                rs.getString("dosage"),
-                rs.getDouble("prix_public"),
-                rs.getBoolean("necessite_ordonnance")
-            );
+        Medicament medicament = new Medicament(
+            rs.getInt("med_id"),
+            rs.getString("nom_commercial"),
+            rs.getString("principe_actif"),
+            rs.getString("forme_galenique"),
+            rs.getString("dosage"),
+            rs.getDouble("prix_public"),
+            rs.getBoolean("necessite_ordonnance")
+        );
 
-            return new LigneVente(
-                rs.getInt("lv_id"),
-                vente,
-                medicament,
-                rs.getInt("quantite"),
-                rs.getDouble("prix_unitaire"),
-                rs.getDouble("sous_total")
-            );
-        } catch (ParseException e) {
-            throw new SQLException("Erreur lors du parsing de la date", e);
-        }
+        return new LigneVente(
+            rs.getInt("lv_id"),
+            vente,
+            medicament,
+            rs.getInt("quantite"),
+            rs.getDouble("prix_unitaire"),
+            rs.getDouble("sous_total")
+        );
     }
 
     @Override
