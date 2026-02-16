@@ -23,7 +23,9 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Génération de rapports financiers PDF via OpenPDF.
@@ -100,7 +102,11 @@ public class RapportService {
 
         ajouterLigneResume(table, "Nombre de médicaments", String.valueOf(nbMedicaments));
         ajouterLigneResume(table, "Chiffre d'affaires du jour", FormatUtils.formaterMonnaie(caJour));
-        ajouterLigneResume(table, "Alertes stock bas", String.valueOf(stocksBas.size()));
+        Set<Integer> medicamentsEnAlerte = new HashSet<Integer>();
+        for (Stock stock : stocksBas) {
+            medicamentsEnAlerte.add(stock.getMedicament().getId());
+        }
+        ajouterLigneResume(table, "Alertes stock bas", String.valueOf(medicamentsEnAlerte.size()));
         ajouterLigneResume(table, "Alertes péremption proche", String.valueOf(peremptionProche.size()));
 
         document.add(table);

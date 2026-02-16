@@ -409,20 +409,21 @@ public class DashboardController {
         List<Stock> peremptionProche = alerteService.getAlertesPeremption();
 
         // Update widgets
+        int nbMedicamentsStockBas = alerteService.getNombreMedicamentsStockBas();
         if (dashboardBuilder != null && dashboardBuilder.getStockWidget() != null) {
-            dashboardBuilder.getStockWidget().setValue(String.valueOf(stocksBas.size()));
+            dashboardBuilder.getStockWidget().setValue(String.valueOf(nbMedicamentsStockBas));
         }
         if (dashboardBuilder != null && dashboardBuilder.getPeremptionWidget() != null) {
             dashboardBuilder.getPeremptionWidget().setValue(String.valueOf(peremptionProche.size()));
         }
 
         // Update notification count
-        int totalAlertes = stocksBas.size() + peremptionProche.size();
+        int totalAlertes = nbMedicamentsStockBas + peremptionProche.size();
         notificationCount.setText(String.valueOf(totalAlertes));
 
         // Update alert labels via builder
         if (dashboardBuilder != null) {
-            dashboardBuilder.mettreAJourAlertes(stocksBas.size(), peremptionProche.size());
+            dashboardBuilder.mettreAJourAlertes(nbMedicamentsStockBas, peremptionProche.size());
         }
     }
 

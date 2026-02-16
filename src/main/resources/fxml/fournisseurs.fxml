@@ -28,13 +28,13 @@
                            prefWidth="380" styleClass="search-field"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <HBox alignment="CENTER_RIGHT" spacing="10" styleClass="toolbar-actions">
-                    <Button fx:id="editBtn" text="Modifier" onAction="#handleModifier">
+                    <Button fx:id="editBtn" onAction="#handleModifier">
                         <tooltip><Tooltip text="Modifier le fournisseur sélectionné"/></tooltip>
                     </Button>
-                    <Button fx:id="deleteBtn" text="Supprimer" styleClass="danger" onAction="#handleSupprimer">
+                    <Button fx:id="deleteBtn" styleClass="danger" onAction="#handleSupprimer">
                         <tooltip><Tooltip text="Supprimer le fournisseur sélectionné"/></tooltip>
                     </Button>
-                    <Button fx:id="addBtn" text="Ajouter" styleClass="accent" onAction="#handleAjouter">
+                    <Button fx:id="addBtn" styleClass="accent" onAction="#handleAjouter">
                         <tooltip><Tooltip text="Ajouter un nouveau fournisseur"/></tooltip>
                     </Button>
                 </HBox>

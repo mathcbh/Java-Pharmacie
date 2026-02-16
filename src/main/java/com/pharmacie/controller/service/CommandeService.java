@@ -22,6 +22,7 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -187,22 +188,39 @@ public class CommandeService {
 
         SecuriteUtils.verifierDroitsPharmacien(SecurityContext.COMMANDES);
 
-        int ajoutees = 0;
+        // Agréger par médicament
+        Map<Integer, Integer> quantiteTotale = new HashMap<Integer, Integer>();
+        Map<Integer, Integer> seuilMax = new HashMap<Integer, Integer>();
+        Map<Integer, Medicament> medicaments = new LinkedHashMap<Integer, Medicament>();
+
         for (Stock stock : stocksBas) {
-            Medicament medicament = stock.getMedicament();
+            int medId = stock.getMedicament().getId();
+            Integer ancienneQuantite = quantiteTotale.get(medId);
+            quantiteTotale.put(medId, (ancienneQuantite != null ? ancienneQuantite : 0) + stock.getQuantite());
+            Integer ancienSeuil = seuilMax.get(medId);
+            seuilMax.put(medId, Math.max(ancienSeuil != null ? ancienSeuil : 0, stock.getSeuilMinimum()));
+            if (!medicaments.containsKey(medId)) {
+                medicaments.put(medId, stock.getMedicament());
+            }
+        }
+
+        int ajoutees = 0;
+        for (Map.Entry<Integer, Medicament> entry : medicaments.entrySet()) {
+            int medId = entry.getKey();
+            Medicament medicament = entry.getValue();
 
             boolean dejaPresent = false;
             for (LigneCommande lc : lignesExistantes) {
-                if (lc.getMedicament().getId().equals(medicament.getId())) {
+                if (lc.getMedicament().getId().equals(medId)) {
                     dejaPresent = true;
                     break;
                 }
             }
 
             if (!dejaPresent) {
-                int quantiteManquante = stock.getSeuilMinimum() - stock.getQuantite();
+                int quantiteManquante = seuilMax.get(medId) - quantiteTotale.get(medId);
                 if (quantiteManquante <= 0) {
-                    quantiteManquante = stock.getSeuilMinimum();
+                    quantiteManquante = seuilMax.get(medId);
                 }
 
                 LigneCommande ligne = new LigneCommande();

@@ -13,8 +13,12 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Service de gestion du stock.
@@ -50,16 +54,43 @@ public class StockService {
         return stockDao.trouverParId(id);
     }
 
-    /** Filtre les stocks dont la quantité est sous le seuil minimum. */
+    /** Agrège par médicament (hors périmés) et retourne les lots non-périmés des médicaments en alerte. */
     public List<Stock> listerStocksBas() throws SQLException {
-        List<Stock> stocksBas = new ArrayList<Stock>(stockDao.listerTous());
-        Iterator<Stock> it = stocksBas.iterator();
-        while (it.hasNext()) {
-            Stock stock = it.next();
-            if (stock.getQuantite() > stock.getSeuilMinimum()) {
-                it.remove();
+        List<Stock> tousLesStocks = stockDao.listerTous();
+        Date maintenant = new Date();
+
+        // Agréger quantité totale et seuil max par médicament (hors périmés)
+        Map<Integer, Integer> quantiteTotale = new HashMap<Integer, Integer>();
+        Map<Integer, Integer> seuilMax = new HashMap<Integer, Integer>();
+
+        for (Stock stock : tousLesStocks) {
+            if (stock.getDatePeremption().before(maintenant)) {
+                continue; // Ignorer les lots périmés
+            }
+            int medId = stock.getMedicament().getId();
+            Integer ancienneQuantite = quantiteTotale.get(medId);
+            quantiteTotale.put(medId, (ancienneQuantite != null ? ancienneQuantite : 0) + stock.getQuantite());
+            Integer ancienSeuil = seuilMax.get(medId);
+            seuilMax.put(medId, Math.max(ancienSeuil != null ? ancienSeuil : 0, stock.getSeuilMinimum()));
+        }
+
+        // Identifier les médicaments en alerte (quantité totale ≤ seuil max)
+        Set<Integer> medicamentsEnAlerte = new HashSet<Integer>();
+        for (Map.Entry<Integer, Integer> entry : quantiteTotale.entrySet()) {
+            if (entry.getValue() <= seuilMax.get(entry.getKey())) {
+                medicamentsEnAlerte.add(entry.getKey());
             }
         }
+
+        // Retourner les lots non-périmés des médicaments en alerte
+        List<Stock> stocksBas = new ArrayList<Stock>();
+        for (Stock stock : tousLesStocks) {
+            if (!stock.getDatePeremption().before(maintenant)
+                    && medicamentsEnAlerte.contains(stock.getMedicament().getId())) {
+                stocksBas.add(stock);
+            }
+        }
+
         return stocksBas;
     }
 

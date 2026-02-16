@@ -6,7 +6,9 @@ import com.pharmacie.util.DateFormatUtils;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Calcul des alertes stock (bas + péremption proche).
@@ -84,9 +86,19 @@ public class AlerteService implements Runnable {
         }
     }
 
+    public int getNombreMedicamentsStockBas() {
+        synchronized (monitor) {
+            Set<Integer> medicamentIds = new HashSet<Integer>();
+            for (Stock stock : alertesStockBas) {
+                medicamentIds.add(stock.getMedicament().getId());
+            }
+            return medicamentIds.size();
+        }
+    }
+
     public int getNombreAlertes() {
         synchronized (monitor) {
-            return alertesStockBas.size() + alertesPeremption.size();
+            return getNombreMedicamentsStockBas() + alertesPeremption.size();
         }
     }
 

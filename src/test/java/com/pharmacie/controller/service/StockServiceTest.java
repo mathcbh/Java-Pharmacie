@@ -150,6 +150,29 @@ public class StockServiceTest extends BaseServiceTest {
     }
 
     @Test
+    public void testListerStocksBas_AgregeParMedicament() throws SQLException {
+        Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol");
+        stockDao.creer(creerStock(m1, 3, 10, dateDansMois(1)));
+        stockDao.creer(creerStock(m1, 100, 10, dateDansMois(6)));
+
+        List<Stock> stocksBas = service.listerStocksBas();
+
+        assertEquals("103 > 10 : Doliprane ne devrait pas être en alerte", 0, stocksBas.size());
+    }
+
+    @Test
+    public void testListerStocksBas_ExclutPerimes() throws SQLException {
+        Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol");
+        stockDao.creer(creerStock(m1, 100, 10, datePassee(30))); // Périmé, ignoré
+        stockDao.creer(creerStock(m1, 3, 10, dateDansMois(6)));   // Seul lot valide: 3 ≤ 10
+
+        List<Stock> stocksBas = service.listerStocksBas();
+
+        assertEquals("Seul le lot non-périmé doit apparaître", 1, stocksBas.size());
+        assertEquals(3, stocksBas.get(0).getQuantite());
+    }
+
+    @Test
     public void testListerStocksPeremptionProche() throws SQLException {
         Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol");
         Medicament m2 = creerMedicamentEnBase("Ibuprofène", "Ibuprofène");

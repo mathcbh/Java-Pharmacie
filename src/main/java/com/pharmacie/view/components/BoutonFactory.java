@@ -5,6 +5,7 @@ import com.pharmacie.util.SecuriteUtils;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 
@@ -79,24 +80,27 @@ public class BoutonFactory {
 
     // ========== Méthodes de configuration (boutons FXML existants) ==========
 
-    /** Configure un bouton FXML existant avec l'icône ajouter. */
+    /** Configure un bouton FXML existant avec l'icône ajouter (icône seule). */
     public static void configurerAjouter(Button btn) {
         if (btn != null) {
             btn.setGraphic(IconeUtils.ajouter());
+            btn.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         }
     }
 
-    /** Configure un bouton FXML existant avec l'icône modifier. */
+    /** Configure un bouton FXML existant avec l'icône modifier (icône seule). */
     public static void configurerModifier(Button btn) {
         if (btn != null) {
             btn.setGraphic(IconeUtils.modifier());
+            btn.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         }
     }
 
-    /** Configure un bouton FXML existant avec l'icône supprimer. */
+    /** Configure un bouton FXML existant avec l'icône supprimer (icône seule). */
     public static void configurerSupprimer(Button btn) {
         if (btn != null) {
             btn.setGraphic(IconeUtils.supprimer());
+            btn.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         }
     }
 

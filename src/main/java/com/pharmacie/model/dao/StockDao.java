@@ -255,7 +255,7 @@ public class StockDao extends AbstractDao<Stock> {
     /** @return true si le stock total est sous le seuil minimum */
     public boolean estEnAlerte(Integer medicamentId) throws SQLException {
         String sql = "SELECT COALESCE(SUM(s.quantite), 0) as total, COALESCE(MAX(s.seuil_minimum), 0) as seuil " +
-                     "FROM stock s WHERE s.medicament_id = ?";
+                     "FROM stock s WHERE s.medicament_id = ? AND s.date_peremption >= CURRENT_DATE";
 
         try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
             stmt.setInt(1, medicamentId);
