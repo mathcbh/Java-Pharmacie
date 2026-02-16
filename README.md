@@ -1,97 +1,97 @@
-# Dauphine Pharmacie - Systeme de Gestion Pharmacie Avance (SGPA)
+# Dauphine Pharmacie - Système de Gestion Pharmacie Avancé (SGPA)
 
-Projet individuel realise dans le cadre du cours **Programmation Objet Avancee** en Master 1 MIAGE a l'Universite Paris-Dauphine (2025-2026).
+Projet individuel réalisé dans le cadre du cours **Programmation Objet Avancée** en Master 1 MIAGE à l'Université Paris-Dauphine (2025-2026).
 
-Application de bureau JavaFX pour informatiser et optimiser la gestion d'une pharmacie : medicaments, stocks, ventes et commandes fournisseurs.
+Application de bureau JavaFX pour informatiser et optimiser la gestion d'une pharmacie : médicaments, stocks, ventes et commandes fournisseurs.
 
-## Table des matieres
+## Table des matières
 
-- [Fonctionnalites](#fonctionnalites)
+- [Fonctionnalités](#fonctionnalités)
 - [Architecture](#architecture)
 - [Technologies](#technologies)
-- [Schema de la base de donnees](#schema-de-la-base-de-donnees)
+- [Schéma de la base de données](#schéma-de-la-base-de-données)
 - [Design patterns](#design-patterns)
-- [Securite et roles](#securite-et-roles)
+- [Sécurité et rôles](#sécurité-et-rôles)
 - [Tests](#tests)
 - [Installation et lancement](#installation-et-lancement)
 - [Structure du projet](#structure-du-projet)
 
-## Fonctionnalites
+## Fonctionnalités
 
-### 1. Gestion des medicaments (Fiche Produit)
+### 1. Gestion des médicaments (Fiche Produit)
 
-CRUD complet des medicaments avec les attributs suivants :
+CRUD complet des médicaments avec les attributs suivants :
 
 | Attribut | Description |
 |---|---|
-| ID | Genere automatiquement (auto-increment) |
-| Nom commercial | Nom de marque du medicament |
-| Principe actif | Molecule active |
-| Forme galenique | Comprime, sirop, creme, etc. |
-| Dosage | Dosage du medicament |
+| ID | Généré automatiquement (auto-increment) |
+| Nom commercial | Nom de marque du médicament |
+| Principe actif | Molécule active |
+| Forme galénique | Comprimé, sirop, crème, etc. |
+| Dosage | Dosage du médicament |
 | Prix public | Modifiable, avec contrainte >= 0 |
-| Necessite ordonnance | Booleen controlant la validation a la vente |
+| Nécessite ordonnance | Booléen contrôlant la validation à la vente |
 
 ### 2. Gestion des stocks et alertes
 
-- **Mise a jour automatique** du stock apres chaque vente (decrementation FIFO par lot) et chaque reception de commande
-- **Seuil de stock minimum** configurable par lot de medicament
-- **Systeme d'alertes** :
+- **Mise à jour automatique** du stock après chaque vente (décrémentation FIFO par lot) et chaque réception de commande
+- **Seuil de stock minimum** configurable par lot de médicament
+- **Système d'alertes** :
   - Alerte lorsque le stock atteint le seuil minimum
-  - Alerte pour les medicaments dont la date de peremption est dans moins de 3 mois
-- **Gestion par lot** : chaque entree de stock possede sa propre date de peremption et quantite
+  - Alerte pour les médicaments dont la date de péremption est dans moins de 3 mois
+- **Gestion par lot** : chaque entrée de stock possède sa propre date de péremption et quantité
 - **Statuts de stock** : `OK`, `BAS`, `RUPTURE` (enum `StatutStock`)
 
 ### 3. Gestion des ventes (Transaction)
 
 - Enregistrement des ventes avec :
   - ID de vente et date/heure
-  - Liste des medicaments vendus avec quantites
+  - Liste des médicaments vendus avec quantités
   - Calcul automatique du montant total
   - Indication de vente sur ordonnance
-- **Validation en chaine** avant chaque vente (Chain of Responsibility) :
-  1. Verification de l'ordonnance si requise
-  2. Verification de la peremption des lots
-  3. Verification de la disponibilite du stock
-- **Decrementation FIFO** : consommation des lots les plus anciens (non perimes) en priorite
+- **Validation en chaîne** avant chaque vente (Chain of Responsibility) :
+  1. Vérification de l'ordonnance si requise
+  2. Vérification de la péremption des lots
+  3. Vérification de la disponibilité du stock
+- **Décrémentation FIFO** : consommation des lots les plus anciens (non périmés) en priorité
 - Recherche et consultation de l'historique des ventes
 
 ### 4. Gestion des fournisseurs et commandes
 
 - CRUD des fournisseurs (nom, contact, adresse)
-- Creation, suivi et reception des bons de commande :
+- Création, suivi et réception des bons de commande :
   - Statuts : `EN_COURS`, `RECUE`, `ANNULEE` (enum `StatutCommande`)
-  - Reception d'une commande avec mise a jour automatique du stock (transactionnelle)
-  - Protection contre la reception de commandes annulees
+  - Réception d'une commande avec mise à jour automatique du stock (transactionnelle)
+  - Protection contre la réception de commandes annulées
 
 ### 5. Gestion des utilisateurs
 
-- CRUD des utilisateurs (pharmaciens et preparateurs)
+- CRUD des utilisateurs (pharmaciens et préparateurs)
 - Hachage des mots de passe avec BCrypt
-- Reinitialisation de mot de passe
+- Réinitialisation de mot de passe
 
 ### 6. Dashboard
 
-- Tableau de bord avec statistiques : nombre de medicaments, ventes recentes, alertes de stock
-- Graphiques de synthese
+- Tableau de bord avec statistiques : nombre de médicaments, ventes récentes, alertes de stock
+- Graphiques de synthèse
 - Export de rapports en PDF
 
 ## Architecture
 
-Le projet suit une architecture **Modele-Vue-Controleur (MVC)** avec une couche service intermediaire :
+Le projet suit une architecture **Modèle-Vue-Contrôleur (MVC)** avec une couche service intermédiaire :
 
 ```
 Model  -->  DAO  -->  Service  -->  Controller  -->  View
 ```
 
-| Couche | Responsabilite |
+| Couche | Responsabilité |
 |---|---|
-| **Model** | Entites metier (`Medicament`, `Stock`, `Vente`, `Commande`, `Fournisseur`, `Utilisateur`) et enums (`Role`, `StatutCommande`, `StatutStock`) |
-| **DAO** | Acces aux donnees via JDBC. Interface generique `IDao<T>` avec classe abstraite `AbstractDao<T>` et 8 implementations concretes |
-| **Service** | Logique metier. `AbstractCrudService<T>` pour le CRUD generique avec verification des permissions. Services specialises pour ventes, commandes, stock, alertes |
-| **Controller** | Controleurs JavaFX liant les vues FXML aux services. Operations en base executees sur des threads d'arriere-plan (`ExecutorService`) avec mise a jour UI via `Platform.runLater()` |
-| **View** | 8 ecrans FXML + dialogues programmatiques + composants reutilisables (cell renderers, builders, factories) |
-| **Exception** | Exceptions metier typees : `DroitsInsuffisantsException`, `StockInsuffisantException`, `MedicamentPerimeException`, `OrdonnanceRequiseException`, `EnregistrementsLiesException` |
+| **Model** | Entités métier (`Medicament`, `Stock`, `Vente`, `Commande`, `Fournisseur`, `Utilisateur`) et enums (`Role`, `StatutCommande`, `StatutStock`) |
+| **DAO** | Accès aux données via JDBC. Interface générique `IDao<T>` avec classe abstraite `AbstractDao<T>` et 8 implémentations concrètes |
+| **Service** | Logique métier. `AbstractCrudService<T>` pour le CRUD générique avec vérification des permissions. Services spécialisés pour ventes, commandes, stock, alertes |
+| **Controller** | Contrôleurs JavaFX liant les vues FXML aux services. Opérations en base exécutées sur des threads d'arrière-plan (`ExecutorService`) avec mise à jour UI via `Platform.runLater()` |
+| **View** | 8 écrans FXML + dialogues programmatiques + composants réutilisables (cell renderers, builders, factories) |
+| **Exception** | Exceptions métier typées : `DroitsInsuffisantsException`, `StockInsuffisantException`, `MedicamentPerimeException`, `OrdonnanceRequiseException`, `EnregistrementsLiesException` |
 
 ## Technologies
 
@@ -99,17 +99,17 @@ Model  -->  DAO  -->  Service  -->  Controller  -->  View
 |---|---|---|
 | Langage | Java | 21 |
 | Interface graphique | JavaFX | 25 |
-| Theme UI | AtlantaFX (CupertinoLight) | 2.1.0 |
-| Base de donnees | PostgreSQL | 17 |
+| Thème UI | AtlantaFX (CupertinoLight) | 2.1.0 |
+| Base de données | PostgreSQL | 17 |
 | Conteneurisation | Docker Compose | - |
 | Hachage mots de passe | BCrypt (jBCrypt) | 0.4 |
-| Generation PDF | OpenPDF | 1.3.30 |
+| Génération PDF | OpenPDF | 1.3.30 |
 | Tests | JUnit 4 + H2 (mode PostgreSQL) | 4.13.2 |
 | Build | Maven | - |
 
-## Schema de la base de donnees
+## Schéma de la base de données
 
-La base PostgreSQL comporte 7 tables avec contraintes d'integrite referentielle :
+La base PostgreSQL comporte 7 tables avec contraintes d'intégrité référentielle :
 
 ```
 utilisateur          medicament            fournisseur
@@ -145,31 +145,31 @@ utilisateur          medicament            fournisseur
                                    +-----------+
 ```
 
-9 index sont definis pour optimiser les requetes de recherche et de rapport.
+9 index sont définis pour optimiser les requêtes de recherche et de rapport.
 
 ## Design patterns
 
-### MVC (Modele-Vue-Controleur)
+### MVC (Modèle-Vue-Contrôleur)
 
-Separation stricte entre les entites metier, l'interface utilisateur et la logique de controle. La couche service s'intercale entre le controleur et le DAO pour centraliser la logique metier.
+Séparation stricte entre les entités métier, l'interface utilisateur et la logique de contrôle. La couche service s'intercale entre le contrôleur et le DAO pour centraliser la logique métier.
 
 ### Chain of Responsibility (Validation des ventes)
 
-Chaine de validation executee avant chaque vente :
+Chaîne de validation exécutée avant chaque vente :
 
 ```
 OrdonnanceHandler  -->  PeremptionHandler  -->  StockHandler
 ```
 
-- **OrdonnanceHandler** : rejette la vente si le medicament necessite une ordonnance non fournie
-- **PeremptionHandler** : rejette la vente si le lot de stock est perime
-- **StockHandler** : rejette la vente si le lot a une quantite <= 0
+- **OrdonnanceHandler** : rejette la vente si le médicament nécessite une ordonnance non fournie
+- **PeremptionHandler** : rejette la vente si le lot de stock est périmé
+- **StockHandler** : rejette la vente si le lot a une quantité <= 0
 
-Chaque maillon herite de `ValidationHandler` et passe au suivant via `setSuivant()` (chainage fluent).
+Chaque maillon hérite de `ValidationHandler` et passe au suivant via `setSuivant()` (chaînage fluent).
 
-### Template Method (CRUD generique)
+### Template Method (CRUD générique)
 
-`AbstractCrudService<T>` fournit les operations CRUD avec verification automatique des permissions (role Pharmacien requis pour creer, modifier, supprimer). Les services specialises etendent cette classe et ajoutent leur logique propre.
+`AbstractCrudService<T>` fournit les opérations CRUD avec vérification automatique des permissions (rôle Pharmacien requis pour créer, modifier, supprimer). Les services spécialisés étendent cette classe et ajoutent leur logique propre.
 
 ### Singleton
 
@@ -177,62 +177,62 @@ Chaque maillon herite de `ValidationHandler` et passe au suivant via `setSuivant
 
 ### DAO (Data Access Object)
 
-Interface generique `IDao<T>` definissant les operations standard (`creer`, `trouverParId`, `listerTous`, `modifier`, `supprimer`, `aEnregistrementsLies`), implementee par 8 DAOs concrets via la classe abstraite `AbstractDao<T>`.
+Interface générique `IDao<T>` définissant les opérations standard (`creer`, `trouverParId`, `listerTous`, `modifier`, `supprimer`, `aEnregistrementsLies`), implémentée par 8 DAOs concrets via la classe abstraite `AbstractDao<T>`.
 
-## Securite et roles
+## Sécurité et rôles
 
-Le systeme definit deux roles avec des droits differents :
+Le système définit deux rôles avec des droits différents :
 
-| Fonctionnalite | Pharmacien | Preparateur |
+| Fonctionnalité | Pharmacien | Préparateur |
 |---|:---:|:---:|
-| Consulter medicaments / stock | Oui | Oui |
+| Consulter médicaments / stock | Oui | Oui |
 | Effectuer des ventes | Oui | Oui |
-| Creer / modifier / supprimer des medicaments | Oui | Non |
-| Gerer le stock | Oui | Non |
-| Gerer les fournisseurs et commandes | Oui | Non |
-| Gerer les utilisateurs | Oui | Non |
-| Acceder aux rapports financiers | Oui | Non |
+| Créer / modifier / supprimer des médicaments | Oui | Non |
+| Gérer le stock | Oui | Non |
+| Gérer les fournisseurs et commandes | Oui | Non |
+| Gérer les utilisateurs | Oui | Non |
+| Accéder aux rapports financiers | Oui | Non |
 
 - L'authentification utilise **BCrypt** pour le hachage des mots de passe
-- Les verifications de permissions sont centralisees dans `SecuriteUtils.verifierDroitsPharmacien()`
-- La suppression d'entites verifie l'absence d'enregistrements lies (`aEnregistrementsLies()`) pour preserver l'integrite referentielle
+- Les vérifications de permissions sont centralisées dans `SecuriteUtils.verifierDroitsPharmacien()`
+- La suppression d'entités vérifie l'absence d'enregistrements liés (`aEnregistrementsLies()`) pour préserver l'intégrité référentielle
 
 ## Tests
 
-Le projet comprend **298 tests unitaires** (JUnit 4), tous passants, repartis en 26 classes de test :
+Le projet comprend **298 tests unitaires** (JUnit 4), tous passants, répartis en 26 classes de test :
 
-| Categorie | Classes | Couverture |
+| Catégorie | Classes | Couverture |
 |---|---|---|
-| DAO | 10 classes | Toutes les operations CRUD, recherches, enregistrements lies |
-| Service | 9 classes | Logique metier, permissions, transactions, alertes |
-| Validation (CoR) | 3 classes | Chaine de validation complete + chaque maillon isolement |
-| Model | 3 classes | Entites, enums, methodes metier |
+| DAO | 10 classes | Toutes les opérations CRUD, recherches, enregistrements liés |
+| Service | 9 classes | Logique métier, permissions, transactions, alertes |
+| Validation (CoR) | 3 classes | Chaîne de validation complète + chaque maillon isolément |
+| Model | 3 classes | Entités, enums, méthodes métier |
 
-Les tests s'executent sur une **base H2 en memoire** (mode PostgreSQL) reinitialisee a chaque test via `BaseDaoTest` et `BaseServiceTest`.
+Les tests s'exécutent sur une **base H2 en mémoire** (mode PostgreSQL) réinitialisée à chaque test via `BaseDaoTest` et `BaseServiceTest`.
 
 ```bash
 # Lancer tous les tests
 mvn test
 
-# Lancer une classe de test specifique
+# Lancer une classe de test spécifique
 mvn test -Dtest=VenteServiceTest
 
-# Lancer un test specifique
+# Lancer un test spécifique
 mvn test -Dtest=VenteServiceTest#testCreerVente_Success
 ```
 
 ## Installation et lancement
 
-### Prerequis
+### Prérequis
 
-- **Java 21** ou superieur
+- **Java 21** ou supérieur
 - **Maven** 3.8+
 - **Docker** et **Docker Compose** (pour PostgreSQL)
 
 ### Lancement rapide
 
 ```bash
-# 1. Demarrer PostgreSQL
+# 1. Démarrer PostgreSQL
 docker compose up -d
 
 # 2. Configurer l'environnement
@@ -258,17 +258,17 @@ mvn compile
 ### Commandes Docker
 
 ```bash
-docker compose up -d          # Demarrer PostgreSQL (schema + donnees)
-docker compose down           # Arreter
-docker compose down -v        # Arreter + supprimer les donnees (reset complet)
+docker compose up -d          # Démarrer PostgreSQL (schéma + données)
+docker compose down           # Arrêter
+docker compose down -v        # Arrêter + supprimer les données (reset complet)
 ```
 
 ### Comptes de test
 
-| Login | Mot de passe | Role |
+| Login | Mot de passe | Rôle |
 |---|---|---|
-| `admin` | `admin123` | Pharmacien (acces complet) |
-| `preparateur` | `prep123` | Preparateur (ventes et consultation) |
+| `admin` | `admin123` | Pharmacien (accès complet) |
+| `preparateur` | `prep123` | Préparateur (ventes et consultation) |
 
 ## Structure du projet
 
@@ -276,11 +276,11 @@ docker compose down -v        # Arreter + supprimer les donnees (reset complet)
 src/
 ├── main/
 │   ├── java/com/pharmacie/
-│   │   ├── App.java                          # Point d'entree
+│   │   ├── App.java                          # Point d'entrée
 │   │   ├── controller/
 │   │   │   ├── DashboardController.java      # Tableau de bord
 │   │   │   ├── LoginController.java          # Authentification
-│   │   │   ├── MedicamentsController.java    # Gestion medicaments
+│   │   │   ├── MedicamentsController.java    # Gestion médicaments
 │   │   │   ├── StockController.java          # Gestion stock
 │   │   │   ├── VentesController.java         # Gestion ventes
 │   │   │   ├── CommandesController.java      # Gestion commandes
@@ -288,13 +288,13 @@ src/
 │   │   │   ├── UtilisateursController.java   # Gestion utilisateurs
 │   │   │   ├── LignesCommandeActions.java    # Interface callback
 │   │   │   └── service/
-│   │   │       ├── AbstractCrudService.java   # CRUD generique
+│   │   │       ├── AbstractCrudService.java   # CRUD générique
 │   │   │       ├── VenteService.java          # Logique ventes + FIFO
 │   │   │       ├── CommandeService.java       # Logique commandes
 │   │   │       ├── StockService.java          # Logique stock
 │   │   │       ├── AlerteService.java         # Calcul alertes
-│   │   │       ├── DashboardService.java      # Donnees dashboard
-│   │   │       ├── RapportService.java        # Generation rapports
+│   │   │       ├── DashboardService.java      # Données dashboard
+│   │   │       ├── RapportService.java        # Génération rapports
 │   │   │       ├── AuthentificationService.java
 │   │   │       ├── MedicamentService.java
 │   │   │       ├── FournisseurService.java
@@ -316,20 +316,20 @@ src/
 │   │   │   ├── Role.java / StatutCommande.java / StatutStock.java
 │   │   │   ├── SecurityContext.java
 │   │   │   └── dao/
-│   │   │       ├── IDao.java                  # Interface generique
+│   │   │       ├── IDao.java                  # Interface générique
 │   │   │       ├── AbstractDao.java           # Classe abstraite
 │   │   │       ├── ResultSetMapper.java       # Mapping ResultSet
 │   │   │       └── [8 DAOs concrets]
 │   │   ├── view/
 │   │   │   ├── dialogs/                       # Dialogues modaux
-│   │   │   └── components/                    # Composants reutilisables
+│   │   │   └── components/                    # Composants réutilisables
 │   │   ├── util/                              # Utilitaires
-│   │   └── exception/                         # Exceptions metier
+│   │   └── exception/                         # Exceptions métier
 │   └── resources/
-│       ├── fxml/                              # 8 ecrans FXML
-│       ├── schema.sql                         # Schema de la BDD
+│       ├── fxml/                              # 8 écrans FXML
+│       ├── schema.sql                         # Schéma de la BDD
 │       └── styles/                            # Feuilles CSS
 ├── test/java/com/pharmacie/                   # 26 classes de test
-docker-compose.yml                             # PostgreSQL containerise
-docker/init/02-data.sql                        # Donnees initiales
+docker-compose.yml                             # PostgreSQL conteneurisé
+docker/init/02-data.sql                        # Données initiales
 ```
