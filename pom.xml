@@ -105,7 +105,7 @@
                         <option>-Dprism.order=mtl,es2,sw</option>
                         <option>-Dprism.forceGPU=true</option>
                         <option>-Dprism.lcdtext=false</option>
-                        <option>-Xmx2g</option>
+                        <option>-Xmx512m</option>
                         <option>-Djavafx.animation.pulse=120</option>
                         <option>-Dquantum.multithreaded=true</option>
                     </options>
