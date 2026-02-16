@@ -100,7 +100,7 @@
                         <Label text="Aucune vente enregistrée" styleClass="text-muted"/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="histIdCol" text="N\u00BA" prefWidth="70" minWidth="60"/>
+                        <TableColumn fx:id="histIdCol" text="ID" prefWidth="70" minWidth="60"/>
                         <TableColumn fx:id="histDateCol" text="Date / Heure" prefWidth="180" minWidth="150"/>
                         <TableColumn fx:id="histMontantCol" text="Montant Total" prefWidth="140" minWidth="120"/>
                         <TableColumn fx:id="histOrdonnanceCol" text="Ordonnance" prefWidth="120" minWidth="100"/>
