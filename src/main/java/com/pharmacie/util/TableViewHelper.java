@@ -20,8 +20,8 @@ import java.util.function.Function;
 
 public class TableViewHelper {
 
-    private static final int LIGNES_PAR_DEFILEMENT = 3;
-    private static final double FACTEUR_LISSAGE = 0.075;
+    private static final int LIGNES_PAR_DEFILEMENT = 1;
+    private static final double FACTEUR_LISSAGE = 0.025;
 
     public static <T> void configurer(TableView<T> table) {
         // Style de base
