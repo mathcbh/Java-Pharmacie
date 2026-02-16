@@ -23,7 +23,7 @@ import com.pharmacie.util.AlerteUtils;
 import com.pharmacie.util.DateFormatUtils;
 import com.pharmacie.util.ExecutorFactory;
 import com.pharmacie.util.FormatUtils;
-import com.pharmacie.util.IconeUtils;
+import com.pharmacie.view.components.BoutonFactory;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -39,6 +39,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
+import com.pharmacie.view.components.SpinnerQuantite;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -77,7 +78,6 @@ public class VentesController {
 
     // Historique
     @FXML private TextField searchField;
-    @FXML private Button refreshBtn;
     @FXML private TableView<Vente> historyTable;
     @FXML private TableColumn<Vente, Integer> histIdCol;
     @FXML private TableColumn<Vente, String> histDateCol;
@@ -112,17 +112,13 @@ public class VentesController {
     }
 
     private void configurerIcones() {
-        if (addToCartBtn != null) {
-            addToCartBtn.setGraphic(IconeUtils.ajouter());
-        }
-        if (refreshBtn != null) {
-            refreshBtn.setGraphic(IconeUtils.rafraichir());
-        }
+        BoutonFactory.configurerAjouter(addToCartBtn);
+        BoutonFactory.configurerVider(clearCartBtn);
+        BoutonFactory.configurerValider(validateBtn);
     }
 
     private void configurerSpinner() {
-        quantiteSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 100, 1));
-        quantiteSpinner.setEditable(true);
+        SpinnerQuantite.configurer(quantiteSpinner, 1, 100, 1);
     }
 
     private void configurerComboMedicament() {
@@ -218,23 +214,10 @@ public class VentesController {
             }
         }));
 
-        javafx.scene.control.ContextMenu histContextMenu = new javafx.scene.control.ContextMenu();
-        javafx.scene.control.MenuItem detailsItem = new javafx.scene.control.MenuItem("Voir détails");
-        detailsItem.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                afficherDetailsVente(historyTable.getSelectionModel().getSelectedItem());
-            }
-        });
-        javafx.scene.control.MenuItem histRefreshItem = new javafx.scene.control.MenuItem("Actualiser");
-        histRefreshItem.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                handleActualiser();
-            }
-        });
-        histContextMenu.getItems().addAll(detailsItem, new javafx.scene.control.SeparatorMenuItem(), histRefreshItem);
-        historyTable.setContextMenu(histContextMenu);
+        historyTable.setContextMenu(com.pharmacie.view.components.MenuContextuelFactory.ventes(
+            new Runnable() { public void run() { afficherDetailsVente(historyTable.getSelectionModel().getSelectedItem()); } },
+            new Runnable() { public void run() { handleActualiser(); } }
+        ));
 
     }
 

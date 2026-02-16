@@ -4,7 +4,6 @@ import com.pharmacie.model.Medicament;
 import com.pharmacie.util.ValidationUtils;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
-import javafx.geometry.Insets;
 import javafx.application.Platform;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -26,8 +25,6 @@ import java.util.regex.Pattern;
  */
 public class MedicamentDialog extends Dialog<Medicament> {
 
-    private static final String APP_CSS = "/css/dashboard.css";
-
     private static final Pattern DOSAGE_PATTERN = Pattern.compile("(\\d+[.,]?\\d*)\\s*(mg|g|µg|ml|L|UI|%)");
     private static final String[] UNITES_DOSAGE = {"mg", "g", "µg", "ml", "L", "UI", "%"};
 
@@ -47,19 +44,12 @@ public class MedicamentDialog extends Dialog<Medicament> {
         setTitle(medicament == null ? "Ajouter un médicament" : "Modifier le médicament");
         setHeaderText(medicament == null ? "Nouveau médicament" : "Modification de " + medicament.getNomCommercial());
 
-        try {
-            getDialogPane().getStylesheets().add(MedicamentDialog.class.getResource(APP_CSS).toExternalForm());
-        } catch (Exception e) {
-            // Ignore
-        }
+        DialogUtils.chargerCss(getDialogPane());
 
         final ButtonType saveButtonType = new ButtonType("Enregistrer", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(saveButtonType, ButtonType.CANCEL);
 
-        GridPane grid = new GridPane();
-        grid.setHgap(15);
-        grid.setVgap(15);
-        grid.setPadding(new Insets(20));
+        GridPane grid = DialogUtils.creerGrille();
 
         nomField = new TextField();
         nomField.setPromptText("Ex: Doliprane");
@@ -90,6 +80,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
         dosageUniteCombo = new ComboBox<String>();
         dosageUniteCombo.getItems().addAll(UNITES_DOSAGE);
         dosageUniteCombo.setValue("mg");
+        dosageUniteCombo.setPrefWidth(100);
 
         prixField = new TextField();
         prixField.setPromptText("Ex: 3.50");
@@ -152,12 +143,7 @@ public class MedicamentDialog extends Dialog<Medicament> {
             }
         });
 
-        Platform.runLater(new Runnable() {
-            @Override
-            public void run() {
-                nomField.requestFocus();
-            }
-        });
+        DialogUtils.focusSur(nomField);
     }
 
     private void validerFormulaire(Button saveButton) {

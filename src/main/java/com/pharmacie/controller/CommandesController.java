@@ -21,7 +21,7 @@ import com.pharmacie.model.StatutCommande;
 import com.pharmacie.util.AlerteUtils;
 import com.pharmacie.util.DateFormatUtils;
 import com.pharmacie.util.ExecutorFactory;
-import com.pharmacie.util.IconeUtils;
+import com.pharmacie.view.components.BoutonFactory;
 import com.pharmacie.util.SecuriteUtils;
 import com.pharmacie.util.TableViewHelper;
 import com.pharmacie.view.components.StatutCommandeCell;
@@ -58,10 +58,8 @@ public class CommandesController {
     @FXML private TextField searchField;
     @FXML private ComboBox<String> filterCombo;
     @FXML private Button newBtn;
-    @FXML private Button lignesBtn;
     @FXML private Button receiveBtn;
     @FXML private Button cancelBtn;
-    @FXML private Button refreshBtn;
     @FXML private TableView<Commande> tableView;
     @FXML private TableColumn<Commande, Integer> idCol;
     @FXML private TableColumn<Commande, String> fournisseurCol;
@@ -94,27 +92,15 @@ public class CommandesController {
         configurerExport();
         com.pharmacie.view.components.SearchField.encapsuler(searchField);
 
-        statusBar = new com.pharmacie.view.components.StatusBar();
-        if (tableView.getParent() instanceof javafx.scene.layout.VBox) {
-            ((javafx.scene.layout.VBox) tableView.getParent()).getChildren().add(statusBar);
-        }
+        statusBar = com.pharmacie.view.components.StatusBar.installerSous(tableView);
 
         chargerDonnees();
     }
 
     private void configurerIcones() {
-        if (newBtn != null) {
-            newBtn.setGraphic(IconeUtils.ajouter());
-        }
-        if (receiveBtn != null) {
-            receiveBtn.setGraphic(IconeUtils.valider());
-        }
-        if (cancelBtn != null) {
-            cancelBtn.setGraphic(IconeUtils.fermer());
-        }
-        if (refreshBtn != null) {
-            refreshBtn.setGraphic(IconeUtils.rafraichir());
-        }
+        BoutonFactory.configurerAjouter(newBtn);
+        BoutonFactory.configurerValider(receiveBtn);
+        BoutonFactory.configurerAnnuler(cancelBtn);
     }
 
     private void configurerPermissions() {
@@ -175,43 +161,13 @@ public class CommandesController {
             }
         }));
 
-        final javafx.scene.control.ContextMenu contextMenu = new javafx.scene.control.ContextMenu();
-        javafx.scene.control.MenuItem lignesItem = new javafx.scene.control.MenuItem("Voir Lignes");
-        lignesItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
-            @Override
-            public void handle(javafx.event.ActionEvent e) { handleLignes(); }
-        });
-        javafx.scene.control.MenuItem receiveItem = new javafx.scene.control.MenuItem("Réceptionner");
-        receiveItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
-            @Override
-            public void handle(javafx.event.ActionEvent e) { handleReceptionner(); }
-        });
-        javafx.scene.control.MenuItem cancelItem = new javafx.scene.control.MenuItem("Annuler");
-        cancelItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
-            @Override
-            public void handle(javafx.event.ActionEvent e) { handleAnnuler(); }
-        });
-        javafx.scene.control.MenuItem refreshItem = new javafx.scene.control.MenuItem("Actualiser");
-        refreshItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
-            @Override
-            public void handle(javafx.event.ActionEvent e) { handleActualiser(); }
-        });
-        javafx.scene.control.MenuItem exportItem = new javafx.scene.control.MenuItem("Exporter PDF");
-        exportItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
-            @Override
-            public void handle(javafx.event.ActionEvent e) {
-                handleExporterPDF();
-            }
-        });
-        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) {
-            exportItem.setVisible(false);
-        }
-        contextMenu.getItems().addAll(lignesItem, receiveItem, cancelItem, new javafx.scene.control.SeparatorMenuItem(), exportItem, refreshItem);
-        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) {
-            receiveItem.setVisible(false);
-            cancelItem.setVisible(false);
-        }
-        tableView.setContextMenu(contextMenu);
+        tableView.setContextMenu(com.pharmacie.view.components.MenuContextuelFactory.commandes(
+            new Runnable() { public void run() { handleLignes(); } },
+            new Runnable() { public void run() { handleReceptionner(); } },
+            new Runnable() { public void run() { handleAnnuler(); } },
+            new Runnable() { public void run() { handleExporterPDF(); } },
+            new Runnable() { public void run() { handleActualiser(); } }
+        ));
     }
 
     private void configurerRecherche() {
@@ -310,10 +266,8 @@ public class CommandesController {
 
     private void setToolbarDisabled(boolean disabled) {
         newBtn.setDisable(disabled);
-        lignesBtn.setDisable(disabled);
         cancelBtn.setDisable(disabled);
         receiveBtn.setDisable(disabled);
-        refreshBtn.setDisable(disabled);
     }
 
     @FXML
@@ -539,23 +493,9 @@ public class CommandesController {
     }
 
     private void configurerExport() {
-        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) return;
-
-        Button exportBtn = new Button("Exporter PDF");
-        exportBtn.setGraphic(IconeUtils.telecharger());
-        exportBtn.getStyleClass().add("btn-compact");
-        exportBtn.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
-            @Override
-            public void handle(javafx.event.ActionEvent e) {
-                handleExporterPDF();
-            }
+        BoutonFactory.installerExport(searchField, new Runnable() {
+            public void run() { handleExporterPDF(); }
         });
-
-        // Ajouter a la barre d'outils (le HBox parent du champ de recherche)
-        if (searchField.getParent() instanceof javafx.scene.layout.HBox) {
-            javafx.scene.layout.HBox toolbar = (javafx.scene.layout.HBox) searchField.getParent();
-            toolbar.getChildren().add(exportBtn);
-        }
     }
 
     private void handleExporterPDF() {

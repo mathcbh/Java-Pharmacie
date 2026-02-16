@@ -3,7 +3,6 @@ package com.pharmacie.view.dialogs;
 import com.pharmacie.model.Fournisseur;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
-import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -18,8 +17,6 @@ import javafx.util.Callback;
  */
 public class FournisseurDialog extends Dialog<Fournisseur> {
 
-    private static final String APP_CSS = "/css/dashboard.css";
-
     private TextField nomField;
     private TextField contactField;
     private TextField adresseField;
@@ -32,19 +29,12 @@ public class FournisseurDialog extends Dialog<Fournisseur> {
         setTitle(fournisseur == null ? "Ajouter un fournisseur" : "Modifier le fournisseur");
         setHeaderText(fournisseur == null ? "Nouveau fournisseur" : "Modification de " + fournisseur.getNom());
 
-        try {
-            getDialogPane().getStylesheets().add(FournisseurDialog.class.getResource(APP_CSS).toExternalForm());
-        } catch (Exception e) {
-            // Ignore
-        }
+        DialogUtils.chargerCss(getDialogPane());
 
         final ButtonType saveButtonType = new ButtonType("Enregistrer", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(saveButtonType, ButtonType.CANCEL);
 
-        GridPane grid = new GridPane();
-        grid.setHgap(15);
-        grid.setVgap(15);
-        grid.setPadding(new Insets(20));
+        GridPane grid = DialogUtils.creerGrille();
 
         nomField = new TextField();
         nomField.setPromptText("Nom du fournisseur");
@@ -99,12 +89,7 @@ public class FournisseurDialog extends Dialog<Fournisseur> {
             }
         });
 
-        javafx.application.Platform.runLater(new Runnable() {
-            @Override
-            public void run() {
-                nomField.requestFocus();
-            }
-        });
+        DialogUtils.focusSur(nomField);
     }
 
     private void validerFormulaire(Button saveButton) {

@@ -15,10 +15,10 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.Spinner;
+import com.pharmacie.view.components.SpinnerQuantite;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.util.Callback;
-import javafx.geometry.Insets;
 
 import java.util.List;
 
@@ -26,8 +26,6 @@ import java.util.List;
  * Dialog pour ajouter ou modifier une ligne de commande.
  */
 public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
-
-    private static final String APP_CSS = "/css/dashboard.css";
 
     private ComboBox<Medicament> medicamentCombo;
     private Spinner<Integer> quantiteSpinner;
@@ -42,19 +40,12 @@ public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
         setTitle(ligne == null ? "Ajouter une ligne" : "Modifier la ligne");
         setHeaderText(ligne == null ? "Nouvelle ligne de commande" : "Modification");
 
-        try {
-            getDialogPane().getStylesheets().add(LigneCommandeEditDialog.class.getResource(APP_CSS).toExternalForm());
-        } catch (Exception e) {
-            // Ignore
-        }
+        DialogUtils.chargerCss(getDialogPane());
 
         ButtonType saveButtonType = new ButtonType("Enregistrer", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(saveButtonType, ButtonType.CANCEL);
 
-        GridPane grid = new GridPane();
-        grid.setHgap(15);
-        grid.setVgap(15);
-        grid.setPadding(new Insets(20));
+        GridPane grid = DialogUtils.creerGrille();
 
         // Medicament combo
         medicamentCombo = new ComboBox<Medicament>();
@@ -82,18 +73,7 @@ public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
         });
 
         // Quantity spinner
-        quantiteSpinner = new Spinner<Integer>(1, 10000, 1);
-        quantiteSpinner.setEditable(true);
-        quantiteSpinner.setPrefWidth(120);
-        quantiteSpinner.getEditor().setTextFormatter(new javafx.scene.control.TextFormatter<String>(new java.util.function.UnaryOperator<javafx.scene.control.TextFormatter.Change>() {
-            @Override
-            public javafx.scene.control.TextFormatter.Change apply(javafx.scene.control.TextFormatter.Change change) {
-                if (change.getText().matches("[0-9]*")) {
-                    return change;
-                }
-                return null;
-            }
-        }));
+        quantiteSpinner = SpinnerQuantite.forCommande();
 
         // Prix field
         prixField = new TextField();
@@ -158,12 +138,7 @@ public class LigneCommandeEditDialog extends Dialog<LigneCommande> {
             }
         });
 
-        javafx.application.Platform.runLater(new Runnable() {
-            @Override
-            public void run() {
-                medicamentCombo.requestFocus();
-            }
-        });
+        DialogUtils.focusSur(medicamentCombo);
     }
 
     private void validerFormulaire(Button saveButton) {

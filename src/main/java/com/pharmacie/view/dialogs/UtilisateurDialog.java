@@ -5,7 +5,6 @@ import com.pharmacie.model.Utilisateur;
 import com.pharmacie.util.MotDePasseUtils;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
-import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -22,8 +21,6 @@ import javafx.util.Callback;
  */
 public class UtilisateurDialog extends Dialog<Utilisateur> {
 
-    private static final String APP_CSS = "/css/dashboard.css";
-
     private TextField loginField;
     private PasswordField passwordField;
     private TextField nomField;
@@ -38,19 +35,12 @@ public class UtilisateurDialog extends Dialog<Utilisateur> {
         setTitle(utilisateur == null ? "Ajouter un utilisateur" : "Modifier l'utilisateur");
         setHeaderText(utilisateur == null ? "Nouvel utilisateur" : "Modification de " + utilisateur.getLogin());
 
-        try {
-            getDialogPane().getStylesheets().add(UtilisateurDialog.class.getResource(APP_CSS).toExternalForm());
-        } catch (Exception e) {
-            // Ignore
-        }
+        DialogUtils.chargerCss(getDialogPane());
 
         final ButtonType saveButtonType = new ButtonType("Enregistrer", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(saveButtonType, ButtonType.CANCEL);
 
-        GridPane grid = new GridPane();
-        grid.setHgap(15);
-        grid.setVgap(15);
-        grid.setPadding(new Insets(20));
+        GridPane grid = DialogUtils.creerGrille();
 
         loginField = new TextField();
         loginField.setPromptText("Identifiant unique");
@@ -131,12 +121,7 @@ public class UtilisateurDialog extends Dialog<Utilisateur> {
             }
         });
 
-        javafx.application.Platform.runLater(new Runnable() {
-            @Override
-            public void run() {
-                loginField.requestFocus();
-            }
-        });
+        DialogUtils.focusSur(loginField);
     }
 
     private void validerFormulaire(Button saveButton) {

@@ -2,9 +2,11 @@ package com.pharmacie.view.components;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 
 /**
  * Barre de statut affichant le nombre de resultats et le filtre actif.
@@ -13,6 +15,15 @@ public class StatusBar extends HBox {
 
     private Label countLabel;
     private Label filterLabel;
+
+    /** Crée une StatusBar et l'ajoute sous la TableView (dans le VBox parent). */
+    public static StatusBar installerSous(TableView<?> tableView) {
+        StatusBar statusBar = new StatusBar();
+        if (tableView.getParent() instanceof VBox) {
+            ((VBox) tableView.getParent()).getChildren().add(statusBar);
+        }
+        return statusBar;
+    }
 
     public StatusBar() {
         getStyleClass().add("status-bar");

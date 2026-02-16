@@ -90,9 +90,6 @@
                     <Region HBox.hgrow="ALWAYS"/>
                     <TextField fx:id="searchField" promptText="Rechercher par date, montant, médicament..."
                                prefWidth="320" styleClass="search-field"/>
-                    <Button fx:id="refreshBtn" text="Actualiser" onAction="#handleActualiser">
-                        <tooltip><Tooltip text="Recharger l'historique"/></tooltip>
-                    </Button>
                 </HBox>
 
                 <TableView fx:id="historyTable" VBox.vgrow="ALWAYS" prefHeight="500">

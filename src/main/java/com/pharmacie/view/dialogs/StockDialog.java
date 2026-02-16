@@ -7,17 +7,18 @@ import com.pharmacie.view.components.MedicamentListCell;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
-import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import com.pharmacie.view.components.SelecteurDate;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Spinner;
+import com.pharmacie.view.components.SpinnerQuantite;
 import javafx.scene.layout.GridPane;
 import javafx.util.Callback;
 
@@ -28,8 +29,6 @@ import java.util.List;
  * Dialog pour ajouter ou modifier un lot de stock.
  */
 public class StockDialog extends Dialog<Stock> {
-
-    private static final String APP_CSS = "/css/dashboard.css";
 
     private ComboBox<Medicament> medicamentCombo;
     private Spinner<Integer> quantiteSpinner;
@@ -44,19 +43,12 @@ public class StockDialog extends Dialog<Stock> {
         setTitle(stock == null ? "Ajouter un lot de stock" : "Modifier le stock");
         setHeaderText(stock == null ? "Nouveau lot" : "Modification du lot");
 
-        try {
-            getDialogPane().getStylesheets().add(StockDialog.class.getResource(APP_CSS).toExternalForm());
-        } catch (Exception e) {
-            // Ignore
-        }
+        DialogUtils.chargerCss(getDialogPane());
 
         final ButtonType saveButtonType = new ButtonType("Enregistrer", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(saveButtonType, ButtonType.CANCEL);
 
-        GridPane grid = new GridPane();
-        grid.setHgap(15);
-        grid.setVgap(15);
-        grid.setPadding(new Insets(20));
+        GridPane grid = DialogUtils.creerGrille();
 
         // Medicament combo
         medicamentCombo = new ComboBox<Medicament>();
@@ -71,17 +63,14 @@ public class StockDialog extends Dialog<Stock> {
         medicamentCombo.setButtonCell(new MedicamentListCell());
 
         // Spinners
-        quantiteSpinner = new Spinner<Integer>(0, 10000, 0);
-        quantiteSpinner.setEditable(true);
-        quantiteSpinner.setPrefWidth(120);
+        quantiteSpinner = SpinnerQuantite.forStock();
 
         seuilSpinner = new Spinner<Integer>(1, 1000, 10);
         seuilSpinner.setEditable(true);
         seuilSpinner.setPrefWidth(120);
 
         // Date picker
-        peremptionPicker = new DatePicker();
-        peremptionPicker.setPrefWidth(150);
+        peremptionPicker = SelecteurDate.forPeremption();
 
         // Fill fields if editing
         if (stock != null) {
@@ -136,12 +125,7 @@ public class StockDialog extends Dialog<Stock> {
             }
         });
 
-        javafx.application.Platform.runLater(new Runnable() {
-            @Override
-            public void run() {
-                medicamentCombo.requestFocus();
-            }
-        });
+        DialogUtils.focusSur(medicamentCombo);
     }
 
     private void validerFormulaire(Button saveButton) {

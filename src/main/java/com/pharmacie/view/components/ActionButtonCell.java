@@ -16,7 +16,7 @@ import javafx.util.Callback;
  */
 public class ActionButtonCell<S> extends TableCell<S, Void> {
 
-    private final Button deleteBtn = new Button("X");
+    private final Button deleteBtn;
 
     public static <S> Callback<TableColumn<S, Void>, TableCell<S, Void>> fabrique(
             final ObservableList<S> items, final Runnable onRemove) {
@@ -29,8 +29,8 @@ public class ActionButtonCell<S> extends TableCell<S, Void> {
     }
 
     public ActionButtonCell(final ObservableList<S> items, final Runnable onRemove) {
-        deleteBtn.getStyleClass().add("danger");
-        deleteBtn.getStyleClass().add("btn-compact");
+        deleteBtn = BoutonFactory.compact(BoutonFactory.supprimer());
+        deleteBtn.setText("X");
         deleteBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {

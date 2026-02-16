@@ -10,6 +10,7 @@ import com.pharmacie.util.DateFormatUtils;
 import com.pharmacie.util.FormatUtils;
 import com.pharmacie.util.IconeUtils;
 import com.pharmacie.util.TableViewHelper;
+import com.pharmacie.view.components.BoutonFactory;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -119,9 +120,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
         HBox toolbar = new HBox(8);
         toolbar.setAlignment(Pos.CENTER_LEFT);
 
-        Button addBtn = new Button("Ajouter");
-        addBtn.setGraphic(IconeUtils.ajouter());
-        addBtn.getStyleClass().addAll("btn-primary", "btn-compact");
+        Button addBtn = BoutonFactory.compact(BoutonFactory.ajouter());
         addBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
@@ -129,9 +128,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
             }
         });
 
-        Button editBtn = new Button("Modifier");
-        editBtn.setGraphic(IconeUtils.modifier());
-        editBtn.getStyleClass().add("btn-compact");
+        Button editBtn = BoutonFactory.compact(BoutonFactory.modifier());
         editBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
@@ -139,9 +136,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
             }
         });
 
-        Button deleteBtn = new Button("Supprimer");
-        deleteBtn.setGraphic(IconeUtils.supprimer());
-        deleteBtn.getStyleClass().addAll("btn-danger", "btn-compact");
+        Button deleteBtn = BoutonFactory.compact(BoutonFactory.supprimer());
         deleteBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
@@ -149,9 +144,7 @@ public class LignesCommandeDialog extends Dialog<Void> {
             }
         });
 
-        Button alertBtn = new Button("Produits en alerte");
-        alertBtn.setGraphic(IconeUtils.avertissement());
-        alertBtn.getStyleClass().add("btn-compact");
+        Button alertBtn = BoutonFactory.compact(BoutonFactory.alerte());
         alertBtn.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {

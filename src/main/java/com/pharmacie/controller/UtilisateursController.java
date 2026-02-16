@@ -10,7 +10,7 @@ import com.pharmacie.model.Role;
 import com.pharmacie.model.Utilisateur;
 import com.pharmacie.util.AlerteUtils;
 import com.pharmacie.util.ExecutorFactory;
-import com.pharmacie.util.IconeUtils;
+import com.pharmacie.view.components.BoutonFactory;
 import com.pharmacie.util.TableViewHelper;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -45,7 +45,6 @@ public class UtilisateursController {
     @FXML private Button editBtn;
     @FXML private Button resetPwdBtn;
     @FXML private Button deleteBtn;
-    @FXML private Button refreshBtn;
     @FXML private TableView<Utilisateur> tableView;
     @FXML private TableColumn<Utilisateur, Integer> idCol;
     @FXML private TableColumn<Utilisateur, String> loginCol;
@@ -72,16 +71,16 @@ public class UtilisateursController {
         configurerExport();
         com.pharmacie.view.components.SearchField.encapsuler(searchField);
 
-        statusBar = new com.pharmacie.view.components.StatusBar();
-        if (tableView.getParent() instanceof javafx.scene.layout.VBox) {
-            ((javafx.scene.layout.VBox) tableView.getParent()).getChildren().add(statusBar);
-        }
+        statusBar = com.pharmacie.view.components.StatusBar.installerSous(tableView);
 
         chargerDonnees();
     }
 
     private void configurerIcones() {
-        IconeUtils.configurerIconesCrud(addBtn, editBtn, deleteBtn, refreshBtn);
+        BoutonFactory.configurerAjouter(addBtn);
+        BoutonFactory.configurerModifier(editBtn);
+        BoutonFactory.configurerSupprimer(deleteBtn);
+        BoutonFactory.configurerModifier(resetPwdBtn);
     }
 
     private void configurerFiltreRole() {
@@ -113,44 +112,12 @@ public class UtilisateursController {
             }
         }));
 
-        final javafx.scene.control.ContextMenu contextMenu = new javafx.scene.control.ContextMenu();
-        javafx.scene.control.MenuItem editItem = new javafx.scene.control.MenuItem("Modifier");
-        editItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
-            @Override
-            public void handle(javafx.event.ActionEvent e) {
-                handleModifier();
-            }
-        });
-        javafx.scene.control.MenuItem deleteItem = new javafx.scene.control.MenuItem("Supprimer");
-        deleteItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
-            @Override
-            public void handle(javafx.event.ActionEvent e) {
-                handleSupprimer();
-            }
-        });
-        javafx.scene.control.MenuItem refreshItem = new javafx.scene.control.MenuItem("Actualiser");
-        refreshItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
-            @Override
-            public void handle(javafx.event.ActionEvent e) {
-                handleActualiser();
-            }
-        });
-        javafx.scene.control.MenuItem exportItem = new javafx.scene.control.MenuItem("Exporter PDF");
-        exportItem.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
-            @Override
-            public void handle(javafx.event.ActionEvent e) {
-                handleExporterPDF();
-            }
-        });
-        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) {
-            exportItem.setVisible(false);
-        }
-        contextMenu.getItems().addAll(editItem, deleteItem, new javafx.scene.control.SeparatorMenuItem(), exportItem, refreshItem);
-        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) {
-            editItem.setVisible(false);
-            deleteItem.setVisible(false);
-        }
-        tableView.setContextMenu(contextMenu);
+        tableView.setContextMenu(com.pharmacie.view.components.MenuContextuelFactory.crud(
+            new Runnable() { public void run() { handleModifier(); } },
+            new Runnable() { public void run() { handleSupprimer(); } },
+            new Runnable() { public void run() { handleExporterPDF(); } },
+            new Runnable() { public void run() { handleActualiser(); } }
+        ));
     }
 
     private void configurerRecherche() {
@@ -252,7 +219,6 @@ public class UtilisateursController {
         editBtn.setDisable(disabled);
         resetPwdBtn.setDisable(disabled);
         deleteBtn.setDisable(disabled);
-        refreshBtn.setDisable(disabled);
     }
 
     @FXML
@@ -447,23 +413,9 @@ public class UtilisateursController {
     }
 
     private void configurerExport() {
-        if (!com.pharmacie.util.SecuriteUtils.estPharmacien()) return;
-
-        Button exportBtn = new Button("Exporter PDF");
-        exportBtn.setGraphic(IconeUtils.telecharger());
-        exportBtn.getStyleClass().add("btn-compact");
-        exportBtn.setOnAction(new javafx.event.EventHandler<javafx.event.ActionEvent>() {
-            @Override
-            public void handle(javafx.event.ActionEvent e) {
-                handleExporterPDF();
-            }
+        BoutonFactory.installerExport(searchField, new Runnable() {
+            public void run() { handleExporterPDF(); }
         });
-
-        // Ajouter a la barre d'outils (le HBox parent du champ de recherche)
-        if (searchField.getParent() instanceof javafx.scene.layout.HBox) {
-            javafx.scene.layout.HBox toolbar = (javafx.scene.layout.HBox) searchField.getParent();
-            toolbar.getChildren().add(exportBtn);
-        }
     }
 
     private void handleExporterPDF() {

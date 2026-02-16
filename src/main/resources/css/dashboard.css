@@ -545,7 +545,7 @@
     -fx-background-color: -color-bg-tertiary;
 }
 
-.button.accent, .btn-primary {
+.button.accent {
     -fx-background-color: -color-accent;
     -fx-text-fill: white;
     -fx-font-weight: 600;
@@ -553,17 +553,17 @@
     -fx-effect: -shadow-accent;
 }
 
-.button.accent:hover, .btn-primary:hover {
+.button.accent:hover {
     -fx-background-color: -color-accent-hover;
 }
 
-.button.secondary, .btn-secondary {
+.button.secondary {
     -fx-background-color: -color-bg-primary;
     -fx-border-color: -color-border-strong;
     -fx-text-fill: -color-text-primary;
 }
 
-.button.secondary:hover, .btn-secondary:hover {
+.button.secondary:hover {
     -fx-background-color: -color-bg-secondary;
 }
 
@@ -574,17 +574,21 @@
 }
 
 .button.success:hover {
-    -fx-background-color: -color-accent-hover;
+    -fx-background-color: derive(-color-success, -15%);
 }
 
-.button.danger, .btn-danger {
+.button.success:disabled {
+    -fx-background-color: derive(-color-success, 40%);
+}
+
+.button.danger {
     -fx-background-color: -color-danger-light;
     -fx-text-fill: -color-danger;
     -fx-border-color: transparent;
 }
 
-.button.danger:hover, .btn-danger:hover {
-    -fx-background-color: -color-danger-light;
+.button.danger:hover {
+    -fx-background-color: derive(-color-danger-light, -8%);
 }
 
 .button.flat {
@@ -680,14 +684,169 @@
     -fx-background-radius: 10;
 }
 
+.spinner .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-radius: 10 0 0 10;
+    -fx-padding: 8 12;
+    -fx-font-size: 14px;
+    -fx-font-weight: 500;
+    -fx-text-fill: -color-text-primary;
+}
+
 .spinner .increment-arrow-button,
 .spinner .decrement-arrow-button {
     -fx-background-color: -color-bg-secondary;
+    -fx-cursor: hand;
+    -fx-padding: 4 8;
+}
+
+.spinner .increment-arrow-button {
+    -fx-background-radius: 0 9 0 0;
+}
+
+.spinner .decrement-arrow-button {
+    -fx-background-radius: 0 0 9 0;
 }
 
 .spinner .increment-arrow-button:hover,
 .spinner .decrement-arrow-button:hover {
     -fx-background-color: -color-accent-light;
+}
+
+.spinner .increment-arrow-button:pressed,
+.spinner .decrement-arrow-button:pressed {
+    -fx-background-color: -color-accent;
+}
+
+.spinner .increment-arrow-button .increment-arrow,
+.spinner .decrement-arrow-button .decrement-arrow {
+    -fx-background-color: -color-text-secondary;
+}
+
+.spinner .increment-arrow-button:hover .increment-arrow,
+.spinner .decrement-arrow-button:hover .decrement-arrow {
+    -fx-background-color: -color-accent-hover;
+}
+
+.spinner .increment-arrow-button:pressed .increment-arrow,
+.spinner .decrement-arrow-button:pressed .decrement-arrow {
+    -fx-background-color: white;
+}
+
+.date-picker {
+    -fx-background-color: -color-bg-primary;
+    -fx-border-color: -color-border-strong;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.date-picker .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-radius: 10 0 0 10;
+    -fx-padding: 8 12;
+    -fx-font-size: 14px;
+    -fx-font-weight: 500;
+    -fx-text-fill: -color-text-primary;
+}
+
+.date-picker .arrow-button {
+    -fx-background-color: -color-bg-secondary;
+    -fx-background-radius: 0 9 9 0;
+    -fx-cursor: hand;
+    -fx-padding: 4 8;
+}
+
+.date-picker .arrow-button:hover {
+    -fx-background-color: -color-accent-light;
+}
+
+.date-picker .arrow-button:pressed {
+    -fx-background-color: -color-accent;
+}
+
+.date-picker .arrow-button .arrow {
+    -fx-background-color: -color-text-secondary;
+}
+
+.date-picker .arrow-button:hover .arrow {
+    -fx-background-color: -color-accent-hover;
+}
+
+.date-picker .arrow-button:pressed .arrow {
+    -fx-background-color: white;
+}
+
+.date-picker-popup {
+    -fx-background-color: -color-bg-primary;
+    -fx-border-color: -color-border-strong;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.12), 32, 0, 0, 12);
+}
+
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: -color-bg-secondary;
+    -fx-background-radius: 12 12 0 0;
+    -fx-padding: 8;
+}
+
+.date-picker-popup > .month-year-pane .label {
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-text-primary;
+}
+
+.date-picker-popup > .month-year-pane .spinner .button {
+    -fx-cursor: hand;
+}
+
+.date-picker-popup > .month-year-pane .spinner .button:hover {
+    -fx-background-color: -color-accent-light;
+    -fx-background-radius: 6;
+}
+
+.date-picker-popup .day-name-cell {
+    -fx-font-size: 11px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -color-text-muted;
+}
+
+.date-picker-popup .day-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-padding: 4;
+    -fx-font-size: 13px;
+}
+
+.date-picker-popup .day-cell:hover {
+    -fx-background-color: -color-accent-light;
+    -fx-text-fill: -color-accent;
+}
+
+.date-picker-popup .selected {
+    -fx-background-color: -color-accent;
+    -fx-text-fill: white;
+}
+
+.date-picker-popup .selected:hover {
+    -fx-background-color: -color-accent-hover;
+    -fx-text-fill: white;
+}
+
+.date-picker-popup .today {
+    -fx-border-color: -color-accent;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+}
+
+.date-picker-popup .next-month,
+.date-picker-popup .previous-month {
+    -fx-text-fill: -color-text-muted;
+    -fx-opacity: 0.5;
 }
 
 .check-box .box {
@@ -1493,6 +1652,7 @@
 .spinner:focused,
 .date-picker:focused {
     -fx-border-color: -color-accent;
+    -fx-effect: dropshadow(gaussian, -color-focus-ring, 12, 0, 0, 0);
 }
 
 /* ========== VALIDATION (Idea 5) ========== */

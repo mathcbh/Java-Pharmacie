@@ -11,6 +11,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.DatePicker;
+import com.pharmacie.view.components.SelecteurDate;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
@@ -28,8 +29,6 @@ import java.util.List;
  */
 public class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
 
-    private static final String APP_CSS = "/css/dashboard.css";
-
     private Commande commande;
     private List<LigneCommande> lignes;
     private List<DatePicker> datePickers;
@@ -44,11 +43,7 @@ public class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
         setTitle("Réception de commande N°" + commande.getId());
         setHeaderText("Entrez les dates de péremption pour chaque lot");
 
-        try {
-            getDialogPane().getStylesheets().add(ReceptionDialog.class.getResource(APP_CSS).toExternalForm());
-        } catch (Exception e) {
-            // Ignore
-        }
+        DialogUtils.chargerCss(getDialogPane());
 
         ButtonType receiveButtonType = new ButtonType("Réceptionner", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(receiveButtonType, ButtonType.CANCEL);
@@ -87,8 +82,7 @@ public class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
             Label medLabel = new Label(lc.getMedicament().getNomCommercial());
             Label qteLabel = new Label(String.valueOf(lc.getQuantite()));
 
-            DatePicker datePicker = new DatePicker(defaultDate);
-            datePicker.setPrefWidth(140);
+            DatePicker datePicker = SelecteurDate.forPeremption(defaultDate);
             datePickers.add(datePicker);
 
             Spinner<Integer> seuilSpinner = new Spinner<Integer>();
@@ -139,12 +133,7 @@ public class ReceptionDialog extends Dialog<List<LigneCommandeDto>> {
         });
 
         if (!datePickers.isEmpty()) {
-            javafx.application.Platform.runLater(new Runnable() {
-                @Override
-                public void run() {
-                    datePickers.get(0).requestFocus();
-                }
-            });
+            DialogUtils.focusSur(datePickers.get(0));
         }
     }
 

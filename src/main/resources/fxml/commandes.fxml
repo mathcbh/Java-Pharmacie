@@ -30,12 +30,6 @@
                 <ComboBox fx:id="filterCombo" prefWidth="180" promptText="Filtrer par statut"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <HBox alignment="CENTER_RIGHT" spacing="10" styleClass="toolbar-actions">
-                    <Button fx:id="refreshBtn" text="Actualiser" onAction="#handleActualiser">
-                        <tooltip><Tooltip text="Recharger les données"/></tooltip>
-                    </Button>
-                    <Button fx:id="lignesBtn" text="Voir Lignes" onAction="#handleLignes">
-                        <tooltip><Tooltip text="Voir les lignes de la commande"/></tooltip>
-                    </Button>
                     <Button fx:id="cancelBtn" text="Annuler" styleClass="danger" onAction="#handleAnnuler">
                         <tooltip><Tooltip text="Annuler la commande sélectionnée"/></tooltip>
                     </Button>

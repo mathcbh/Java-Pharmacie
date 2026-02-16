@@ -86,9 +86,8 @@ public class DashboardContentBuilder {
         headerRow.getChildren().add(titlesBox);
 
         if (onRapportPDF != null) {
-            Button btnRapport = new Button("Rapport PDF");
-            btnRapport.getStyleClass().addAll("button", "accent");
-            btnRapport.setGraphic(IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.commandes(), "#FFFFFF"), 14));
+            Button btnRapport = BoutonFactory.exporter();
+            btnRapport.setText("Rapport PDF");
             btnRapport.setOnAction(onRapportPDF);
             headerRow.getChildren().add(btnRapport);
         }

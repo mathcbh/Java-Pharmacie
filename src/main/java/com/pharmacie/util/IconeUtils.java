@@ -2,7 +2,6 @@ package com.pharmacie.util;
 
 import javafx.scene.Group;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
 import javafx.scene.shape.SVGPath;
 
 
@@ -132,22 +131,6 @@ public class IconeUtils {
 
     public static Node croixPharmacieAccent() {
         return avecCouleur(croixPharmacie(), "#5856D6");
-    }
-
-
-    public static void configurerIconesCrud(Button add, Button edit, Button delete, Button refresh) {
-        if (add != null) {
-            add.setGraphic(IconeUtils.ajouter());
-        }
-        if (edit != null) {
-            edit.setGraphic(IconeUtils.modifier());
-        }
-        if (delete != null) {
-            delete.setGraphic(IconeUtils.supprimer());
-        }
-        if (refresh != null) {
-            refresh.setGraphic(IconeUtils.rafraichir());
-        }
     }
 
 
