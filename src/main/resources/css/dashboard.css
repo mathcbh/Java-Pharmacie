@@ -64,41 +64,6 @@
     -fx-faint-focus-color: -color-focus-ring;
 }
 
-.main-container.theme-dark {
-    -color-bg-primary: #111827;
-    -color-bg-secondary: #0B1220;
-    -color-bg-tertiary: #1F2937;
-    -color-surface-elevated: rgba(17, 24, 39, 0.96);
-    -color-text-primary: #E5E7EB;
-    -color-text-secondary: #CBD5E1;
-    -color-text-muted: #94A3B8;
-    -color-accent: #10B981;
-    -color-accent-hover: #059669;
-    -color-accent-light: rgba(16, 185, 129, 0.22);
-    -color-accent-text: #34D399;
-    -color-focus-ring: rgba(16, 185, 129, 0.35);
-    -color-indigo: #818CF8;
-    -color-indigo-light: rgba(99, 102, 241, 0.24);
-    -color-amber: #FBBF24;
-    -color-amber-light: rgba(245, 158, 11, 0.24);
-    -color-warning-text: #FCD34D;
-    -color-success: #34D399;
-    -color-success-light: rgba(16, 185, 129, 0.24);
-    -color-warning: #FBBF24;
-    -color-warning-light: rgba(245, 158, 11, 0.24);
-    -color-danger: #F87171;
-    -color-danger-light: rgba(239, 68, 68, 0.24);
-    -color-border: rgba(148, 163, 184, 0.22);
-    -color-border-strong: rgba(148, 163, 184, 0.35);
-    -color-separator: rgba(148, 163, 184, 0.16);
-    -shadow-sm: dropshadow(gaussian, rgba(0, 0, 0, 0.28), 10, 0, 0, 2);
-    -shadow-md: dropshadow(gaussian, rgba(0, 0, 0, 0.38), 16, 0, 0, 6);
-    -shadow-lg: dropshadow(gaussian, rgba(0, 0, 0, 0.48), 28, 0, 0, 10);
-    -shadow-accent: dropshadow(gaussian, rgba(16, 185, 129, 0.28), 12, 0, 0, 4);
-    -color-scroll-thumb: rgba(148, 163, 184, 0.35);
-    -color-scroll-thumb-hover: rgba(148, 163, 184, 0.55);
-}
-
 .label {
     -fx-font-smoothing-type: lcd;
     -fx-text-fill: -color-text-primary;
@@ -1061,27 +1026,6 @@
 }
 
 .navbar-badge-icon:hover {
-    -fx-background-color: -color-bg-tertiary;
-}
-
-.theme-toggle-btn {
-    -fx-min-width: 36;
-    -fx-pref-width: 36;
-    -fx-max-width: 36;
-    -fx-min-height: 36;
-    -fx-pref-height: 36;
-    -fx-max-height: 36;
-    -fx-background-color: -color-bg-secondary;
-    -fx-border-color: -color-border;
-    -fx-border-width: 1;
-    -fx-border-radius: 18;
-    -fx-background-radius: 18;
-    -fx-padding: 0;
-    -fx-cursor: hand;
-    -fx-alignment: center;
-}
-
-.theme-toggle-btn:hover {
     -fx-background-color: -color-bg-tertiary;
 }
 

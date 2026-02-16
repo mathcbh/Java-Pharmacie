@@ -33,7 +33,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
+
 import javafx.scene.Node;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -53,7 +53,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
-import java.util.prefs.Preferences;
+
 
 /**
  * Contrôleur pour le dashboard principal - Style DashboardFx.
@@ -90,7 +90,6 @@ public class DashboardController {
     @FXML private Label messageCount;
     @FXML private StackPane notificationIconContainer;
     @FXML private Label notificationCount;
-    @FXML private Button themeToggleBtn;
     @FXML private Label userAvatarLabel;
     @FXML private Label userNameLabel;
     @FXML private Label userRoleLabel;
@@ -112,15 +111,10 @@ public class DashboardController {
     private boolean sidebarCollapsed = false;
     private static final double SIDEBAR_EXPANDED_WIDTH = 260;
     private static final double SIDEBAR_COLLAPSED_WIDTH = 64;
-    private static final String DARK_THEME_CLASS = "theme-dark";
-    private static final String PREF_DARK_MODE = "darkModeEnabled";
     private Map<Button, String> originalButtonTexts = new HashMap<Button, String>();
     private final List<Button> sidebarButtons = new ArrayList<Button>();
     private final Map<Node, Boolean> collapsedRestoreVisible = new HashMap<Node, Boolean>();
     private final Map<Node, Boolean> collapsedRestoreManaged = new HashMap<Node, Boolean>();
-    private final Preferences preferences = Preferences.userNodeForPackage(DashboardController.class);
-    private boolean darkModeEnabled = false;
-
     private final ExecutorService executor = ExecutorFactory.creerExecutor(3);
 
     public DashboardController() {
@@ -134,7 +128,6 @@ public class DashboardController {
     @FXML
     public void initialize() {
         configurerIcones();
-        configurerTheme();
         configurerSidebar();
         configurerDecoupageDrawer();
         configurerUtilisateur();
@@ -212,53 +205,6 @@ public class DashboardController {
                 btnDashboard, btnMedicaments, btnVentes,
                 btnStock, btnCommandes, btnFournisseurs,
                 btnUtilisateurs, logoutBtn);
-    }
-
-    private void configurerTheme() {
-        if (rootContainer == null || themeToggleBtn == null) {
-            return;
-        }
-        darkModeEnabled = preferences.getBoolean(PREF_DARK_MODE, false);
-        appliquerTheme(darkModeEnabled);
-        themeToggleBtn.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent event) {
-                darkModeEnabled = !darkModeEnabled;
-                appliquerTheme(darkModeEnabled);
-                preferences.putBoolean(PREF_DARK_MODE, darkModeEnabled);
-            }
-        });
-    }
-
-    private void appliquerTheme(boolean darkEnabled) {
-        if (rootContainer == null) {
-            return;
-        }
-        List<String> styleClasses = rootContainer.getStyleClass();
-        if (darkEnabled) {
-            if (!styleClasses.contains(DARK_THEME_CLASS)) {
-                styleClasses.add(DARK_THEME_CLASS);
-            }
-        } else {
-            styleClasses.remove(DARK_THEME_CLASS);
-        }
-        mettreAJourApparenceTheme();
-    }
-
-    private void mettreAJourApparenceTheme() {
-        if (themeToggleBtn == null) {
-            return;
-        }
-        Node icon = darkModeEnabled
-                ? IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.soleil(), "#FBBF24"), 16)
-                : IconeUtils.avecTaille(IconeUtils.avecCouleur(IconeUtils.lune(), "#475569"), 16);
-        themeToggleBtn.setGraphic(icon);
-        Tooltip tooltip = themeToggleBtn.getTooltip();
-        if (tooltip == null) {
-            tooltip = new Tooltip();
-            themeToggleBtn.setTooltip(tooltip);
-        }
-        tooltip.setText(darkModeEnabled ? "Passer en mode clair" : "Passer en mode sombre");
     }
 
     private void configurerUtilisateur() {

@@ -105,10 +105,6 @@
                            StackPane.alignment="TOP_RIGHT" translateX="8" translateY="-4"/>
                 </StackPane>
 
-                <Button fx:id="themeToggleBtn" styleClass="theme-toggle-btn">
-                    <tooltip><Tooltip text="Activer le mode sombre"/></tooltip>
-                </Button>
-
                 <!-- User -->
                 <HBox fx:id="userSection" styleClass="navbar-user" alignment="CENTER" spacing="8">
                     <StackPane styleClass="user-avatar">
