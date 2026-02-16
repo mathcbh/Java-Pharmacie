@@ -3,6 +3,7 @@ package com.pharmacie.controller.service;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
+import com.pharmacie.model.StockResume;
 import com.pharmacie.model.dao.MedicamentDao;
 import com.pharmacie.model.dao.StockDao;
 import org.junit.Test;
@@ -273,6 +274,52 @@ public class StockServiceTest extends BaseServiceTest {
         boolean enAlerte = service.estEnAlerte(medicament.getId());
 
         assertFalse("Ne doit pas être en alerte car 50 > 20", enAlerte);
+    }
+
+    // ==================== Tests listerResumesStock ====================
+
+    @Test
+    public void testListerResumesStock_LotsRattaches() throws SQLException {
+        Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol");
+        stockDao.creer(creerStock(m1, 50, 10, dateDansMois(3)));
+        stockDao.creer(creerStock(m1, 100, 20, dateDansMois(6)));
+
+        List<StockResume> resumes = service.listerResumesStock();
+
+        assertEquals(1, resumes.size());
+        StockResume resume = resumes.get(0);
+        assertEquals("Doliprane", resume.getMedicament().getNomCommercial());
+        assertEquals(150, resume.getQuantiteTotale());
+        assertEquals("2 lots doivent être rattachés", 2, resume.getLots().size());
+    }
+
+    @Test
+    public void testListerResumesStock_PlusieursMedicaments() throws SQLException {
+        Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol");
+        Medicament m2 = creerMedicamentEnBase("Ibuprofène", "Ibuprofène");
+        stockDao.creer(creerStock(m1, 50, 10, dateDansMois(6)));
+        stockDao.creer(creerStock(m1, 30, 10, dateDansMois(3)));
+        stockDao.creer(creerStock(m2, 80, 15, dateDansMois(6)));
+
+        List<StockResume> resumes = service.listerResumesStock();
+
+        assertEquals(2, resumes.size());
+        // Vérifier que chaque résumé a ses lots
+        for (StockResume resume : resumes) {
+            if ("Doliprane".equals(resume.getMedicament().getNomCommercial())) {
+                assertEquals(2, resume.getLots().size());
+            } else {
+                assertEquals(1, resume.getLots().size());
+            }
+        }
+    }
+
+    @Test
+    public void testListerResumesStock_ListeVide() throws SQLException {
+        List<StockResume> resumes = service.listerResumesStock();
+
+        assertNotNull(resumes);
+        assertTrue(resumes.isEmpty());
     }
 
     // ==================== Méthodes utilitaires ====================

@@ -3,6 +3,7 @@ package com.pharmacie.controller.service;
 import com.pharmacie.exception.DroitsInsuffisantsException;
 import com.pharmacie.model.SecurityContext;
 import com.pharmacie.model.Stock;
+import com.pharmacie.model.StockResume;
 import com.pharmacie.model.dao.StockDao;
 import com.pharmacie.util.SecuriteUtils;
 
@@ -155,5 +156,30 @@ public class StockService {
 
     public List<Stock> listerStocksParMedicament(Integer medicamentId) throws SQLException {
         return stockDao.listerParMedicamentId(medicamentId);
+    }
+
+    /**
+     * Retourne les résumés agrégés du stock avec les lots individuels rattachés.
+     * Effectue 2 requêtes (pas de N+1) : une pour les résumés, une pour tous les lots.
+     */
+    public List<StockResume> listerResumesStock() throws SQLException {
+        List<StockResume> resumes = stockDao.listerResumes();
+        List<Stock> tousLesLots = stockDao.listerTous();
+
+        // Indexer les résumés par ID médicament
+        Map<Integer, StockResume> parMedicament = new HashMap<Integer, StockResume>();
+        for (StockResume resume : resumes) {
+            parMedicament.put(resume.getMedicament().getId(), resume);
+        }
+
+        // Rattacher les lots à leur résumé
+        for (Stock lot : tousLesLots) {
+            StockResume resume = parMedicament.get(lot.getMedicament().getId());
+            if (resume != null) {
+                resume.getLots().add(lot);
+            }
+        }
+
+        return resumes;
     }
 }

@@ -2,6 +2,7 @@ package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
+import com.pharmacie.model.StockResume;
 import org.junit.Test;
 
 import java.sql.SQLException;
@@ -268,6 +269,92 @@ public class StockDaoTest extends BaseDaoTest {
         Stock lotLoinApres = stockDao.trouverParId(lotLoin.getId());
         assertEquals("Le lot proche doit être épuisé", 0, lotProcheApres.getQuantite());
         assertEquals("Le lot loin doit avoir 40 restants", 40, lotLoinApres.getQuantite());
+    }
+
+    // ==================== Tests listerResumes ====================
+
+    @Test
+    public void testListerResumes_ListeVide() throws SQLException {
+        List<StockResume> resumes = stockDao.listerResumes();
+
+        assertNotNull(resumes);
+        assertTrue("La liste doit être vide", resumes.isEmpty());
+    }
+
+    @Test
+    public void testListerResumes_UnMedicamentPlusieursLots() throws SQLException {
+        Medicament m = creerMedicamentEnBase("Doliprane", "Paracétamol");
+        stockDao.creer(creerStock(m, 50, 10, dateDansMois(3)));
+        stockDao.creer(creerStock(m, 100, 20, dateDansMois(6)));
+
+        List<StockResume> resumes = stockDao.listerResumes();
+
+        assertEquals("Un seul résumé pour un médicament", 1, resumes.size());
+        StockResume resume = resumes.get(0);
+        assertEquals("Doliprane", resume.getMedicament().getNomCommercial());
+        assertEquals("Quantité totale = 50 + 100", 150, resume.getQuantiteTotale());
+        assertEquals("Seuil = MAX(10, 20)", 20, resume.getSeuilMinimum());
+        assertEquals("2 lots au total", 2, resume.getNombreLots());
+        assertEquals("2 lots valides", 2, resume.getNombreLotsValides());
+    }
+
+    @Test
+    public void testListerResumes_ExclutPerimesDuTotal() throws SQLException {
+        Medicament m = creerMedicamentEnBase("Doliprane", "Paracétamol");
+        stockDao.creer(creerStock(m, 50, 10, dateDansMois(6)));
+        stockDao.creer(creerStock(m, 100, 20, datePassee(30))); // Périmé
+
+        List<StockResume> resumes = stockDao.listerResumes();
+
+        assertEquals(1, resumes.size());
+        StockResume resume = resumes.get(0);
+        assertEquals("Quantité = 50 (lot périmé exclu)", 50, resume.getQuantiteTotale());
+        assertEquals("2 lots au total", 2, resume.getNombreLots());
+        assertEquals("1 seul lot valide", 1, resume.getNombreLotsValides());
+    }
+
+    @Test
+    public void testListerResumes_PlusieursMedicaments() throws SQLException {
+        Medicament m1 = creerMedicamentEnBase("Doliprane", "Paracétamol");
+        Medicament m2 = creerMedicamentEnBase("Ibuprofène", "Ibuprofène");
+        stockDao.creer(creerStock(m1, 50, 10, dateDansMois(6)));
+        stockDao.creer(creerStock(m2, 30, 5, dateDansMois(3)));
+
+        List<StockResume> resumes = stockDao.listerResumes();
+
+        assertEquals("Un résumé par médicament", 2, resumes.size());
+    }
+
+    @Test
+    public void testListerResumes_ProchainePeremptionNonPerimee() throws SQLException {
+        Medicament m = creerMedicamentEnBase("Doliprane", "Paracétamol");
+        Date dateLointaine = dateDansMois(12);
+        Date dateProche = dateDansMois(1);
+        stockDao.creer(creerStock(m, 50, 10, dateLointaine));
+        stockDao.creer(creerStock(m, 30, 10, dateProche));
+
+        List<StockResume> resumes = stockDao.listerResumes();
+
+        assertEquals(1, resumes.size());
+        assertNotNull("Prochaine péremption ne doit pas être null", resumes.get(0).getProchainePeremption());
+        // La prochaine péremption doit être la date la plus proche (1 mois)
+        assertTrue("Prochaine péremption doit être avant la date lointaine",
+                resumes.get(0).getProchainePeremption().before(dateLointaine));
+    }
+
+    @Test
+    public void testListerResumes_TousLotsPerimes() throws SQLException {
+        Medicament m = creerMedicamentEnBase("Doliprane", "Paracétamol");
+        stockDao.creer(creerStock(m, 50, 10, datePassee(30)));
+        stockDao.creer(creerStock(m, 30, 10, datePassee(60)));
+
+        List<StockResume> resumes = stockDao.listerResumes();
+
+        assertEquals(1, resumes.size());
+        StockResume resume = resumes.get(0);
+        assertEquals("Quantité = 0 car tous périmés", 0, resume.getQuantiteTotale());
+        assertEquals("0 lots valides", 0, resume.getNombreLotsValides());
+        assertEquals("2 lots au total", 2, resume.getNombreLots());
     }
 
     private Medicament creerMedicamentEnBase(String nom, String principeActif) throws SQLException {

@@ -1941,3 +1941,16 @@
 .search-clear-btn:hover {
     -fx-text-fill: -color-text-primary;
 }
+
+/* ============================================
+   STOCK SPLIT PANE - Vue maître-détail
+   ============================================ */
+.stock-split-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.stock-split-pane > .split-pane-divider {
+    -fx-background-color: -color-border;
+    -fx-padding: 1 0 1 0;
+}

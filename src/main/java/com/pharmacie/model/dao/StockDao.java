@@ -2,6 +2,7 @@ package com.pharmacie.model.dao;
 
 import com.pharmacie.model.Medicament;
 import com.pharmacie.model.Stock;
+import com.pharmacie.model.StockResume;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -267,6 +268,55 @@ public class StockDao extends AbstractDao<Stock> {
                 }
                 return false;
             }
+        }
+    }
+
+    /**
+     * Retourne un résumé agrégé du stock par médicament.
+     * Quantité totale et prochaine péremption calculées sur les lots non périmés uniquement.
+     * Nombre total de lots (périmés inclus) et nombre de lots valides (non périmés).
+     */
+    public List<StockResume> listerResumes() throws SQLException {
+        String sql = "SELECT m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, " +
+                     "m.dosage, m.prix_public, m.necessite_ordonnance, " +
+                     "COUNT(*) AS nombre_lots, " +
+                     "COUNT(CASE WHEN s.date_peremption >= CURRENT_DATE THEN 1 END) AS nombre_lots_valides, " +
+                     "COALESCE(SUM(CASE WHEN s.date_peremption >= CURRENT_DATE THEN s.quantite ELSE 0 END), 0) AS quantite_totale, " +
+                     "MAX(s.seuil_minimum) AS seuil_max, " +
+                     "MIN(CASE WHEN s.date_peremption >= CURRENT_DATE THEN s.date_peremption END) AS prochaine_peremption " +
+                     "FROM stock s " +
+                     "INNER JOIN medicament m ON s.medicament_id = m.id " +
+                     "GROUP BY m.id, m.nom_commercial, m.principe_actif, m.forme_galenique, " +
+                     "m.dosage, m.prix_public, m.necessite_ordonnance " +
+                     "ORDER BY m.nom_commercial";
+
+        List<StockResume> resumes = new ArrayList<StockResume>();
+
+        try (Statement stmt = connexion.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                Medicament medicament = new Medicament(
+                    rs.getInt("med_id"),
+                    rs.getString("nom_commercial"),
+                    rs.getString("principe_actif"),
+                    rs.getString("forme_galenique"),
+                    rs.getString("dosage"),
+                    rs.getDouble("prix_public"),
+                    rs.getBoolean("necessite_ordonnance")
+                );
+
+                StockResume resume = new StockResume(
+                    medicament,
+                    rs.getInt("quantite_totale"),
+                    rs.getInt("seuil_max"),
+                    rs.getInt("nombre_lots"),
+                    rs.getInt("nombre_lots_valides"),
+                    rs.getDate("prochaine_peremption")
+                );
+
+                resumes.add(resume);
+            }
+            return resumes;
         }
     }
 

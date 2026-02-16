@@ -128,6 +128,20 @@ public class StockDialog extends Dialog<Stock> {
         DialogUtils.focusSur(medicamentCombo);
     }
 
+    /**
+     * Pré-sélectionne un médicament dans le combo par son ID.
+     * Utilisé lors de l'ajout d'un lot depuis la vue maître.
+     */
+    public void preselectionnerMedicament(Integer medicamentId) {
+        if (medicamentId == null) return;
+        for (Medicament m : medicamentCombo.getItems()) {
+            if (m.getId().equals(medicamentId)) {
+                medicamentCombo.setValue(m);
+                break;
+            }
+        }
+    }
+
     private void validerFormulaire(Button saveButton) {
         boolean valid = medicamentCombo.getValue() != null
             && peremptionPicker.getValue() != null;

@@ -105,7 +105,7 @@ BEGIN
     -- Créer 10 000 ventes
     INSERT INTO vente (date_heure, montant_total, sur_ordonnance)
     SELECT
-        (CURRENT_DATE - ((random() * 365)::int || ' days')::interval)
+        (CURRENT_DATE - ((1 + (random() * 364)::int) || ' days')::interval)
             + ((8 + (random() * 12)::int) || ' hours')::interval
             + ((random() * 59)::int || ' minutes')::interval,
         0.0,
@@ -185,7 +185,7 @@ BEGIN
     INSERT INTO commande (fournisseur_id, date_commande, date_reception, statut)
     SELECT
         1 + (random() * (max_fourn_id - 1))::int,
-        (CURRENT_DATE - ((random() * 365)::int || ' days')::interval)
+        (CURRENT_DATE - ((1 + (random() * 364)::int) || ' days')::interval)
             + ((9 + (random() * 8)::int) || ' hours')::interval,
         NULL,
         'EN_COURS'

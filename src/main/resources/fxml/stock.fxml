@@ -3,6 +3,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
@@ -31,10 +32,10 @@
                 <Region HBox.hgrow="ALWAYS"/>
                 <HBox alignment="CENTER_RIGHT" spacing="10" styleClass="toolbar-actions">
                     <Button fx:id="editBtn" onAction="#handleModifier">
-                        <tooltip><Tooltip text="Modifier le stock sélectionné"/></tooltip>
+                        <tooltip><Tooltip text="Modifier le lot sélectionné"/></tooltip>
                     </Button>
                     <Button fx:id="deleteBtn" styleClass="danger" onAction="#handleSupprimer">
-                        <tooltip><Tooltip text="Supprimer le stock sélectionné"/></tooltip>
+                        <tooltip><Tooltip text="Supprimer le lot sélectionné"/></tooltip>
                     </Button>
                     <Button fx:id="addBtn" styleClass="accent" onAction="#handleAjouter">
                         <tooltip><Tooltip text="Ajouter un nouveau lot de stock"/></tooltip>
@@ -45,26 +46,53 @@
     </top>
 
     <center>
-        <VBox styleClass="tile" VBox.vgrow="ALWAYS">
-            <TableView fx:id="tableView" VBox.vgrow="ALWAYS">
-                <placeholder>
-                    <VBox alignment="CENTER" spacing="12" styleClass="empty-state">
-                        <Label text="Aucun stock trouvé" styleClass="text-muted"/>
-                        <Label text="Ajoutez du stock ou modifiez vos filtres" styleClass="hint-label"/>
-                    </VBox>
-                </placeholder>
-                <columns>
-                    <TableColumn fx:id="idCol" text="ID" prefWidth="60" minWidth="50"/>
-                    <TableColumn fx:id="medicamentCol" text="Médicament" prefWidth="220" minWidth="180"/>
-                    <TableColumn fx:id="dosageCol" text="Dosage" prefWidth="100" minWidth="80"/>
-                    <TableColumn fx:id="quantiteCol" text="Quantité" prefWidth="90" minWidth="70"/>
-                    <TableColumn fx:id="seuilCol" text="Seuil Min." prefWidth="90" minWidth="70"/>
-                    <TableColumn fx:id="statutCol" text="Statut" prefWidth="100" minWidth="90"/>
-                    <TableColumn fx:id="peremptionCol" text="Péremption" prefWidth="110" minWidth="100"/>
-                    <TableColumn fx:id="joursCol" text="Jours restants" prefWidth="110" minWidth="90"/>
-                </columns>
-            </TableView>
-        </VBox>
+        <SplitPane fx:id="splitPane" orientation="VERTICAL" dividerPositions="0.55"
+                   VBox.vgrow="ALWAYS" styleClass="stock-split-pane">
+
+            <!-- Tableau maître : un résumé par médicament -->
+            <VBox styleClass="tile" VBox.vgrow="ALWAYS">
+                <TableView fx:id="masterTableView" VBox.vgrow="ALWAYS">
+                    <placeholder>
+                        <VBox alignment="CENTER" spacing="12" styleClass="empty-state">
+                            <Label text="Aucun stock trouvé" styleClass="text-muted"/>
+                            <Label text="Ajoutez du stock ou modifiez vos filtres" styleClass="hint-label"/>
+                        </VBox>
+                    </placeholder>
+                    <columns>
+                        <TableColumn fx:id="masterMedicamentCol" text="Médicament" prefWidth="200" minWidth="150"/>
+                        <TableColumn fx:id="masterDosageCol" text="Dosage" prefWidth="100" minWidth="80"/>
+                        <TableColumn fx:id="masterFormeCol" text="Forme" prefWidth="100" minWidth="80"/>
+                        <TableColumn fx:id="masterQuantiteCol" text="Qté totale" prefWidth="90" minWidth="70"/>
+                        <TableColumn fx:id="masterSeuilCol" text="Seuil Min." prefWidth="90" minWidth="70"/>
+                        <TableColumn fx:id="masterStatutCol" text="Statut" prefWidth="100" minWidth="90"/>
+                        <TableColumn fx:id="masterLotsCol" text="Lots" prefWidth="60" minWidth="50"/>
+                        <TableColumn fx:id="masterPeremptionCol" text="Proch. péremption" prefWidth="120" minWidth="100"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <!-- Tableau détail : lots individuels du médicament sélectionné -->
+            <VBox styleClass="tile" VBox.vgrow="ALWAYS">
+                <Label fx:id="detailTitleLabel" text="Sélectionnez un médicament pour voir ses lots"
+                       styleClass="tile-title"/>
+                <TableView fx:id="detailTableView" VBox.vgrow="ALWAYS">
+                    <placeholder>
+                        <VBox alignment="CENTER" spacing="12" styleClass="empty-state">
+                            <Label text="Sélectionnez un médicament ci-dessus" styleClass="text-muted"/>
+                        </VBox>
+                    </placeholder>
+                    <columns>
+                        <TableColumn fx:id="detailIdCol" text="ID Lot" prefWidth="60" minWidth="50"/>
+                        <TableColumn fx:id="detailQuantiteCol" text="Quantité" prefWidth="90" minWidth="70"/>
+                        <TableColumn fx:id="detailSeuilCol" text="Seuil Min." prefWidth="90" minWidth="70"/>
+                        <TableColumn fx:id="detailStatutCol" text="Statut" prefWidth="100" minWidth="90"/>
+                        <TableColumn fx:id="detailPeremptionCol" text="Péremption" prefWidth="110" minWidth="100"/>
+                        <TableColumn fx:id="detailJoursCol" text="Jours restants" prefWidth="110" minWidth="90"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+        </SplitPane>
     </center>
 
 </BorderPane>
