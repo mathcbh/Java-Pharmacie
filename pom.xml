@@ -62,7 +62,6 @@
             <version>1.3.30</version>
         </dependency>
 
-        <!-- JUnit 4 - Tests -->
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
@@ -102,12 +101,20 @@
                         <option>javafx.graphics/com.sun.glass.ui=ALL-UNNAMED</option>
                         <option>--enable-native-access=javafx.graphics</option>
                         <option>--enable-native-access=ALL-UNNAMED</option>
-                        <option>-Dprism.order=mtl,es2,sw</option>
+                        <option>-Dprism.order=d3d,mtl,es2,sw</option>
                         <option>-Dprism.forceGPU=true</option>
+                        <option>-Dprism.allowhidpi=true</option>
                         <option>-Dprism.lcdtext=false</option>
-                        <option>-Xmx512m</option>
-                        <option>-Djavafx.animation.pulse=120</option>
+                        <option>-Dprism.vsync=true</option>
+                        <option>-Xmx2G</option>
+                        <option>-Xms512m</option>
+                        <option>-XX:+UseG1GC</option>
+                        <option>-XX:MaxGCPauseMillis=200</option>
+                        <option>-Djavafx.animation.pulse=144</option>
                         <option>-Dquantum.multithreaded=true</option>
+                        <option>-Dglass.win.uiScale=1.0</option>
+                        <option>-Dsun.java2d.d3d=true</option>
+                        <option>-Dsun.java2d.opengl=false</option>
                     </options>
                 </configuration>
             </plugin>

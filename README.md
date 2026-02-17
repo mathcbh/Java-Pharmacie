@@ -256,20 +256,28 @@ docker compose down -v        # Arrêter + supprimer les données (reset complet
 
 Pour les environnements où Docker n'est pas disponible (notamment **Windows** sans WSL2).
 
-1. **Installer PostgreSQL 17** depuis [postgresql.org](https://www.postgresql.org/download/)
-2. **Créer la base de données** et importer le schéma (depuis la racine du projet) :
+1. **Installer PostgreSQL 17+** depuis [postgresql.org](https://www.postgresql.org/download/)
+2. **Créer la base de données** et importer le schéma :
+
+   **Sur Windows** :
+   ```powershell
+   .\setup-db-windows.ps1
+   ```
+   Le script crée la base de données sur le port 5433, importe le schéma et les données, et génère le fichier `.env`.
+
+   **Sur Linux/macOS (manuel)** :
    ```bash
    createdb -U postgres sgpa
    psql -U postgres -d sgpa -f src/main/resources/schema.sql
    psql -U postgres -d sgpa -f docker/init/02-data.sql
    ```
-3. **Configurer le fichier `.env`** en adaptant le port et les identifiants :
+   Puis créer le fichier `.env` :
    ```
    DB_URL=jdbc:postgresql://localhost:5432/sgpa
    DB_USER=postgres
    DB_PASSWORD=votre_mot_de_passe
    ```
-4. **Lancer l'application** :
+3. **Lancer l'application** :
    ```bash
    mvn clean javafx:run
    ```
