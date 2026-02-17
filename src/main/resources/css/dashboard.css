@@ -1349,33 +1349,38 @@
 }
 
 /* ============================================
-   TABLES - Design moderne
+   TABLES - Design moderne (TableView + TreeTableView)
    ============================================ */
-.table-view {
+.table-view,
+.tree-table-view {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
     -fx-background-radius: 0;
     -fx-table-cell-border-color: transparent;
 }
 
-.table-view .filler {
+.table-view .filler,
+.tree-table-view .filler {
     -fx-background-color: -color-bg-secondary;
 }
 
-.table-view .column-header-background {
+.table-view .column-header-background,
+.tree-table-view .column-header-background {
     -fx-background-color: -color-bg-secondary;
     -fx-background-radius: 12 12 0 0;
     -fx-padding: 0;
 }
 
-.table-view .column-header {
+.table-view .column-header,
+.tree-table-view .column-header {
     -fx-background-color: transparent;
     -fx-border-color: transparent transparent -color-border transparent;
     -fx-border-width: 0 0 1 0;
     -fx-padding: 16 20;
 }
 
-.table-view .column-header .label {
+.table-view .column-header .label,
+.tree-table-view .column-header .label {
     -fx-text-fill: -color-text-muted;
     -fx-font-weight: 600;
     -fx-font-size: 11px;
@@ -1383,59 +1388,99 @@
     -fx-letter-spacing: 0.5;
 }
 
-.table-view .table-cell {
+.table-view .table-cell,
+.tree-table-view .tree-table-cell {
     -fx-padding: 16 20;
     -fx-text-fill: -color-text-primary;
     -fx-font-size: 14px;
     -fx-border-color: transparent;
 }
 
-.table-row-cell {
+.table-row-cell,
+.tree-table-row-cell {
     -fx-background-color: -color-bg-primary;
     -fx-border-color: transparent transparent -color-separator transparent;
     -fx-border-width: 0 0 1 0;
     -fx-cell-size: 56px;
 }
 
-.table-row-cell:odd {
+.table-row-cell:odd,
+.tree-table-row-cell:odd {
     -fx-background-color: -color-bg-primary;
 }
 
-.table-row-cell:hover {
+.table-row-cell:hover,
+.tree-table-row-cell:hover {
     -fx-background-color: -color-bg-secondary;
 }
 
-.table-row-cell:selected {
+.table-row-cell:selected,
+.tree-table-row-cell:selected {
     -fx-background-color: -color-accent-light;
 }
 
-.table-row-cell:selected .table-cell {
+.table-row-cell:selected .table-cell,
+.tree-table-row-cell:selected .tree-table-cell {
     -fx-text-fill: -color-accent;
     -fx-font-weight: 500;
 }
 
-.table-view .placeholder {
+.table-view .placeholder,
+.tree-table-view .placeholder {
     -fx-background-color: transparent;
 }
 
-.table-view .placeholder .label {
+.table-view .placeholder .label,
+.tree-table-view .placeholder .label {
     -fx-text-fill: -color-text-muted;
     -fx-font-size: 14px;
 }
 
 /* Table scroll */
-.table-view .virtual-flow .scroll-bar:vertical {
+.table-view .virtual-flow .scroll-bar:vertical,
+.tree-table-view .virtual-flow .scroll-bar:vertical {
     -fx-padding: 4 2 4 0;
 }
 
-.table-view .virtual-flow .scroll-bar:vertical .track {
+.table-view .virtual-flow .scroll-bar:vertical .track,
+.tree-table-view .virtual-flow .scroll-bar:vertical .track {
     -fx-background-color: transparent;
 }
 
-.table-view .virtual-flow .scroll-bar:vertical .thumb {
+.table-view .virtual-flow .scroll-bar:vertical .thumb,
+.tree-table-view .virtual-flow .scroll-bar:vertical .thumb {
     -fx-background-color: -color-scroll-thumb;
     -fx-background-radius: 4;
     -fx-min-height: 40;
+}
+
+/* ============================================
+   TREETABLEVIEW - Styles spécifiques arborescence
+   ============================================ */
+.tree-table-view .tree-disclosure-node {
+    -fx-padding: 2 10 2 6;
+}
+
+.tree-table-view .tree-disclosure-node .arrow {
+    -fx-background-color: -color-text-muted;
+}
+
+.tree-table-row-cell:hover .tree-disclosure-node .arrow {
+    -fx-background-color: -color-text-secondary;
+}
+
+.tree-table-row-cell:selected .tree-disclosure-node .arrow {
+    -fx-background-color: -color-accent;
+}
+
+/* Lignes parent (resume medicament) */
+.tree-row-parent {
+    -fx-font-weight: 600;
+}
+
+/* Lignes enfant (lots individuels) */
+.tree-row-child {
+    -fx-opacity: 0.9;
 }
 
 /* ============================================
@@ -1953,4 +1998,30 @@
 .stock-split-pane > .split-pane-divider {
     -fx-background-color: -color-border;
     -fx-padding: 1 0 1 0;
+}
+
+/* ========== LIGNES PÉREMPTION TABLEAU MAÎTRE ========== */
+
+.row-peremption-expiree {
+    -fx-background-color: -color-danger-light;
+}
+
+.row-peremption-expiree:hover {
+    -fx-background-color: derive(-color-danger-light, -5%);
+}
+
+.row-peremption-expiree:selected {
+    -fx-background-color: derive(-color-danger-light, -10%);
+}
+
+.row-peremption-critique {
+    -fx-background-color: -color-warning-light;
+}
+
+.row-peremption-critique:hover {
+    -fx-background-color: derive(-color-warning-light, -5%);
+}
+
+.row-peremption-critique:selected {
+    -fx-background-color: derive(-color-warning-light, -10%);
 }

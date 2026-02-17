@@ -267,7 +267,7 @@ public class StockDaoTest extends BaseDaoTest {
         assertTrue(resultat);
         Stock lotProcheApres = stockDao.trouverParId(lotProche.getId());
         Stock lotLoinApres = stockDao.trouverParId(lotLoin.getId());
-        assertEquals("Le lot proche doit être épuisé", 0, lotProcheApres.getQuantite());
+        assertNull("Le lot proche doit être supprimé", lotProcheApres);
         assertEquals("Le lot loin doit avoir 40 restants", 40, lotLoinApres.getQuantite());
     }
 
@@ -340,6 +340,28 @@ public class StockDaoTest extends BaseDaoTest {
         // La prochaine péremption doit être la date la plus proche (1 mois)
         assertTrue("Prochaine péremption doit être avant la date lointaine",
                 resumes.get(0).getProchainePeremption().before(dateLointaine));
+    }
+
+    @Test
+    public void testListerResumes_MedicamentSansStock() throws SQLException {
+        creerMedicamentEnBase("Amoxicilline", "Amoxicilline");
+        Medicament m2 = creerMedicamentEnBase("Doliprane", "Paracétamol");
+        stockDao.creer(creerStock(m2, 50, 10, dateDansMois(6)));
+
+        List<StockResume> resumes = stockDao.listerResumes();
+
+        assertEquals("Doit inclure les 2 médicaments", 2, resumes.size());
+        StockResume sansStock = null;
+        for (StockResume r : resumes) {
+            if ("Amoxicilline".equals(r.getMedicament().getNomCommercial())) {
+                sansStock = r;
+            }
+        }
+        assertNotNull("Amoxicilline doit apparaître", sansStock);
+        assertEquals(0, sansStock.getQuantiteTotale());
+        assertEquals(0, sansStock.getNombreLots());
+        assertEquals(0, sansStock.getNombreLotsValides());
+        assertNull("Pas de péremption sans lots", sansStock.getProchainePeremption());
     }
 
     @Test

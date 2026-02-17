@@ -10,6 +10,8 @@ import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.control.TreeTableColumn;
+import javafx.scene.control.TreeTableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.HBox;
@@ -22,6 +24,120 @@ public class TableViewHelper {
 
     private static final int LIGNES_PAR_DEFILEMENT = 1;
     private static final double FACTEUR_LISSAGE = 0.025;
+
+    // ==================== Surcharges TreeTableView ====================
+
+    public static <T> void configurer(TreeTableView<T> table) {
+        table.getStyleClass().add("data-table");
+        table.setColumnResizePolicy(TreeTableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        table.setPlaceholder(new Label("Aucune donnée"));
+        table.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
+        table.setFocusTraversable(true);
+        activerDefilementFluide(table);
+    }
+
+    public static <T> void configurerSansReordonnancement(final TreeTableView<T> table) {
+        configurer(table);
+        table.setSortPolicy(new Callback<TreeTableView<T>, Boolean>() {
+            @Override
+            public Boolean call(TreeTableView<T> param) {
+                return false;
+            }
+        });
+        table.skinProperty().addListener(new ChangeListener<Skin<?>>() {
+            @Override
+            public void changed(ObservableValue<? extends Skin<?>> obs, Skin<?> oldSkin, Skin<?> newSkin) {
+                if (newSkin != null) {
+                    for (TreeTableColumn<T, ?> col : table.getColumns()) {
+                        col.setReorderable(false);
+                        col.setSortable(false);
+                    }
+                }
+            }
+        });
+    }
+
+    private static <T> void activerDefilementFluide(TreeTableView<T> table) {
+        table.skinProperty().addListener(new ChangeListener<Skin<?>>() {
+            @Override
+            public void changed(ObservableValue<? extends Skin<?>> obs, Skin<?> oldSkin, Skin<?> newSkin) {
+                if (newSkin == null) return;
+                obs.removeListener(this);
+
+                Platform.runLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        ScrollBar barre = trouverBarreDefilementVerticale(table);
+                        if (barre == null) return;
+                        installerDefilementFluide(table, barre);
+                    }
+                });
+            }
+        });
+    }
+
+    private static <T> void installerDefilementFluide(TreeTableView<T> table, ScrollBar barre) {
+        final double[] cible = { barre.getValue() };
+        final boolean[] actif = { false };
+
+        final AnimationTimer timer = new AnimationTimer() {
+            @Override
+            public void handle(long maintenant) {
+                double actuel = barre.getValue();
+                double diff = cible[0] - actuel;
+
+                if (Math.abs(diff) < 0.0001) {
+                    barre.setValue(cible[0]);
+                    actif[0] = false;
+                    stop();
+                    return;
+                }
+
+                barre.setValue(actuel + diff * FACTEUR_LISSAGE);
+            }
+        };
+
+        table.addEventFilter(ScrollEvent.SCROLL, new EventHandler<ScrollEvent>() {
+            @Override
+            public void handle(ScrollEvent event) {
+                event.consume();
+
+                int nbItems = table.getExpandedItemCount();
+                if (nbItems == 0) return;
+
+                double increment = (event.getDeltaY() / 40.0) * LIGNES_PAR_DEFILEMENT / nbItems;
+                cible[0] = Math.max(0, Math.min(1, cible[0] - increment));
+
+                if (!actif[0]) {
+                    actif[0] = true;
+                    timer.start();
+                }
+            }
+        });
+
+        barre.valueProperty().addListener(new ChangeListener<Number>() {
+            @Override
+            public void changed(ObservableValue<? extends Number> obs, Number oldVal, Number newVal) {
+                if (!actif[0]) {
+                    cible[0] = newVal.doubleValue();
+                }
+            }
+        });
+    }
+
+    private static ScrollBar trouverBarreDefilementVerticale(TreeTableView<?> table) {
+        for (Node node : table.lookupAll(".scroll-bar")) {
+            if (node instanceof ScrollBar) {
+                ScrollBar sb = (ScrollBar) node;
+                if (sb.getOrientation() == Orientation.VERTICAL) {
+                    return sb;
+                }
+            }
+        }
+        return null;
+    }
+
+    // ==================== TableView ====================
 
     public static <T> void configurer(TableView<T> table) {
         // Style de base

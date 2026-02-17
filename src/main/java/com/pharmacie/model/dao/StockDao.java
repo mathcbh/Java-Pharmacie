@@ -228,14 +228,30 @@ public class StockDao extends AbstractDao<Stock> {
             }
 
             int aDeduire = Math.min(stock.getQuantite(), resteADeduire);
-            String sql = "UPDATE stock SET quantite = quantite - ? WHERE id = ?";
 
-            try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
-                stmt.setInt(1, aDeduire);
-                stmt.setInt(2, stock.getId());
-                stmt.executeUpdate();
-                resteADeduire = resteADeduire - aDeduire;
+            if (aDeduire == stock.getQuantite()) {
+                // Lot entièrement consommé → supprimer
+                String sql = "DELETE FROM stock WHERE id = ?";
+                try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+                    stmt.setInt(1, stock.getId());
+                    int lignes = stmt.executeUpdate();
+                    if (lignes != 1) {
+                        throw new SQLException("Échec de suppression du lot épuisé id=" + stock.getId());
+                    }
+                }
+            } else {
+                // Lot partiellement consommé → décrémenter
+                String sql = "UPDATE stock SET quantite = quantite - ? WHERE id = ?";
+                try (PreparedStatement stmt = connexion.prepareStatement(sql)) {
+                    stmt.setInt(1, aDeduire);
+                    stmt.setInt(2, stock.getId());
+                    int lignes = stmt.executeUpdate();
+                    if (lignes != 1) {
+                        throw new SQLException("Échec de décrémentation du lot id=" + stock.getId());
+                    }
+                }
             }
+            resteADeduire = resteADeduire - aDeduire;
         }
 
         return resteADeduire == 0;
@@ -279,13 +295,13 @@ public class StockDao extends AbstractDao<Stock> {
     public List<StockResume> listerResumes() throws SQLException {
         String sql = "SELECT m.id AS med_id, m.nom_commercial, m.principe_actif, m.forme_galenique, " +
                      "m.dosage, m.prix_public, m.necessite_ordonnance, " +
-                     "COUNT(*) AS nombre_lots, " +
+                     "COUNT(s.id) AS nombre_lots, " +
                      "COUNT(CASE WHEN s.date_peremption >= CURRENT_DATE THEN 1 END) AS nombre_lots_valides, " +
                      "COALESCE(SUM(CASE WHEN s.date_peremption >= CURRENT_DATE THEN s.quantite ELSE 0 END), 0) AS quantite_totale, " +
-                     "MAX(s.seuil_minimum) AS seuil_max, " +
+                     "COALESCE(MAX(s.seuil_minimum), 0) AS seuil_max, " +
                      "MIN(CASE WHEN s.date_peremption >= CURRENT_DATE THEN s.date_peremption END) AS prochaine_peremption " +
-                     "FROM stock s " +
-                     "INNER JOIN medicament m ON s.medicament_id = m.id " +
+                     "FROM medicament m " +
+                     "LEFT JOIN stock s ON s.medicament_id = m.id " +
                      "GROUP BY m.id, m.nom_commercial, m.principe_actif, m.forme_galenique, " +
                      "m.dosage, m.prix_public, m.necessite_ordonnance " +
                      "ORDER BY m.nom_commercial";

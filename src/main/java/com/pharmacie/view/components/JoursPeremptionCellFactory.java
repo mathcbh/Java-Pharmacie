@@ -28,7 +28,11 @@ public class JoursPeremptionCellFactory<S> implements Callback<TableColumn.CellD
 
     @Override
     public ObservableValue<String> call(TableColumn.CellDataFeatures<S, String> cellData) {
-        long days = DateFormatUtils.joursAvantDate(extractor.extraire(cellData.getValue()));
+        Date date = extractor.extraire(cellData.getValue());
+        if (date == null) {
+            return new SimpleStringProperty("-");
+        }
+        long days = DateFormatUtils.joursAvantDate(date);
         if (days < 0) {
             return new SimpleStringProperty("EXPIRE (" + Math.abs(days) + "j)");
         }

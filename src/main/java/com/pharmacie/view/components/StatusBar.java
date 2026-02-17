@@ -3,6 +3,7 @@ package com.pharmacie.view.components;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TreeTableView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -21,6 +22,15 @@ public class StatusBar extends HBox {
         StatusBar statusBar = new StatusBar();
         if (tableView.getParent() instanceof VBox) {
             ((VBox) tableView.getParent()).getChildren().add(statusBar);
+        }
+        return statusBar;
+    }
+
+    /** Crée une StatusBar et l'ajoute sous le TreeTableView (dans le VBox parent). */
+    public static StatusBar installerSous(TreeTableView<?> treeTableView) {
+        StatusBar statusBar = new StatusBar();
+        if (treeTableView.getParent() instanceof VBox) {
+            ((VBox) treeTableView.getParent()).getChildren().add(statusBar);
         }
         return statusBar;
     }
